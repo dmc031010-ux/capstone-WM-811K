@@ -24,6 +24,7 @@ from .data import CLASSES, NUM_CLASSES
 from .engine import BalancedSampler, _Tracker, set_seed
 from . import models as wmodels
 from .models import ClassPool, FiLMFeatures, FiLMResNet, SizeHead, build_model, load_size, to_input
+from .progress import log_line, pbar
 
 V3 = dict(
     r0=0.02, n_sub=100_000,             # 자기지도 데이터: 불량 비율 >= 2% 인 unlabeled 중 10만 장 (사용자 결정)
@@ -80,11 +81,13 @@ def pretrain(ds, sub, args, device, out_path):
     scaler = torch.amp.GradScaler()
     rng = np.random.default_rng(args.seed)
     labels = torch.arange(B, device=device)
-    for ep in range(1, args.ssl_epochs + 1):
+    ep_bar = pbar(range(1, args.ssl_epochs + 1), total=args.ssl_epochs, desc=f"SSL {args.method}", unit="ep", leave=True)
+    for ep in ep_bar:
         model.train()
         t, tot = time.time(), 0.0
         perm = rng.permutation(sub)
-        for s in range(steps):
+        step_bar = pbar(range(steps), total=steps, desc=f"  ep {ep}/{args.ssl_epochs}", unit="step", leave=False)
+        for s in step_bar:
             with torch.no_grad():
                 x = ds.fetch(np.sort(perm[s * B:(s + 1) * B]), device)
                 v = to_input(torch.cat([_view(x, _ops(args)), _view(x, _ops(args))]))
@@ -105,8 +108,186 @@ def pretrain(ds, sub, args, device, out_path):
             scaler.scale(loss).backward()
             scaler.step(opt); scaler.update(); sched.step()
             tot += loss.item()
-        print(f"ssl epoch={ep} loss={tot / steps:.4f} sec={time.time() - t:.1f}", flush=True)
+            if (s + 1) % 20 == 0:
+                step_bar.set_postfix(loss=f"{tot / (s + 1):.4f}", refresh=False)
+        ep_bar.set_postfix(loss=f"{tot / steps:.4f}")
+        log_line(f"ssl epoch={ep} loss={tot / steps:.4f} sec={time.time() - t:.1f}")
     torch.save(enc.state_dict(), out_path)
+
+
+def pretrain_cmv(ds, sub, args, device, out_path, cell=6, s_range=(0.90, 1.22), noise_range=(0.005, 0.025)):
+    """k11.x: Complementary Multi-View SimCLR (two complementary 6x6 masked pairs averaged per branch)."""
+    set_seed(args.seed)
+    enc, dim = _encoder(args.arch)
+    proj = nn.Sequential(nn.Linear(dim, dim), nn.ReLU(inplace=True), nn.Linear(dim, 128))
+    model = nn.Sequential(enc, proj).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=V3["ssl_lr"], weight_decay=1e-4)
+    B = args.batch_size
+    steps = len(sub) // B
+    total = steps * args.ssl_epochs
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda k: 0.5 * (1 + math.cos(math.pi * k / total)))
+    scaler = torch.amp.GradScaler()
+    rng = np.random.default_rng(args.seed)
+    labels = torch.arange(B, device=device)
+
+    ckpt_path, start = out_path + ".ckpt", 1
+    if os.path.exists(ckpt_path):
+        ck = torch.load(ckpt_path, map_location=device, weights_only=False)
+        model.load_state_dict(ck["model"])
+        opt.load_state_dict(ck["opt"])
+        sched.load_state_dict(ck["sched"])
+        scaler.load_state_dict(ck["scaler"])
+        rng.bit_generator.state = ck["rng"]
+        torch.set_rng_state(ck["torch_rng"].cpu())
+        torch.cuda.set_rng_state(ck["cuda_rng"].cpu())
+        start = ck["ep"] + 1
+        print(f"--- resume from {ckpt_path} (epoch {ck['ep']} done)", flush=True)
+
+    ep_bar = pbar(range(start, args.ssl_epochs + 1), total=args.ssl_epochs, initial=start - 1, desc=f"SSL {args.method}", unit="ep", leave=True)
+    for ep in ep_bar:
+        model.train()
+        t, tot = time.time(), 0.0
+        perm = rng.permutation(sub)
+        step_bar = pbar(range(steps), total=steps, desc=f"  ep {ep}/{args.ssl_epochs}", unit="step", leave=False)
+        for s in step_bar:
+            with torch.no_grad():
+                x = ds.fetch(np.sort(perm[s * B:(s + 1) * B]), device)
+                v1a, v1b = A.complementary_checker_pair(x, cell=cell, s_range=s_range, noise_range=noise_range)
+                v2a, v2b = A.complementary_checker_pair(x, cell=cell, s_range=s_range, noise_range=noise_range)
+                v_all = to_input(torch.cat([v1a, v1b, v2a, v2b], dim=0))
+            with torch.autocast("cuda", dtype=torch.float16):
+                z_all = F.normalize(model(v_all).float(), dim=1)
+            z1a, z1b, z2a, z2b = z_all.chunk(4, dim=0)
+            z_a = F.normalize(0.5 * (z1a + z1b), dim=1)
+            z_b = F.normalize(0.5 * (z2a + z2b), dim=1)
+            z = torch.cat([z_a, z_b], dim=0)
+            sim = z @ z.T / V3["ssl_temp"]
+            sim.fill_diagonal_(-1e4)
+            target = torch.cat([labels + B, labels])
+            loss = F.cross_entropy(sim, target)
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scale_before = scaler.get_scale()
+            scaler.step(opt)
+            scaler.update()
+            if scaler.get_scale() >= scale_before:
+                sched.step()
+            tot += loss.item()
+            if (s + 1) % 20 == 0:
+                step_bar.set_postfix(loss=f"{tot / (s + 1):.4f}", refresh=False)
+        ep_bar.set_postfix(loss=f"{tot / steps:.4f}")
+        log_line(f"ssl epoch={ep} loss={tot / steps:.4f} sec={time.time() - t:.1f}")
+        torch.save(dict(
+            ep=ep, model=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(), scaler=scaler.state_dict(),
+            rng=rng.bit_generator.state, torch_rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state(),
+        ), ckpt_path + ".tmp")
+        os.replace(ckpt_path + ".tmp", ckpt_path)
+
+    torch.save(enc.state_dict(), out_path)
+    if os.path.exists(ckpt_path):
+        os.remove(ckpt_path)
+
+
+def pretrain_cmv_hybrid(
+    ds,
+    sub,
+    args,
+    device,
+    out_path,
+    cell=6,
+    s_range_clean=(0.82, 1.18),
+    shift_clean=0.10,
+    s_range_mask=(0.90, 1.22),
+    noise_range=(0.005, 0.020),
+):
+    """k11.3: Clean-vs-Complementary Multi-View SimCLR (1 intact view + 2 complementary masked views averaged)."""
+    set_seed(args.seed)
+    enc, dim = _encoder(args.arch)
+    proj = nn.Sequential(nn.Linear(dim, dim), nn.ReLU(inplace=True), nn.Linear(dim, 128))
+    model = nn.Sequential(enc, proj).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=V3["ssl_lr"], weight_decay=1e-4)
+    B = args.batch_size
+    steps = len(sub) // B
+    total = steps * args.ssl_epochs
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda k: 0.5 * (1 + math.cos(math.pi * k / total)))
+    scaler = torch.amp.GradScaler(enabled=(device.type == "cuda"))
+    rng = np.random.default_rng(args.seed)
+    labels = torch.arange(B, device=device)
+
+    ckpt_path, start = out_path + ".ckpt", 1
+    if os.path.exists(ckpt_path):
+        ck = torch.load(ckpt_path, map_location=device, weights_only=False)
+        model.load_state_dict(ck["model"])
+        opt.load_state_dict(ck["opt"])
+        sched.load_state_dict(ck["sched"])
+        scaler.load_state_dict(ck["scaler"])
+        rng.bit_generator.state = ck["rng"]
+        torch.set_rng_state(ck["torch_rng"].cpu())
+        if device.type == "cuda" and ck.get("cuda_rng") is not None:
+            torch.cuda.set_rng_state(ck["cuda_rng"].cpu())
+        start = ck["ep"] + 1
+        print(f"--- resume from {ckpt_path} (epoch {ck['ep']} done)", flush=True)
+
+    ep_bar = pbar(range(start, args.ssl_epochs + 1), total=args.ssl_epochs, initial=start - 1, desc=f"SSL {args.method}", unit="ep", leave=True)
+    for ep in ep_bar:
+        model.train()
+        t, tot = time.time(), 0.0
+        perm = rng.permutation(sub)
+        step_bar = pbar(range(steps), total=steps, desc=f"  ep {ep}/{args.ssl_epochs}", unit="step", leave=False)
+        for s in step_bar:
+            with torch.no_grad():
+                x = ds.fetch(np.sort(perm[s * B:(s + 1) * B]), device)
+                va = A.hflip(
+                    A.rotate(
+                        A.whole_wafer_scale_noise(
+                            x,
+                            s_range=s_range_clean,
+                            aspect_range=(0.88, 1.14),
+                            shift_frac=shift_clean,
+                            noise_range=noise_range,
+                        )
+                    )
+                )
+                vb1, vb2 = A.complementary_checker_pair(
+                    A.hflip(x),
+                    cell=cell,
+                    split_range=(0.40, 0.60),
+                    apply_rotate=True,
+                    s_range=s_range_mask,
+                    noise_range=noise_range,
+                )
+                v_all = to_input(torch.cat([va, vb1, vb2], dim=0))
+            with torch.amp.autocast("cuda", dtype=torch.float16, enabled=(device.type == "cuda")):
+                z_all = F.normalize(model(v_all).float(), dim=1)
+            z_a, z_b1, z_b2 = z_all.chunk(3, dim=0)
+            z_b = F.normalize(0.5 * (z_b1 + z_b2), dim=1)
+            z = torch.cat([z_a, z_b], dim=0)
+            sim = z @ z.T / V3["ssl_temp"]
+            sim.fill_diagonal_(-1e4)
+            target = torch.cat([labels + B, labels])
+            loss = F.cross_entropy(sim, target)
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scale_before = scaler.get_scale()
+            scaler.step(opt)
+            scaler.update()
+            if scaler.get_scale() >= scale_before:
+                sched.step()
+            tot += loss.item()
+            if (s + 1) % 20 == 0:
+                step_bar.set_postfix(loss=f"{tot / (s + 1):.4f}", refresh=False)
+        ep_bar.set_postfix(loss=f"{tot / steps:.4f}")
+        log_line(f"ssl epoch={ep} loss={tot / steps:.4f} sec={time.time() - t:.1f}")
+        torch.save(dict(
+            ep=ep, model=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(), scaler=scaler.state_dict(),
+            rng=rng.bit_generator.state, torch_rng=torch.get_rng_state(),
+            cuda_rng=torch.cuda.get_rng_state() if device.type == "cuda" else None,
+        ), ckpt_path + ".tmp")
+        os.replace(ckpt_path + ".tmp", ckpt_path)
+
+    torch.save(enc.state_dict(), out_path)
+    if os.path.exists(ckpt_path):
+        os.remove(ckpt_path)
 
 
 @torch.no_grad()
@@ -294,96 +475,105 @@ def finetune(ds, lab_idx, sub, enc_path, args, out_dir, device):
                   else _FeatWrap(model) if hasattr(model, "forward_features")
                   else nn.Sequential(*list(model.children())[:-1], nn.Flatten()))   # fc 앞 특징 (가중치 공유)
     ep = 0
-    for r in range(V3["ft_rounds"]):
-        # (재)군집화 + 이름 붙이기: 라운드 0 은 자기지도 특징, 이후는 미세조정된 특징
-        f_sub = embed(feat_model, ds, sub, device)
-        f_lab = embed(feat_model, ds, lab_idx, device)
-        c = kmeans(f_sub, args.v3_clusters, seed=args.seed + r)
-        purity_w = args.v3_weight == "purity"
-        names, purity = name_clusters(c, f_lab, y_lab, V3["min_lab"], V3["min_conf"],
-                                      V3["min_purity"] if purity_w else 0.0)
-        a = (f_sub @ c.T).argmax(1).cpu().numpy()
-        pl = names[a]
-        keep = pl >= 0
-        p_idx, p_lab = sub[keep], pl[keep]
-        p_w = purity[a][keep] if purity_w else np.ones(int(keep.sum()))     # 군집 순도 가중치 (발전방향 3)
-        rep = cluster_report(c, embed(feat_model, ds, ds.train, device), ds.labels[ds.train])
-        rep.update(round=r, n_named_clusters=int((names >= 0).sum()), n_pseudo=int(keep.sum()),
-                   pseudo_class_counts={CLASSES[k]: int((p_lab == k).sum()) for k in range(NUM_CLASSES)},
-                   pseudo_mean_weight={CLASSES[k]: round(float(p_w[p_lab == k].mean()), 3) if (p_lab == k).any() else None
-                                       for k in range(NUM_CLASSES)})
-        tracker.extra["rounds"].append(rep)
-        print(f"[ver3 round {r}] " + str({k: v for k, v in rep.items() if k != 'frac_in_own_majority_cluster'}), flush=True)
-        print(f"   frac_in_own_majority_cluster: {rep['frac_in_own_majority_cluster']}", flush=True)
-        del f_sub
-        # --v3_nopl: 군집 pseudo-label 을 쓰지 않음 (ablation = 자기지도 사전학습 + labeled 미세조정, WaPIRL 방식)
-        psampler = BalancedSampler(p_lab, args.seed + r) if len(p_lab) and not args.v3_nopl else None
-        for _ in range(args.ft_epochs):
-            ep += 1
-            model.train()
-            aux_w = getattr(args, "aux_belief_w", 0.0)
-            ls = getattr(args, "label_smoothing", 0.0)
-            grad_clip = getattr(args, "grad_clip", 0.0)
-            t, acc = time.time(), dict(
-                Ls=0.0, Lc=0.0,
-                **({"Lt": 0.0} if args.triplet else {}),
-                **({"La": 0.0} if aux_w > 0.0 else {}),
-            )
-            for _ in range(steps):
-                li = lab_idx[lsampler(B)]
-                yl = torch.from_numpy(ds.labels[li]).to(device)
-                with torch.no_grad():
-                    xl = A.weak(ds.fetch(li, device), "rotate")
-                    if getattr(args, "use_hflip", False):
-                        xl = A.hflip(xl)
-                    if psampler:
-                        j = psampler(args.mu * B // 2)
-                        xp = A.strong(ds.fetch(p_idx[j], device), None, 0.0, keep=False, ops=_ops(args))
-                        yp = torch.from_numpy(p_lab[j]).to(device).long()
-                        wp = torch.from_numpy(p_w[j]).to(device).float()
-                        xin = torch.cat([xl, xp])
+    ft_bar = pbar(total=epochs, desc=f"FT {args.method}", unit="ep", leave=True)
+    try:
+        for r in range(V3["ft_rounds"]):
+            # --v3_nopl: SimCLR(ver3) · ver9 계열은 군집 pseudo-label 을 쓰지 않으므로 군집화/임베딩 계산 생략
+            if args.v3_nopl:
+                psampler = None
+            else:
+                # (재)군집화 + 이름 붙이기: 라운드 0 은 자기지도 특징, 이후는 미세조정된 특징
+                f_sub = embed(feat_model, ds, sub, device)
+                f_lab = embed(feat_model, ds, lab_idx, device)
+                c = kmeans(f_sub, args.v3_clusters, seed=args.seed + r)
+                purity_w = args.v3_weight == "purity"
+                names, purity = name_clusters(c, f_lab, y_lab, V3["min_lab"], V3["min_conf"],
+                                              V3["min_purity"] if purity_w else 0.0)
+                a = (f_sub @ c.T).argmax(1).cpu().numpy()
+                pl = names[a]
+                keep = pl >= 0
+                p_idx, p_lab = sub[keep], pl[keep]
+                p_w = purity[a][keep] if purity_w else np.ones(int(keep.sum()))     # 군집 순도 가중치 (발전방향 3)
+                rep = cluster_report(c, embed(feat_model, ds, ds.train, device), ds.labels[ds.train])
+                rep.update(round=r, n_named_clusters=int((names >= 0).sum()), n_pseudo=int(keep.sum()),
+                           pseudo_class_counts={CLASSES[k]: int((p_lab == k).sum()) for k in range(NUM_CLASSES)},
+                           pseudo_mean_weight={CLASSES[k]: round(float(p_w[p_lab == k].mean()), 3) if (p_lab == k).any() else None
+                                               for k in range(NUM_CLASSES)})
+                tracker.extra["rounds"].append(rep)
+                print(f"[ver3 round {r}] " + str({k: v for k, v in rep.items() if k != 'frac_in_own_majority_cluster'}), flush=True)
+                print(f"   frac_in_own_majority_cluster: {rep['frac_in_own_majority_cluster']}", flush=True)
+                del f_sub
+                psampler = BalancedSampler(p_lab, args.seed + r) if len(p_lab) else None
+            for _ in range(args.ft_epochs):
+                ep += 1
+                model.train()
+                aux_w = getattr(args, "aux_belief_w", 0.0)
+                ls = getattr(args, "label_smoothing", 0.0)
+                grad_clip = getattr(args, "grad_clip", 0.0)
+                t, acc = time.time(), dict(
+                    Ls=0.0, Lc=0.0,
+                    **({"Lt": 0.0} if args.triplet else {}),
+                    **({"La": 0.0} if aux_w > 0.0 else {}),
+                )
+                for _ in range(steps):
+                    li = lab_idx[lsampler(B)]
+                    yl = torch.from_numpy(ds.labels[li]).to(device)
+                    with torch.no_grad():
+                        xl = A.weak(ds.fetch(li, device), "rotate")
+                        if getattr(args, "use_hflip", False):
+                            xl = A.hflip(xl)
+                        if psampler:
+                            j = psampler(args.mu * B // 2)
+                            xp = A.strong(ds.fetch(p_idx[j], device), None, 0.0, keep=False, ops=_ops(args))
+                            yp = torch.from_numpy(p_lab[j]).to(device).long()
+                            wp = torch.from_numpy(p_w[j]).to(device).float()
+                            xin = torch.cat([xl, xp])
+                        else:
+                            xin = xl
+                    with torch.autocast("cuda", dtype=torch.float16):
+                        if args.triplet:
+                            feat = feat_model(to_input(xin))
+                            logits = model.fc(feat).float()
+                        elif args.size_head or args.film:
+                            logits = model(to_input(xin), torch.as_tensor(li, device=device)).float()
+                        else:
+                            logits = model(to_input(xin)).float()
+                    Ls = focal_loss(logits[:B], yl, args.focal) if args.focal else \
+                        F.cross_entropy(logits[:B], yl, weight=cw if (cw != 1.0).any() else None, label_smoothing=ls)
+                    if args.triplet:   # ver7.4: 같은 클래스는 당기고 다른 클래스(None 포함)는 밀기
+                        Lt = batch_hard_triplet(feat[:B], yl)
+                        acc["Lt"] += Lt.item()
+                    if psampler:   # 가중 평균 (가중치가 모두 1 이면 일반 평균과 같음)
+                        Lc = (F.cross_entropy(logits[B:], yp, reduction="none") * wp).sum() / wp.sum().clamp_min(1e-12)
                     else:
-                        xin = xl
-                with torch.autocast("cuda", dtype=torch.float16):
+                        Lc = torch.zeros((), device=device)
+                    loss = Ls + V3["lambda_c"] * Lc
                     if args.triplet:
-                        feat = feat_model(to_input(xin))
-                        logits = model.fc(feat).float()
-                    elif args.size_head or args.film:
-                        logits = model(to_input(xin), torch.as_tensor(li, device=device)).float()
-                    else:
-                        logits = model(to_input(xin)).float()
-                Ls = focal_loss(logits[:B], yl, args.focal) if args.focal else \
-                    F.cross_entropy(logits[:B], yl, weight=cw if (cw != 1.0).any() else None, label_smoothing=ls)
-                if args.triplet:   # ver7.4: 같은 클래스는 당기고 다른 클래스(None 포함)는 밀기
-                    Lt = batch_hard_triplet(feat[:B], yl)
-                    acc["Lt"] += Lt.item()
-                if psampler:   # 가중 평균 (가중치가 모두 1 이면 일반 평균과 같음)
-                    Lc = (F.cross_entropy(logits[B:], yp, reduction="none") * wp).sum() / wp.sum().clamp_min(1e-12)
-                else:
-                    Lc = torch.zeros((), device=device)
-                loss = Ls + V3["lambda_c"] * Lc
-                if args.triplet:
-                    loss = loss + args.triplet * Lt
-                if aux_w > 0.0:
-                    sa_mod = getattr(model, "layer3_sa", None) or getattr(model.layer3, "sa", None)
-                    step_logits = getattr(sa_mod, "last_step_logits", None)
-                    if step_logits:
-                        n_st = len(step_logits)
-                        w_sum = n_st * (n_st + 1) / 2.0
-                        La = sum(((i + 1) / w_sum) * F.cross_entropy(sl[:B], yl, weight=cw if (cw != 1.0).any() else None, label_smoothing=ls)
-                                 for i, sl in enumerate(step_logits))
-                        loss = loss + aux_w * La
-                        acc["La"] += La.item()
-                        sa_mod.last_step_logits = None
-                opt.zero_grad(set_to_none=True)
-                scaler.scale(loss).backward()
-                if grad_clip > 0.0:
-                    scaler.unscale_(opt)
-                    torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
-                scaler.step(opt); scaler.update(); sched.step()
-                acc["Ls"] += Ls.item(); acc["Lc"] += Lc.item()
-            log = {k: v / steps for k, v in acc.items()}
-            log["round"] = r
-            log["sec"] = round(time.time() - t, 1)
-            tracker.step(ep, log)
+                        loss = loss + args.triplet * Lt
+                    if aux_w > 0.0:
+                        sa_mod = getattr(model, "layer3_sa", None) or getattr(model.layer3, "sa", None)
+                        step_logits = getattr(sa_mod, "last_step_logits", None)
+                        if step_logits:
+                            n_st = len(step_logits)
+                            w_sum = n_st * (n_st + 1) / 2.0
+                            La = sum(((i + 1) / w_sum) * F.cross_entropy(sl[:B], yl, weight=cw if (cw != 1.0).any() else None, label_smoothing=ls)
+                                     for i, sl in enumerate(step_logits))
+                            loss = loss + aux_w * La
+                            acc["La"] += La.item()
+                            sa_mod.last_step_logits = None
+                    opt.zero_grad(set_to_none=True)
+                    scaler.scale(loss).backward()
+                    if grad_clip > 0.0:
+                        scaler.unscale_(opt)
+                        torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+                    scaler.step(opt); scaler.update(); sched.step()
+                    acc["Ls"] += Ls.item(); acc["Lc"] += Lc.item()
+                log = {k: v / steps for k, v in acc.items()}
+                log["round"] = r
+                log["sec"] = round(time.time() - t, 1)
+                tracker.step(ep, log)
+                ft_bar.update(1)
+                ft_bar.set_postfix(val_f1=f"{tracker.history[-1]['val_macro_f1']:.4f}", best=f"{tracker.best:.4f}")
+    finally:
+        ft_bar.close()
     return tracker.result

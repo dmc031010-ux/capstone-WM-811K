@@ -79,7 +79,7 @@ def ssl_tag(args):
         tag = f"ver2{cut_tag(args)}"
     elif args.method == "ver3":
         tag = f"ver3_ssl{args.ssl_epochs}_ft{args.ft_epochs}"
-    elif args.method in ("ver3.2", "ver3_B2", "ver6", "ver6.1", "ver6.2", "ver6.3", "ver6.4", "ver6.5", "ver6.6", "ver7", "ver7.1", "ver7.2", "ver7.3", "ver7.4", "ver7.5", "ver7.6", "ver7.7", "ver7.8", "ver7.81", "ver7.82", "ver7.83", "ver7.9", "ver7.91", "ver7.92", "ver7.93", "ver7.X1", "ver7.95", "ver7.X2", "ver7.X", "ver8", "ver8.1", "ver8.2", "ver8.3", "ver9", "ver9.1A", "ver9.1B", "ver9.1C", "ver9.2A", "ver9.2B", "ver9.2C", "ver9.3", "ver9.3a0", "ver9.3a1", "ver9.3a2", "ver9.3a3", "ver9.3a4", "ver9.3a5", "ver9.3B", "ver9.4", "ver9.4w", "ver9.4_simclr", "ver9.4A", "ver9.4B", "ver9.4B1", "ver9.4B2", "ver9.4B3", "ver9.4B4", "ver9.4C", "ver9.5A", "ver9.5B", "ver9.5C", "ver9.5D", "ver9.5E", "ver9.5F", "ver9.6A", "ver9.6A_B2", "ver9.6B", "ver9.6B_B2", "ver9.7A", "ver9.7B", "ver9.7C", "ver9.7D", "ver9.7A_B2", "ver9.7B_B2", "ver9.7C_B2", "ver9.7D_B2", "ver9.70", "ver9.80", "ver9.8A", "ver9.8B", "ver9.8C", "ver9.8D", "ver9.90", "ver9.9A", "ver9.9B", "ver9.9C", "ver9.9D", "ver9.8_star1", "ver9.8_star2", "ver9.8_star3", "ver9.8_star4", "ver9.8_star5", "ver9.8_star6"):
+    elif args.method in ("ver3.2", "ver3_B2", "ver6", "ver6.1", "ver6.2", "ver6.3", "ver6.4", "ver6.5", "ver6.6", "ver7", "ver7.1", "ver7.2", "ver7.3", "ver7.4", "ver7.5", "ver7.6", "ver7.7", "ver7.8", "ver7.81", "ver7.82", "ver7.83", "ver7.9", "ver7.91", "ver7.92", "ver7.93", "ver7.X1", "ver7.95", "ver7.X2", "ver7.X", "ver8", "ver8.1", "ver8.2", "ver8.3", "ver9", "ver9.1A", "ver9.1B", "ver9.1C", "ver9.2A", "ver9.2B", "ver9.2C", "ver9.3", "ver9.3a0", "ver9.3a1", "ver9.3a2", "ver9.3a3", "ver9.3a4", "ver9.3a5", "ver9.3B", "ver9.4", "ver9.4w", "ver9.4_simclr", "ver9.4A", "ver9.4B", "ver9.4B1", "ver9.4B2", "ver9.4B3", "ver9.4B4", "ver9.4C", "ver9.5A", "ver9.5B", "ver9.5C", "ver9.5D", "ver9.5E", "ver9.5F", "ver9.6A", "ver9.6A_B2", "ver9.6B", "ver9.6B_B2", "ver9.7A", "ver9.7B", "ver9.7C", "ver9.7D", "ver9.7A_B2", "ver9.7B_B2", "ver9.7C_B2", "ver9.7D_B2", "ver9.70", "ver9.80", "ver9.8A", "ver9.8B", "ver9.8C", "ver9.8D", "ver9.90", "ver9.9A", "ver9.9B", "ver9.9C", "ver9.9D", "ver9.8_star1", "ver9.8_star2", "ver9.8_star3", "ver9.8_star4", "ver9.8_star5", "ver9.8_star6", "k10.1", "k10.2", "k10.3", "k10.4", "k10.5", "k10.6", "k10.7", "k10.8", "k10.9", "k10.10", "k10.11", "k10.12", "k10.13", "k10.14", "k10.15", "k11.1", "k11.2", "k11.3"):
         tag = f"{args.method}_ssl{args.ssl_epochs}_ft{args.ft_epochs}"
     elif args.method == "ver3.1":
         # ver3.1 → ver3_cut_..._pw 등 (기존 결과 폴더 이름 유지)
@@ -105,7 +105,7 @@ def run_one(args, ds, device):
     sup_ckpt = os.path.join(sup_dir, "best.pt")
     if os.path.exists(os.path.join(sup_dir, "done")):
         print(f"--- stage 1: skip (done {sup_dir})")
-    elif args.method.startswith(("ver3", "ver6", "ver7", "ver8", "ver9")):
+    elif args.method.startswith(("ver3", "ver6", "ver7", "ver8", "ver9", "k10", "k11")):
         print("--- stage 1: skip (자기지도 계열은 supervised 모델을 쓰지 않음)")
     else:
         print("--- stage 1: supervised (saliency model) ---")
@@ -135,7 +135,7 @@ def run_one(args, ds, device):
         return
     # ver3.1 / ver3.2 / ver6 는 ver3 의 캐시 폴더를 공유 (파일 이름으로 구분)
     v9_ft_only = ("ver3_B2", "ver9.1A", "ver9.1B", "ver9.1C", "ver9.3", "ver9.3a0", "ver9.3a1", "ver9.3a2", "ver9.3a3", "ver9.3a4", "ver9.3a5", "ver9.3B", "ver9.4", "ver9.4w", "ver9.4_simclr", "ver9.4A", "ver9.4B", "ver9.4B1", "ver9.4B2", "ver9.4B3", "ver9.4B4", "ver9.4C", "ver9.6A_B2", "ver9.6B_B2", "ver9.7A", "ver9.7B", "ver9.7C", "ver9.7D", "ver9.7A_B2", "ver9.7B_B2", "ver9.7C_B2", "ver9.7D_B2", "ver9.70", "ver9.80", "ver9.8A", "ver9.8B", "ver9.8C", "ver9.8D", "ver9.90", "ver9.9A", "ver9.9B", "ver9.9C", "ver9.9D", "ver9.8_star1", "ver9.8_star2", "ver9.8_star3", "ver9.8_star4", "ver9.8_star5", "ver9.8_star6")
-    v9_ssl = ("ver9", "ver9.2A", "ver9.2B", "ver9.2C", "ver9.5A", "ver9.5B", "ver9.5C", "ver9.5D", "ver9.5E", "ver9.5F", "ver9.6A", "ver9.6B")
+    v9_ssl = ("ver9", "ver9.2A", "ver9.2B", "ver9.2C", "ver9.5A", "ver9.5B", "ver9.5C", "ver9.5D", "ver9.5E", "ver9.5F", "ver9.6A", "ver9.6B", "k10.1", "k10.2", "k10.3", "k10.4", "k10.5", "k10.6", "k10.7", "k10.8", "k10.9", "k10.10", "k10.11", "k10.12", "k10.13", "k10.14", "k10.15", "k11.1", "k11.2", "k11.3")
     v9_all = v9_ft_only + v9_ssl
     shared = ("ver3.1", "ver3.2", "ver6", "ver6.1", "ver6.2", "ver6.3", "ver6.4", "ver6.5", "ver6.6", "ver7", "ver7.1", "ver7.2", "ver7.3", "ver7.4", "ver7.5", "ver7.6", "ver7.7", "ver7.8", "ver7.81", "ver7.82", "ver7.83", "ver7.9", "ver7.91", "ver7.92", "ver7.93", "ver7.X1", "ver7.95", "ver7.X2", "ver7.X", "ver8", "ver8.1", "ver8.2", "ver8.3") + v9_all
     cache_base = os.path.join(args.cache, "ver3" if args.method in shared else args.method, os.path.relpath(base))
@@ -151,10 +151,16 @@ def run_one(args, ds, device):
             print(f"--- ver3 subset: {len(sub)} of {n_cand} unlabeled with fail ratio >= {r0}")
             np.save(sub_path, sub)
         sub = np.load(sub_path)
-        masklat_methods = ("ver6", "ver6.1", "ver6.2", "ver6.3", "ver6.4", "ver6.5", "ver6.6", "ver7", "ver7.1", "ver7.2", "ver7.3", "ver7.4", "ver7.5", "ver7.6", "ver7.7", "ver7.8", "ver7.81", "ver7.82", "ver7.83", "ver7.9", "ver7.91", "ver7.92", "ver7.93", "ver7.X1", "ver7.95", "ver7.X2", "ver7.X", "ver8", "ver8.1", "ver8.2", "ver8.3") + tuple(m for m in v9_all if m not in ("ver9.4_simclr", "ver3_B2"))
+        masklat_methods = ("ver6", "ver6.1", "ver6.2", "ver6.3", "ver6.4", "ver6.5", "ver6.6", "ver7", "ver7.1", "ver7.2", "ver7.3", "ver7.4", "ver7.5", "ver7.6", "ver7.7", "ver7.8", "ver7.81", "ver7.82", "ver7.83", "ver7.9", "ver7.91", "ver7.92", "ver7.93", "ver7.X1", "ver7.95", "ver7.X2", "ver7.X", "ver8", "ver8.1", "ver8.2", "ver8.3") + tuple(m for m in v9_all if m not in ("ver9.4_simclr", "ver3_B2", "k11.1", "k11.2", "k11.3"))
         if args.method in masklat_methods:
-            suffix = {"ver6": "", "ver6.1": "61", "ver6.2": "62", "ver6.3": "63", "ver6.4": "64", "ver6.5": "65", "ver6.6": "66", "ver7": "7", "ver7.1": "71", "ver7.2": "72", "ver7.3": "73", "ver7.4": "7", "ver7.5": "7", "ver7.6": "7", "ver7.7": "77", "ver7.8": "7", "ver7.81": "7", "ver7.82": "7", "ver7.83": "7", "ver7.9": "7", "ver7.91": "7", "ver7.92": "77", "ver7.93": "7", "ver7.X1": "7X1", "ver7.95": "795", "ver7.X2": "7X2", "ver7.X": "7X", "ver8": "8", "ver8.1": "8", "ver8.2": "82", "ver8.3": "8", "ver9.2A": "92", "ver9.2B": "93", "ver9.2C": "94", "ver9.5A": "999", "ver9.5B": "9L1", "ver9.5C": "9L2", "ver9.5D": "9L3", "ver9.5E": "9L4", "ver9.5F": "9A1", "ver9.6A": "96A", "ver9.6A_B2": "96A", "ver9.6B": "96B", "ver9.6B_B2": "96B"}.get(args.method, "7")
+            suffix = {"ver6": "", "ver6.1": "61", "ver6.2": "62", "ver6.3": "63", "ver6.4": "64", "ver6.5": "65", "ver6.6": "66", "ver7": "7", "ver7.1": "71", "ver7.2": "72", "ver7.3": "73", "ver7.4": "7", "ver7.5": "7", "ver7.6": "7", "ver7.7": "77", "ver7.8": "7", "ver7.81": "7", "ver7.82": "7", "ver7.83": "7", "ver7.9": "7", "ver7.91": "7", "ver7.92": "77", "ver7.93": "7", "ver7.X1": "7X1", "ver7.95": "795", "ver7.X2": "7X2", "ver7.X": "7X", "ver8": "8", "ver8.1": "8", "ver8.2": "82", "ver8.3": "8", "ver9.2A": "92", "ver9.2B": "93", "ver9.2C": "94", "ver9.5A": "999", "ver9.5B": "9L1", "ver9.5C": "9L2", "ver9.5D": "9L3", "ver9.5E": "9L4", "ver9.5F": "9A1", "ver9.6A": "96A", "ver9.6A_B2": "96A", "ver9.6B": "96B", "ver9.6B_B2": "96B", "k10.1": "_k10_1", "k10.2": "_k10_2", "k10.3": "_k10_3", "k10.4": "_k10_4", "k10.5": "_k10_5", "k10.6": "_k10_6", "k10.7": "_k10_7", "k10.8": "_k10_8", "k10.9": "_k10_9", "k10.10": "_k10_10", "k10.11": "_k10_11", "k10.12": "_k10_12", "k10.13": "_k10_13", "k10.14": "_k10_14", "k10.15": "_k10_15"}.get(args.method, "7")
             enc_path = os.path.join(cache_base, f"masklat{suffix}_e{args.ssl_epochs}.pt")
+        elif args.method == "k11.1":
+            enc_path = os.path.join(cache_base, f"simclr_cmv_k11_1_e{args.ssl_epochs}.pt")
+        elif args.method == "k11.2":
+            enc_path = os.path.join(cache_base, f"simclr_cmv_k11_2_e{args.ssl_epochs}.pt")
+        elif args.method == "k11.3":
+            enc_path = os.path.join(cache_base, f"simclr_cmv_k11_3_e{args.ssl_epochs}.pt")
         else:
             enc_name = "simclr_random" if args.method in ("ver3", "ver9.4_simclr", "ver3_B2") else "simclr"
             enc_path = os.path.join(cache_base, f"{enc_name}{cut_tag(args)}{'_mc' if args.v3_multicrop else ''}_e{args.ssl_epochs}.pt")
@@ -168,23 +174,34 @@ def run_one(args, ds, device):
                 # ver6.2 = ver6.1 에서 바둑판 칸만 12 → 6 픽셀, ver6.3 = ver6.2 에서 마스킹본만 4 → 3 장,
                 # ver6.4 = ver6.2 에서 가리는 비율만 50% → 30%, ver6.5 = ver6.2 에서 칸만 6 → 4 픽셀
                 # ver6.6 = ver6.2 에서 Predictor 만 2층 MLP → 선형, ver7 = ver6.2 와 동일 (7주차 출발점)
-                ver6.pretrain(ds, sub, args, device, enc_path, v61=args.method != "ver6",
-                              cell=4 if args.method == "ver6.5" else (ver6.V61["cell"] if args.method in ("ver6", "ver6.1") else 6),
+                ver6.pretrain(ds, sub, args, device, enc_path,
+                              cell=8 if args.method == "k10.9" else ((6, 8, 10, 12) if args.method == "k10.5" else (4 if args.method == "ver6.5" else (ver6.V61["cell"] if args.method in ("ver6", "ver6.1") else 6))),
                               n_masks=3 if args.method == "ver6.3" else ver6.V61["n_masks"],
-                              ratio=0.3 if args.method == "ver6.4" else 0.5,
-                              mlp=False if args.method == "ver6.6" else None,
-                              per_view=args.method == "ver7.2",
+                              ratio=(0.4, 0.5, 0.6, 0.7) if args.method == "k10.12" else (0.75 if args.method == "k10.10" else (0.3 if args.method == "ver6.4" else 0.5)),
+                              mlp=False if args.method == "ver6.6" else True,
                               dilate=wmodels.INPUT_DILATE,
-                              stripes=args.method in ("ver7.7", "ver7.92"),
-                              curriculum={"ver7.X1": "stripe_first", "ver7.95": "checker_first"}.get(args.method),
-                              lab_idx=lab_idx, triplet_w=0.1 if args.method == "ver7.X2" else 0.0,
                               crop=args.method == "ver7.X",
-                              view_attention=args.method == "ver9.2A",
-                              view_gate_mode={"ver9.2B": "target_similarity", "ver9.2C": "target_conditioned"}.get(args.method),
-                              flip=args.method == "ver9.5A",
+                              flip=args.method in ("ver9.5A", "k10.1", "k10.2", "k10.3"),
                               loss_mode={"ver9.5B": "infonce", "ver9.6A": "infonce", "ver9.5C": "uniformity", "ver9.6B": "uniformity", "ver9.5D": "vicreg", "ver9.5E": "debiased_infonce"}.get(args.method),
-                              use_projector="wide" if args.method in ("ver9.6A", "ver9.6B") else (args.method == "ver9.5F"),
-                              size=wmodels.load_size(args.cache) if args.film else None)
+                              use_projector="wide_bn" if args.method in ("k10.1", "k10.3") else ("wide" if args.method in ("ver9.6A", "ver9.6B") else (args.method == "ver9.5F")),
+                              size=wmodels.load_size(args.cache) if args.film else None,
+                              mask_val=-1.0 if args.method in ("k10.1", "k10.4") else 0.0,
+                              wafer_only_mask=args.method in ("k10.1", "k10.4"),
+                              dense_6x6=(args.method == "k10.2"),
+                              chunk_views=args.method in ("k10.3", "k10.6"),
+                              denoise_p=0.025 if args.method == "k10.7" else 0.0,
+                              sym_crop=(args.method == "k10.8"),
+                              l2_masked=(args.method == "k10.9"),
+                              mask_mode="polar" if args.method == "k10.11" else ("mix_stripe" if args.method == "k10.13" else None))
+            elif args.method == "k11.1":
+                selfsup.pretrain_cmv(ds, sub, args, device, enc_path, cell=6)
+            elif args.method == "k11.2":
+                selfsup.pretrain_cmv(
+                    ds, sub, args, device, enc_path, cell=6,
+                    s_range=(0.75, 1.15), noise_range=(0.03, 0.06),
+                )
+            elif args.method == "k11.3":
+                selfsup.pretrain_cmv_hybrid(ds, sub, args, device, enc_path, cell=6)
             else:
                 selfsup.pretrain(ds, sub, args, device, enc_path)
             torch.cuda.empty_cache()
@@ -255,7 +272,7 @@ def main():
     p.add_argument("--weak", default="rotate", choices=["rotate", "flipshift"])
     p.add_argument("--no_keep", dest="keep", action="store_false", help="saliency 없이 일반 cutout")
     p.add_argument("--method", default="wafixmatch",
-                   choices=["wafixmatch", "fixmatch", "ver1", "ver1.1", "ver2", "ver3", "ver3.1", "ver3.2", "ver3_B2", "ver6", "ver6.1", "ver6.2", "ver6.3", "ver6.4", "ver6.5", "ver6.6", "ver7", "ver7.1", "ver7.2", "ver7.3", "ver7.4", "ver7.5", "ver7.6", "ver7.7", "ver7.8", "ver7.81", "ver7.82", "ver7.83", "ver7.9", "ver7.91", "ver7.92", "ver7.93", "ver7.X1", "ver7.95", "ver7.X2", "ver7.X", "ver8", "ver8.1", "ver8.2", "ver8.3", "ver9", "ver9.1A", "ver9.1B", "ver9.1C", "ver9.2A", "ver9.2B", "ver9.2C", "ver9.3", "ver9.3a0", "ver9.3a1", "ver9.3a2", "ver9.3a3", "ver9.3a4", "ver9.3a5", "ver9.3B", "ver9.4", "ver9.4w", "ver9.4_simclr", "ver9.4A", "ver9.4B", "ver9.4B1", "ver9.4B2", "ver9.4B3", "ver9.4B4", "ver9.4C", "ver9.5A", "ver9.5B", "ver9.5C", "ver9.5D", "ver9.5E", "ver9.5F", "ver9.6A", "ver9.6A_B2", "ver9.6B", "ver9.6B_B2", "ver9.7A", "ver9.7B", "ver9.7C", "ver9.7D", "ver9.7A_B2", "ver9.7B_B2", "ver9.7C_B2", "ver9.7D_B2", "ver9.70", "ver9.80", "ver9.8A", "ver9.8B", "ver9.8C", "ver9.8D", "ver9.90", "ver9.9A", "ver9.9B", "ver9.9C", "ver9.9D", "ver9.8_star1", "ver9.8_star2", "ver9.8_star3", "ver9.8_star4", "ver9.8_star5", "ver9.8_star6"],
+                   choices=["wafixmatch", "fixmatch", "ver1", "ver1.1", "ver2", "ver3", "ver3.1", "ver3.2", "ver3_B2", "ver6", "ver6.1", "ver6.2", "ver6.3", "ver6.4", "ver6.5", "ver6.6", "ver7", "ver7.1", "ver7.2", "ver7.3", "ver7.4", "ver7.5", "ver7.6", "ver7.7", "ver7.8", "ver7.81", "ver7.82", "ver7.83", "ver7.9", "ver7.91", "ver7.92", "ver7.93", "ver7.X1", "ver7.95", "ver7.X2", "ver7.X", "ver8", "ver8.1", "ver8.2", "ver8.3", "ver9", "ver9.1A", "ver9.1B", "ver9.1C", "ver9.2A", "ver9.2B", "ver9.2C", "ver9.3", "ver9.3a0", "ver9.3a1", "ver9.3a2", "ver9.3a3", "ver9.3a4", "ver9.3a5", "ver9.3B", "ver9.4", "ver9.4w", "ver9.4_simclr", "ver9.4A", "ver9.4B", "ver9.4B1", "ver9.4B2", "ver9.4B3", "ver9.4B4", "ver9.4C", "ver9.5A", "ver9.5B", "ver9.5C", "ver9.5D", "ver9.5E", "ver9.5F", "ver9.6A", "ver9.6A_B2", "ver9.6B", "ver9.6B_B2", "ver9.7A", "ver9.7B", "ver9.7C", "ver9.7D", "ver9.7A_B2", "ver9.7B_B2", "ver9.7C_B2", "ver9.7D_B2", "ver9.70", "ver9.80", "ver9.8A", "ver9.8B", "ver9.8C", "ver9.8D", "ver9.90", "ver9.9A", "ver9.9B", "ver9.9C", "ver9.9D", "ver9.8_star1", "ver9.8_star2", "ver9.8_star3", "ver9.8_star4", "ver9.8_star5", "ver9.8_star6", "k10.1", "k10.2", "k10.3", "k10.4", "k10.5", "k10.6", "k10.7", "k10.8", "k10.9", "k10.10", "k10.11", "k10.12", "k10.13", "k10.14", "k10.15", "k11.1", "k11.2", "k11.3"],
                    help="fixmatch: 표준 FixMatch 증강 (weak=flip+shift, strong=기하 RandAugment), saliency 없음. "
                         "ver1: weak=회전, strong=웨이퍼 5종(일반 cutout) + 채택률 기반 Ls 감쇠 (--switch_mask 없으면 감쇠 없는 기반). "
                         "ver1.1: ver1 + Ls <= --ls_start 일 때만 감쇠 시작, lambda_s 단조 감소 (--switch_mask 필수). "
@@ -322,7 +339,7 @@ def main():
         p.error("--v3_weight / --v3_nopl / --v3_multicrop / --v3_clusters 는 --method ver3.1 에서만 사용")
     if args.method == "ver3.2":
         args.no_cutout = True       # ver3.2 = 처음 버전 (cutout 없음)
-    v9_methods = ("ver3_B2", "ver9", "ver9.1A", "ver9.1B", "ver9.1C", "ver9.2A", "ver9.2B", "ver9.2C", "ver9.3", "ver9.3a0", "ver9.3a1", "ver9.3a2", "ver9.3a3", "ver9.3a4", "ver9.3a5", "ver9.3B", "ver9.4", "ver9.4w", "ver9.4_simclr", "ver9.4A", "ver9.4B", "ver9.4B1", "ver9.4B2", "ver9.4B3", "ver9.4B4", "ver9.4C", "ver9.5A", "ver9.5B", "ver9.5C", "ver9.5D", "ver9.5E", "ver9.5F", "ver9.6A", "ver9.6A_B2", "ver9.6B", "ver9.6B_B2", "ver9.7A", "ver9.7B", "ver9.7C", "ver9.7D", "ver9.7A_B2", "ver9.7B_B2", "ver9.7C_B2", "ver9.7D_B2", "ver9.70", "ver9.80", "ver9.8A", "ver9.8B", "ver9.8C", "ver9.8D", "ver9.90", "ver9.9A", "ver9.9B", "ver9.9C", "ver9.9D", "ver9.8_star1", "ver9.8_star2", "ver9.8_star3", "ver9.8_star4", "ver9.8_star5", "ver9.8_star6")
+    v9_methods = ("ver3_B2", "ver9", "ver9.1A", "ver9.1B", "ver9.1C", "ver9.2A", "ver9.2B", "ver9.2C", "ver9.3", "ver9.3a0", "ver9.3a1", "ver9.3a2", "ver9.3a3", "ver9.3a4", "ver9.3a5", "ver9.3B", "ver9.4", "ver9.4w", "ver9.4_simclr", "ver9.4A", "ver9.4B", "ver9.4B1", "ver9.4B2", "ver9.4B3", "ver9.4B4", "ver9.4C", "ver9.5A", "ver9.5B", "ver9.5C", "ver9.5D", "ver9.5E", "ver9.5F", "ver9.6A", "ver9.6A_B2", "ver9.6B", "ver9.6B_B2", "ver9.7A", "ver9.7B", "ver9.7C", "ver9.7D", "ver9.7A_B2", "ver9.7B_B2", "ver9.7C_B2", "ver9.7D_B2", "ver9.70", "ver9.80", "ver9.8A", "ver9.8B", "ver9.8C", "ver9.8D", "ver9.90", "ver9.9A", "ver9.9B", "ver9.9C", "ver9.9D", "ver9.8_star1", "ver9.8_star2", "ver9.8_star3", "ver9.8_star4", "ver9.8_star5", "ver9.8_star6", "k10.1", "k10.2", "k10.3", "k10.4", "k10.5", "k10.6", "k10.7", "k10.8", "k10.9", "k10.10", "k10.11", "k10.12", "k10.13", "k10.14", "k10.15", "k11.1", "k11.2", "k11.3")
     if args.method in ("ver3", "ver6", "ver6.1", "ver6.2", "ver6.3", "ver6.4", "ver6.5", "ver6.6", "ver7", "ver7.1", "ver7.2", "ver7.3", "ver7.4", "ver7.5", "ver7.6", "ver7.7", "ver7.8", "ver7.81", "ver7.82", "ver7.83", "ver7.9", "ver7.91", "ver7.92", "ver7.93", "ver7.X1", "ver7.95", "ver7.X2", "ver7.X", "ver8", "ver8.1", "ver8.2", "ver8.3") + v9_methods:
         args.v3_nopl = True         # 군집 pseudo-label 없음 (labeled 로만 미세조정)
     if args.method == "ver1.1" and args.switch_mask is None:
@@ -331,6 +348,9 @@ def main():
         args.weak, args.keep = "flipshift", False
     if args.method in ("ver1", "ver1.1", "ver2", "ver3", "ver3.1", "ver3.2", "ver6", "ver6.1", "ver6.2", "ver6.3", "ver6.4", "ver6.5", "ver6.6", "ver7", "ver7.1", "ver7.2", "ver7.3", "ver7.4", "ver7.5", "ver7.6", "ver7.7", "ver7.8", "ver7.81", "ver7.82", "ver7.83", "ver7.9", "ver7.91", "ver7.92", "ver7.93", "ver7.X1", "ver7.95", "ver7.X2", "ver7.X", "ver8", "ver8.1", "ver8.2", "ver8.3") + v9_methods:
         args.weak, args.keep = "rotate", False
+    wmodels.USE_SA = False
+    wmodels.SOFT_STEM = "deep3" if args.method == "k10.6" else (args.method == "k10.3")
+    wmodels.POOL_MODE = "gem" if args.method == "k10.14" else ("avgmax" if args.method == "k10.15" else None)
     if args.method == "ver9.1A":
         wmodels.USE_SA = True       # layer4 (3x3)
     elif args.method == "ver9.1B":

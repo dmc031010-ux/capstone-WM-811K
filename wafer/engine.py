@@ -14,6 +14,7 @@ from .data import CLASSES, NUM_CLASSES
 
 NONE = CLASSES.index("none")
 from .models import SizeHead, build_model, to_input
+from .progress import log_line, pbar
 
 
 def set_seed(seed):
@@ -83,8 +84,8 @@ class _Tracker:
             self.result = dict(best_epoch=epoch, val=val, test=test)
             rec["test_macro_f1"] = test["macro_f1"]
         self.history.append(rec)
-        print(" ".join(f"{k}={v:.4f}" if isinstance(v, float) else f"{k}={v}" for k, v in rec.items())
-              + ("  *" if "test_macro_f1" in rec else ""), flush=True)
+        log_line(" ".join(f"{k}={v:.4f}" if isinstance(v, float) else f"{k}={v}" for k, v in rec.items())
+                 + ("  *" if "test_macro_f1" in rec else ""))
         with open(os.path.join(self.out_dir, "metrics.json"), "w", encoding="utf-8") as f:
             json.dump(dict(args=vars(self.args), **self.extra, **self.result, history=self.history),
                       f, indent=2, ensure_ascii=False)
@@ -123,7 +124,8 @@ def train_supervised(ds, lab_idx, args, out_dir, device):
     model, opt, scaler, sampler, steps, sched, ema = _setup(ds, lab_idx, args, device, args.pretrain_epochs)
     tracker = _Tracker(out_dir, ema.module if ema else model, ds, device, args,
                        dict(n_labeled=len(lab_idx), stage="supervised"))
-    for ep in range(1, args.pretrain_epochs + 1):
+    ep_bar = pbar(range(1, args.pretrain_epochs + 1), total=args.pretrain_epochs, desc="Supervised", unit="ep", leave=True)
+    for ep in ep_bar:
         model.train()                                                                           
         t, tot = time.time(), 0.0
         for _ in range(steps):
@@ -136,6 +138,7 @@ def train_supervised(ds, lab_idx, args, out_dir, device):
             _update(opt, scaler, sched, ema, model, loss)
             tot += loss.item()
         tracker.step(ep, dict(loss=tot / steps, sec=round(time.time() - t, 1)))
+        ep_bar.set_postfix(val_f1=f"{tracker.history[-1]['val_macro_f1']:.4f}", best=f"{tracker.best:.4f}")
     return tracker.result
 
 
@@ -185,7 +188,8 @@ def train_wafixmatch(ds, lab_idx, sal, args, out_dir, device, pat=None):
     tracker = _Tracker(out_dir, ema.module if ema else model, ds, device, args,
                        dict(n_labeled=len(lab_idx), n_unlabeled=n_u, stage="wafixmatch", aug_cfg=A.AUG_CFG))
     mask_prev, ls_prev, lam_s, started = 0.0, float("inf"), 1.0, False
-    for ep in range(1, args.epochs + 1):
+    ep_bar = pbar(range(1, args.epochs + 1), total=args.epochs, desc=f"SSL {args.method}", unit="ep", leave=True)
+    for ep in ep_bar:
         model.train()
         t = time.time()
         if args.method == "ver1.1":
@@ -239,4 +243,5 @@ def train_wafixmatch(ds, lab_idx, sal, args, out_dir, device, pat=None):
         log["lambda_s"] = lam_s
         log["sec"] = round(time.time() - t, 1)
         tracker.step(ep, log)
+        ep_bar.set_postfix(val_f1=f"{tracker.history[-1]['val_macro_f1']:.4f}", best=f"{tracker.best:.4f}")
     return tracker.result

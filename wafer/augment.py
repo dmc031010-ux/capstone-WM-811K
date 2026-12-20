@@ -68,6 +68,32 @@ def crop(x):
     return _warp(x, th)
 
 
+def sym_crop(x, scale=(0.65, 1.0), ratio=(0.85, 1.0 / 0.85), p=0.5):
+    """Apply symmetric scale crop with circular wafer aperture (r <= 1.0) to a subset of the batch."""
+    b, _, h_img, w_img = x.shape
+    dev = x.device
+    apply = torch.rand(b, device=dev) < p
+    if not apply.any():
+        return x
+    s0, s1 = scale
+    r0, r1 = math.log(ratio[0]), math.log(ratio[1])
+    area = torch.empty(b, device=dev).uniform_(s0, s1)
+    rat = torch.empty(b, device=dev).uniform_(r0, r1).exp()
+    w = (area * rat).sqrt().clamp(max=1.0)
+    h = (area / rat).sqrt().clamp(max=1.0)
+    th = torch.zeros(b, 2, 3, device=dev)
+    th[:, 0, 0] = w
+    th[:, 1, 1] = h
+    th[:, 0, 2] = (torch.rand(b, device=dev) * 2 - 1) * (1.0 - w)
+    th[:, 1, 2] = (torch.rand(b, device=dev) * 2 - 1) * (1.0 - h)
+    cropped = _warp(x, th)
+    yy = torch.linspace(-1.0, 1.0, h_img, device=dev).view(1, 1, h_img, 1)
+    xx = torch.linspace(-1.0, 1.0, w_img, device=dev).view(1, 1, 1, w_img)
+    circle = (xx * xx + yy * yy) <= 1.0
+    cropped = torch.where(circle, cropped, torch.zeros_like(cropped))
+    return torch.where(apply.view(b, 1, 1, 1), cropped, x)
+
+
 def local_crop(x, size, scale=(0.15, 0.4)):
     """작은 국소 영역(면적 비율 scale)을 잘라 size x size 로 (ver3 multi-crop 자기지도용)."""
     b, dev = x.shape[0], x.device
@@ -80,8 +106,9 @@ def local_crop(x, size, scale=(0.15, 0.4)):
     return F.grid_sample(x, grid, mode="nearest", padding_mode="zeros", align_corners=False)
 
 
-def noise(x):
-    flip = (x > 0) & (torch.rand_like(x) < AUG_CFG["noise_p"])
+def noise(x, p=None):
+    p = AUG_CFG["noise_p"] if p is None else p
+    flip = (x > 0) & (torch.rand_like(x) < p)
     return torch.where(flip, 3 - x, x)  # 1 <-> 2
 
 
@@ -118,23 +145,43 @@ def add_dilated(x, k=5):
     return torch.cat([x, torch.where(d & (x > 0), torch.full_like(x, 2.0), x)], 1)
 
 
-def checker_mask(x, cell=12, ratio=0.5):
-    """ver6.1~: cell x cell 칸을 바둑판 모양으로 번갈아 0 으로 (50%). 이미지마다 바둑판 시작 위치를 무작위로 이동.
+def checker_mask(x, cell=12, ratio=0.5, mask_val=0.0, wafer_only=False, return_mask=False, grid_align=False):
+    """ver6.1~: cell x cell 칸 마스킹 (기본 바둑판 50%, 0.0).
 
-    ratio < 0.5 이면 가릴 칸(바둑판의 한쪽 색) 중 ratio/0.5 비율만 무작위로 골라 가림 (ver6.4: 0.3 → 칸의 60%).
+    ratio < 0.5 이면 바둑판 한쪽 색 중 ratio/0.5 비율만 무작위로 골라 가림 (ver6.4: 0.3 → 칸의 60%).
+    ratio > 0.5 이면 각 cell x cell 패치를 독립 확률 ratio 로 무작위 마스킹 (k10.10: 0.75).
+    grid_align=True 이면 오프셋 없이 격자에 정렬하고 흑/백 위상만 무작위 반전 (k10.9: 8x8 -> layer2 12x12 1:1 대응).
+    wafer_only=True 이면 웨이퍼 내부(x > 0)만 가리고 바깥 배경(0.0)은 그대로 둠 (k10.1: mask_val=-1.0 → to_input 후 -0.5).
     """
     b, (h, w) = x.shape[0], x.shape[-2:]
-    oy = torch.randint(0, 2 * cell, (b, 1, 1, 1), device=x.device)
-    ox = torch.randint(0, 2 * cell, (b, 1, 1, 1), device=x.device)
-    cy = (torch.arange(h, device=x.device)[None, None, :, None] + oy) // cell
-    cx = (torch.arange(w, device=x.device)[None, None, None, :] + ox) // cell
-    m = ((cy + cx) % 2) == 0
-    if ratio < 0.5:
-        n = (max(h, w) + 2 * cell) // cell + 1
-        keep = torch.rand(b, n, n, device=x.device) < ratio / 0.5
-        bi = torch.arange(b, device=x.device)[:, None, None, None]
-        m = m & keep[bi, cy, cx]
-    return x.masked_fill(m, 0.0)
+    if grid_align:
+        phase = torch.randint(0, 2, (b, 1, 1, 1), device=x.device)
+        cy = torch.arange(h, device=x.device)[None, None, :, None] // cell
+        cx = torch.arange(w, device=x.device)[None, None, None, :] // cell
+        m = ((cy + cx + phase) % 2) == 0
+    else:
+        oy = torch.randint(0, 2 * cell, (b, 1, 1, 1), device=x.device)
+        ox = torch.randint(0, 2 * cell, (b, 1, 1, 1), device=x.device)
+        cy = (torch.arange(h, device=x.device)[None, None, :, None] + oy) // cell
+        cx = (torch.arange(w, device=x.device)[None, None, None, :] + ox) // cell
+        if ratio > 0.5:
+            n = (max(h, w) + 2 * cell) // cell + 1
+            keep = torch.rand(b, n, n, device=x.device) < ratio
+            bi = torch.arange(b, device=x.device)[:, None, None, None]
+            m = keep[bi, cy, cx]
+        else:
+            m = ((cy + cx) % 2) == 0
+            if ratio < 0.5:
+                n = (max(h, w) + 2 * cell) // cell + 1
+                keep = torch.rand(b, n, n, device=x.device) < ratio / 0.5
+                bi = torch.arange(b, device=x.device)[:, None, None, None]
+                m = m & keep[bi, cy, cx]
+    if wafer_only:
+        m = m & (x > 0)
+    out = x.masked_fill(m, mask_val)
+    if return_mask:
+        return out, m.expand_as(x)
+    return out
 
 
 def stripe_mask(x, cell, axis):
@@ -143,6 +190,78 @@ def stripe_mask(x, cell, axis):
     o = torch.randint(0, 2 * cell, (b, 1), device=x.device)
     m = ((torch.arange(n, device=x.device)[None] + o) // cell) % 2 == 0
     return x.masked_fill(m[:, None, None, :] if axis == "v" else m[:, None, :, None], 0.0)
+
+
+def polar_mask(x, n_rings=6, n_sectors=12, mask_val=0.0):
+    """k10.11: 원형 웨이퍼 극좌표 (r, theta) 동심원 x 부채꼴 50% 체커보드 마스킹 (무작위 반지름/각도 위상)."""
+    b, _, h, w = x.shape
+    dev = x.device
+    yy = torch.linspace(-1.0, 1.0, h, device=dev).view(1, 1, h, 1)
+    xx = torch.linspace(-1.0, 1.0, w, device=dev).view(1, 1, 1, w)
+    r = torch.sqrt(xx * xx + yy * yy)
+    ang = torch.atan2(yy, xx) + math.pi
+    r0 = torch.rand(b, 1, 1, 1, device=dev) * (2.0 / n_rings)
+    t0 = torch.rand(b, 1, 1, 1, device=dev) * (2.0 * math.pi)
+    ri = torch.floor((r + r0) * n_rings).long()
+    ti = torch.floor(((ang + t0) % (2.0 * math.pi)) / (2.0 * math.pi) * n_sectors).long() % n_sectors
+    m = ((ri + ti) % 2) == 0
+    return x.masked_fill(m, mask_val)
+
+
+def whole_wafer_scale_noise(
+    x,
+    s_range=(0.90, 1.22),
+    aspect_range=(0.90, 1.11),
+    shift_frac=0.05,
+    noise_range=(0.005, 0.025),
+):
+    """k11.1: Whole-wafer mild scale/aspect/shift (preserving Edge-Loc/Ring) + mild random die flip."""
+    b, dev = x.shape[0], x.device
+    s = torch.empty(b, device=dev).uniform_(*s_range)
+    log_a0, log_a1 = math.log(aspect_range[0]), math.log(aspect_range[1])
+    ratio = torch.empty(b, device=dev).uniform_(log_a0, log_a1).exp()
+    sx = s * ratio.sqrt()
+    sy = s / ratio.sqrt()
+    th = torch.zeros(b, 2, 3, device=dev)
+    th[:, 0, 0] = sx
+    th[:, 1, 1] = sy
+    th[:, :, 2] = (torch.rand(b, 2, device=dev) * 2.0 - 1.0) * (2.0 * shift_frac)
+    out = _warp(x, th)
+    p_noise = torch.empty(b, 1, 1, 1, device=dev).uniform_(*noise_range)
+    flip = (out > 0) & (torch.rand_like(out) < p_noise)
+    return torch.where(flip, 3.0 - out, out)
+
+
+def complementary_checker_pair(
+    x,
+    cell=6,
+    split_range=(0.40, 0.60),
+    apply_rotate=True,
+    s_range=(0.90, 1.22),
+    noise_range=(0.005, 0.025),
+):
+    """k11.x: Generate two complementary masked wafer views covering 100% of dies across the pair."""
+    xb = whole_wafer_scale_noise(x, s_range=s_range, noise_range=noise_range)
+    b, _, h, w = xb.shape
+    dev = xb.device
+    oy = torch.randint(0, 2 * cell, (b, 1, 1, 1), device=dev)
+    ox = torch.randint(0, 2 * cell, (b, 1, 1, 1), device=dev)
+    cy = (torch.arange(h, device=dev)[None, None, :, None] + oy) // cell
+    cx = (torch.arange(w, device=dev)[None, None, None, :] + ox) // cell
+    n = (max(h, w) + 2 * cell) // cell + 1
+    pm = torch.empty(b, 1, 1, device=dev).uniform_(*split_range)
+    keep = torch.rand(b, n, n, device=dev) < pm
+    bi = torch.arange(b, device=dev)[:, None, None, None]
+    m_patch = keep[bi, cy, cx]
+    wafer = xb > 0
+    m1 = m_patch & wafer
+    m2 = (~m_patch) & wafer
+    v1 = xb.masked_fill(m1, 0.0)
+    v2 = xb.masked_fill(m2, 0.0)
+    if apply_rotate:
+        v1 = rotate(v1)
+        v2 = rotate(v2)
+    return v1, v2
 
 
 def keep_cutout(x, sal, tau_c):

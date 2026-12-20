@@ -15,8 +15,33 @@ DEFAULT_BATCH = {"resnet18": 256, "resnet34": 256, "resnet50": 128, "densenet121
 INPUT_DILATE = 0
 # True 면 ImageNet 사전학습 가중치로 시작 (CLI --imagenet 이 설정). 첫 conv 는 RGB 가중치를 채널 합으로 1채널화
 IMAGENET = False
+# True 면 96x96용 3x3 2단 스템 + maxpool 제거 (k10.3: 96→48→24→12→6 해상도 보존)
+SOFT_STEM = False
 # ver9.1: True/"layer4" 이면 layer4 뒤(3x3), "layer3"(ver9.5) 이면 6x6, "layer2"(ver9.6) 이면 12x12 에 Spatial Self-Attention 추가
 USE_SA = False
+# None | "gem" (k10.14: GeM p=3.0) | "avgmax" (k10.15: 0.5*Avg + 0.5*Max)
+POOL_MODE = None
+
+
+class AvgMaxPool2d(nn.Module):
+    """0.5 * AdaptiveAvgPool2d + 0.5 * AdaptiveMaxPool2d (파라미터 0개, 출력 (B,C,1,1) 유지)."""
+
+    def forward(self, x):
+        return 0.5 * F.adaptive_avg_pool2d(x, (1, 1)) + 0.5 * F.adaptive_max_pool2d(x, (1, 1))
+
+
+class GeMPool2d(nn.Module):
+    """Generalized Mean Pooling (p=3.0 고정, fp32 안전 계산, 파라미터 0개, 출력 (B,C,1,1) 유지)."""
+
+    def __init__(self, p=3.0, eps=1e-6):
+        super().__init__()
+        self.p = float(p)
+        self.eps = float(eps)
+
+    def forward(self, x):
+        xf = x.float().clamp(min=self.eps)
+        out = F.adaptive_avg_pool2d(xf.pow(self.p), (1, 1)).pow(1.0 / self.p)
+        return out.to(x.dtype)
 
 
 class PositionalEncoding2D(nn.Module):
@@ -660,12 +685,36 @@ def build_model(arch, num_classes, in_ch=1):
     m = getattr(torchvision.models, arch)(weights=None, num_classes=num_classes)
     if arch.startswith("resnet") and INPUT_DILATE:
         m.conv1 = nn.Sequential(AddDilated(INPUT_DILATE), nn.Conv2d(2, 64, 7, 2, 3, bias=False))
+    elif arch.startswith("resnet") and SOFT_STEM == "deep3":
+        m.conv1 = nn.Sequential(
+            nn.Conv2d(in_ch, 32, 3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(32, 32, 3, stride=2, padding=1, bias=False),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(32, 64, 3, stride=2, padding=1, bias=False),
+        )
+        m.maxpool = nn.Identity()
+    elif arch.startswith("resnet") and SOFT_STEM:
+        m.conv1 = nn.Sequential(
+            nn.Conv2d(in_ch, 32, 3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(32, 64, 3, stride=2, padding=1, bias=False),
+        )
+        m.maxpool = nn.Identity()
     elif arch.startswith("resnet"):
         m.conv1 = nn.Conv2d(in_ch, 64, 7, 2, 3, bias=False)
     elif arch.startswith("densenet"):
         m.features.conv0 = nn.Conv2d(in_ch, 64, 7, 2, 3, bias=False)
     else:
         raise ValueError(arch)
+
+    if POOL_MODE == "gem" and arch.startswith("resnet"):
+        m.avgpool = GeMPool2d(p=3.0)
+    elif POOL_MODE == "avgmax" and arch.startswith("resnet"):
+        m.avgpool = AvgMaxPool2d()
 
     if USE_SA and arch.startswith("resnet"):
         if USE_SA in (True, "layer4"):
