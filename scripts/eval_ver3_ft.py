@@ -216,6 +216,7 @@ def main():
         "nof12_recl_nc_4view": ("spwnet", "topo_min_avg_nof12", os.path.join(s_base, "spwnet_v2_topo_min_avg_nof12_recl_nc_4view_e50.pt")),
         "nof12_recl_nc_1twin": ("spwnet", "topo_min_avg_nof12", os.path.join(s_base, "spwnet_v2_topo_min_avg_nof12_recl_nc_1twin_e50.pt")),
         "nof12_recl_nc_noloc": ("spwnet", "topo_min_avg_nof12", os.path.join(s_base, "spwnet_v2_topo_min_avg_nof12_recl_nc_noloc_e50.pt")),
+        "nof12_recl_nc_min": ("spwnet", "topo_min_avg_nof12", os.path.join(s_base, "spwnet_v2_topo_min_avg_nof12_recl_nc_min_e50.pt")),
     }
 
     out_dir = os.path.dirname(os.path.abspath(args.out))

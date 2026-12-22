@@ -68,6 +68,10 @@ MODE_META = {
     "synth_hn_scan_compact": dict(tag="k13.12", slug="k13_12_synth_hn_scan_compact", desc="k13.10 + compact_loc (tighter Loc/Edge-Loc, fill>=0.25)"),
     "synth_hn_scan_nosimclr": dict(tag="k13.10a", slug="k13_10a_synth_hn_scan_nosimclr", desc="k13.10 minus SimCLR (ablation)"),
     "synth_hn_scan_noloc": dict(tag="k13.10b", slug="k13_10b_synth_hn_scan_noloc", desc="k13.10 minus 6x6 loc_head (ablation)"),
+    "synth_nohn_simclr": dict(tag="k13.10c", slug="k13_10c_synth_nohn_simclr", desc="k13.10 minus ALL Hard-Negatives (ablation)"),
+    "synth_csr_simclr": dict(tag="k13.10d", slug="k13_10d_synth_csr_simclr", desc="k13.10 with hand-crafted HN replaced by CSR null (ablation)"),
+    "synth_hn_scan_nograin": dict(tag="k13.10e", slug="k13_10e_synth_hn_scan_nograin", desc="k13.10 minus die-grain snapping (grain=1 fixed, ablation)"),
+    "synth_hn_scan_nobg": dict(tag="k13.10f", slug="k13_10f_synth_hn_scan_nobg", desc="k13.10 minus 1->2 background noise (bg=0, ablation)"),
 }
 
 
@@ -183,6 +187,8 @@ def inject_synthetic_defects(
     scanline_hn: bool = False,
     donut_real: bool = False,
     compact_loc: bool = False,
+    csr_hn: bool = False,
+    use_grain_snap: bool = True,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Inject realistic die-grain-matched synthetic defects onto real unlabeled wafers.
 
@@ -202,11 +208,14 @@ def inject_synthetic_defects(
         x_rot = x_rot.clone()
         x_rot[flip_mask] = torch.flip(x_rot[flip_mask], dims=[3])
 
-    grain = estimate_die_grain(x_rot)
+    grain = estimate_die_grain(x_rot) if use_grain_snap else torch.ones(B, dtype=torch.long, device=device)
 
     # Mild grain-matched uniform 1->2 noise on ALL wafers to neutralize fail_ratio shortcut
-    bg_rates = torch.rand(B, device=device) * bg_noise_max
-    x_base = add_grain_matched_noise(x_rot, grain, bg_rates)
+    if bg_noise_max > 0.0:
+        bg_rates = torch.rand(B, device=device) * bg_noise_max
+        x_base = add_grain_matched_noise(x_rot, grain, bg_rates)
+    else:
+        x_base = x_rot.clone()
 
     # Sample synthetic defect class per wafer
     probs = SYNTH_PROBS.to(device)
@@ -381,6 +390,29 @@ def inject_synthetic_defects(
         y_syn[invisible] = 0
         actual_flip = actual_flip.clone()
         actual_flip[invisible] = False
+
+    # Optional Textbook CSR Count-Matched Null on 60% of Clean wafers (k13.10d):
+    if csr_hn:
+        idx_c0 = (y_syn == 0).nonzero(as_tuple=True)[0]
+        if len(idx_c0) > 0:
+            idx_hn = idx_c0[torch.rand(len(idx_c0), device=device) < 0.60]
+            if len(idx_hn) > 0:
+                nh = len(idx_hn)
+                pos_counts = n_flipped[y_syn > 0]
+                if len(pos_counts) > 0:
+                    pick = torch.randint(0, len(pos_counts), (nh,), device=device)
+                    target_k = pos_counts[pick].float()
+                else:
+                    target_k = torch.full((nh,), 64.0, device=device)
+                pass_hn = (x_out[idx_hn, 0] > 0.5) & (x_out[idx_hn, 0] < 1.5)
+                n_pass = pass_hn.float().sum(dim=(1, 2)).clamp_min(1.0)
+                g_hn = grain[idx_hn].float().clamp_min(1.0)
+                p_bern = (target_k / (n_pass * g_hn * g_hn)).clamp(0.0, 0.35).view(nh, 1, 1)
+                hn_mask = (torch.rand(nh, H, W, device=device) < p_bern).float()
+                snapped_hn = snap_mask_to_grain(hn_mask, grain[idx_hn])
+                out_hn = x_out[idx_hn]
+                out_hn[:, 0][snapped_hn & pass_hn] = 2.0
+                x_out[idx_hn] = out_hn
 
     # Optional Hard-Negative Clean distractors (k13.4):
     # On 60% of Clean wafers, inject short non-scratch distractors (scattered pairs / tiny 3-6px stubs)
@@ -814,7 +846,7 @@ def pretrain_k13(
         model = SynthSSLModel(args.arch, use_sym_head=False, use_proj_head=False).to(device)
     elif mode in ("synth_sym", "synth_hn_sym"):
         model = SynthSSLModel(args.arch, use_sym_head=True, use_proj_head=False).to(device)
-    elif mode in ("synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_noloc"):
+    elif mode in ("synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_noloc", "synth_nohn_simclr", "synth_csr_simclr", "synth_hn_scan_nograin", "synth_hn_scan_nobg"):
         model = SynthSSLModel(args.arch, use_sym_head=False, use_proj_head=True).to(device)
     elif mode == "inpaint":
         model = InpaintSSLModel(args.arch).to(device)
@@ -859,22 +891,27 @@ def pretrain_k13(
             idx = np.sort(perm[s * B : (s + 1) * B])
             x = ds.fetch(idx, device)
 
-            if mode in ("synth", "synth_hn", "synth_sym", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc"):
-                use_hn = mode in ("synth_hn", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc")
+            if mode in ("synth", "synth_hn", "synth_sym", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "synth_nohn_simclr", "synth_csr_simclr", "synth_hn_scan_nograin", "synth_hn_scan_nobg"):
+                use_hn = mode in ("synth_hn", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "synth_hn_scan_nograin", "synth_hn_scan_nobg")
                 use_edge = mode in ("synth_hn_edge", "synth_hn_edge_simclr")
-                use_scan = mode in ("synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc")
+                use_scan = mode in ("synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "synth_hn_scan_nograin", "synth_hn_scan_nobg")
                 use_donut = mode == "synth_hn_scan_donut"
                 use_compact = mode == "synth_hn_scan_compact"
+                use_csr = mode == "synth_csr_simclr"
+                use_grain_snap = mode != "synth_hn_scan_nograin"
+                eff_bg_max = 0.0 if mode == "synth_hn_scan_nobg" else args.bg_noise_max
                 eff_loc_w = 0.0 if mode == "synth_hn_scan_noloc" else args.loc_weight
                 x_in_raw, y_syn, actual_mask = inject_synthetic_defects(
                     x,
                     coords,
-                    bg_noise_max=args.bg_noise_max,
+                    bg_noise_max=eff_bg_max,
                     hard_neg_clean=use_hn,
                     edge_refine=use_edge,
                     scanline_hn=use_scan,
                     donut_real=use_donut,
                     compact_loc=use_compact,
+                    csr_hn=use_csr,
+                    use_grain_snap=use_grain_snap,
                 )
                 tgt_loc = F.max_pool2d(actual_mask.unsqueeze(1), kernel_size=16, stride=16).squeeze(1)  # [B, 6, 6]
                 if mode in ("synth_sym", "synth_hn_sym"):
@@ -888,16 +925,17 @@ def pretrain_k13(
                     l_sym = F.smooth_l1_loss(sym_pred.float(), sym_tgt)
                     loss = l_cls + eff_loc_w * l_loc + args.sym_weight * l_sym
                     a1, a2 = float(l_cls.item()), float(l_loc.item() + args.sym_weight * l_sym.item())
-                elif mode in ("synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_noloc"):
+                elif mode in ("synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_noloc", "synth_nohn_simclr", "synth_csr_simclr", "synth_hn_scan_nograin", "synth_hn_scan_nobg"):
                     # Second view: random rotation + hflip + mild grain-matched noise on x_in_raw
                     with torch.no_grad():
-                        g2 = estimate_die_grain(x_in_raw)
+                        g2 = estimate_die_grain(x_in_raw) if use_grain_snap else torch.ones(B, dtype=torch.long, device=device)
                         v2 = A.rotate(x_in_raw)
                         fl2 = torch.rand(B, device=device) < 0.5
                         if fl2.any():
                             v2 = v2.clone()
                             v2[fl2] = torch.flip(v2[fl2], dims=[3])
-                        v2 = add_grain_matched_noise(v2, g2, torch.rand(B, device=device) * args.bg_noise_max)
+                        if eff_bg_max > 0.0:
+                            v2 = add_grain_matched_noise(v2, g2, torch.rand(B, device=device) * eff_bg_max)
                     with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
                         cls_logits, loc_logits, z1 = model(to_input(x_in_raw))
                         z2 = model.forward_proj(to_input(v2))
@@ -1222,27 +1260,32 @@ def run_smoke_test(args, device: torch.device) -> None:
     rand_fail = (torch.rand(B, 1, H, W, device=device) < 0.08) & disk.view(1, 1, H, W)
     x[rand_fail] = 2.0
 
-    modes = ["synth", "synth_hn", "synth_sym", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "inpaint", "rot_or"] if args.mode == "all" else [args.mode]
+    modes = ["synth", "synth_hn", "synth_sym", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "synth_nohn_simclr", "synth_csr_simclr", "synth_hn_scan_nograin", "synth_hn_scan_nobg", "inpaint", "rot_or"] if args.mode == "all" else [args.mode]
     for m in modes:
-        if m in ("synth", "synth_hn", "synth_sym", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc"):
-            use_hn = m in ("synth_hn", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc")
+        if m in ("synth", "synth_hn", "synth_sym", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "synth_nohn_simclr", "synth_csr_simclr", "synth_hn_scan_nograin", "synth_hn_scan_nobg"):
+            use_hn = m in ("synth_hn", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "synth_hn_scan_nograin", "synth_hn_scan_nobg")
             use_sym = m in ("synth_sym", "synth_hn_sym")
-            use_proj = m in ("synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_noloc")
+            use_proj = m in ("synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_noloc", "synth_nohn_simclr", "synth_csr_simclr", "synth_hn_scan_nograin", "synth_hn_scan_nobg")
             use_edge = m in ("synth_hn_edge", "synth_hn_edge_simclr")
-            use_scan = m in ("synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc")
+            use_scan = m in ("synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "synth_hn_scan_nograin", "synth_hn_scan_nobg")
             use_donut = m == "synth_hn_scan_donut"
             use_compact = m == "synth_hn_scan_compact"
+            use_csr = m == "synth_csr_simclr"
+            use_grain_snap = m != "synth_hn_scan_nograin"
+            eff_bg_max = 0.0 if m == "synth_hn_scan_nobg" else args.bg_noise_max
             eff_loc_w = 0.0 if m == "synth_hn_scan_noloc" else args.loc_weight
             model = SynthSSLModel(args.arch, use_sym_head=use_sym, use_proj_head=use_proj).to(device)
             x_out, y_syn, actual = inject_synthetic_defects(
                 x,
                 coords,
-                bg_noise_max=args.bg_noise_max,
+                bg_noise_max=eff_bg_max,
                 hard_neg_clean=use_hn,
                 edge_refine=use_edge,
                 scanline_hn=use_scan,
                 donut_real=use_donut,
                 compact_loc=use_compact,
+                csr_hn=use_csr,
+                use_grain_snap=use_grain_snap,
             )
             tgt_loc = F.max_pool2d(actual.unsqueeze(1), kernel_size=16, stride=16).squeeze(1)
             if use_sym:
@@ -1309,7 +1352,7 @@ def run_smoke_test(args, device: torch.device) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=["synth", "synth_hn", "synth_sym", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "inpaint", "rot_or", "all"], required=True)
+    p.add_argument("--mode", choices=["synth", "synth_hn", "synth_sym", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "synth_nohn_simclr", "synth_csr_simclr", "synth_hn_scan_nograin", "synth_hn_scan_nobg", "inpaint", "rot_or", "all"], required=True)
     p.add_argument("--cache", default=r"F:\umm_export\umm_models\wafer_cache")
     p.add_argument("--dies", default=r"F:\umm_export\umm_records\wafer_cache\wm811k_shapes_dies.npy")
     p.add_argument("--runs", default="runs")

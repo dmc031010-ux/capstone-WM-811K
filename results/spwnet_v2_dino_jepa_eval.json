@@ -1,0 +1,2554 @@
+{
+  "preset": "r4d_topo_attn",
+  "ssl_mode": "dino_jepa",
+  "frac": 0.05,
+  "n_labeled": 6919,
+  "params": 243134,
+  "active_factors": "191/191",
+  "enc_ckpt": "/content/wafer_cache/ver3/runs/spwnet_v2/p0.05/seed0/spwnet_v2_r4d_topo_attn_dino_jepa_e50.pt",
+  "frozen": {
+    "knn_val": {
+      "macro_f1": 0.6919451004811068,
+      "scratch_f1": 0.016666666666666666,
+      "loc_f1": 0.4578313253012048,
+      "donut_f1": 0.782608695652174,
+      "edge_loc_f1": 0.6903991370010788,
+      "s_to_none": 106,
+      "none_to_s": 0,
+      "scratch_tp": 1,
+      "n_samples": 17295,
+      "per_class_f1": {
+        "Center": 0.8881,
+        "Donut": 0.7826,
+        "Edge-Loc": 0.6904,
+        "Edge-Ring": 0.9568,
+        "Loc": 0.4578,
+        "Random": 0.7051,
+        "Scratch": 0.0167,
+        "Near-full": 0.75,
+        "none": 0.9799
+      }
+    },
+    "knn_test": {
+      "macro_f1": 0.6929940089955332,
+      "scratch_f1": 0.032520325203252036,
+      "loc_f1": 0.40480961923847697,
+      "donut_f1": 0.672566371681416,
+      "edge_loc_f1": 0.6787620064034151,
+      "s_to_none": 102,
+      "none_to_s": 0,
+      "scratch_tp": 2,
+      "n_samples": 17296,
+      "per_class_f1": {
+        "Center": 0.8839,
+        "Donut": 0.6726,
+        "Edge-Loc": 0.6788,
+        "Edge-Ring": 0.9532,
+        "Loc": 0.4048,
+        "Random": 0.7027,
+        "Scratch": 0.0325,
+        "Near-full": 0.9286,
+        "none": 0.9798
+      }
+    },
+    "linear_cw_inv": {
+      "val_macro_mean": 0.6940938509242623,
+      "val_macro_std": 0.000746443970875151,
+      "test_macro_mean": 0.6906486879972893,
+      "test_macro_std": 0.00042347625821192655,
+      "val_scratch_mean": 0.12141274244911475,
+      "test_scratch_mean": 0.10727830302286996,
+      "val_s_to_none_mean": 13.333333333333334,
+      "val_none_to_s_mean": 888.6666666666666,
+      "test_s_to_none_mean": 13.333333333333334,
+      "test_none_to_s_mean": 929.3333333333334,
+      "seed0_val": {
+        "macro_f1": 0.6942354920254399,
+        "scratch_f1": 0.12345679012345678,
+        "loc_f1": 0.5029013539651838,
+        "donut_f1": 0.6756756756756757,
+        "edge_loc_f1": 0.6388467374810318,
+        "s_to_none": 15,
+        "none_to_s": 819,
+        "scratch_tp": 65,
+        "n_samples": 17295,
+        "per_class_f1": {
+          "Center": 0.846,
+          "Donut": 0.6757,
+          "Edge-Loc": 0.6388,
+          "Edge-Ring": 0.9395,
+          "Loc": 0.5029,
+          "Random": 0.7677,
+          "Scratch": 0.1235,
+          "Near-full": 0.8148,
+          "none": 0.9392
+        }
+      },
+      "seed0_test": {
+        "macro_f1": 0.6912078647908692,
+        "scratch_f1": 0.10795974382433669,
+        "loc_f1": 0.4951267056530214,
+        "donut_f1": 0.68,
+        "edge_loc_f1": 0.6306169078446306,
+        "s_to_none": 14,
+        "none_to_s": 862,
+        "scratch_tp": 59,
+        "n_samples": 17296,
+        "per_class_f1": {
+          "Center": 0.8425,
+          "Donut": 0.68,
+          "Edge-Loc": 0.6306,
+          "Edge-Ring": 0.9391,
+          "Loc": 0.4951,
+          "Random": 0.7761,
+          "Scratch": 0.108,
+          "Near-full": 0.8125,
+          "none": 0.9369
+        }
+      }
+    },
+    "linear_unweighted": {
+      "val_macro_mean": 0.7633464663720351,
+      "val_macro_std": 0.0008549859284082698,
+      "test_macro_mean": 0.7643019966056549,
+      "test_macro_std": 0.0011178793418866915,
+      "val_scratch_mean": 0.22482681637611215,
+      "test_scratch_mean": 0.16822614005712597,
+      "val_s_to_none_mean": 73.0,
+      "val_none_to_s_mean": 2.0,
+      "test_s_to_none_mean": 75.0,
+      "test_none_to_s_mean": 3.6666666666666665,
+      "seed0_val": {
+        "macro_f1": 0.7634558568090012,
+        "scratch_f1": 0.22377622377622378,
+        "loc_f1": 0.6771879483500718,
+        "donut_f1": 0.8037383177570093,
+        "edge_loc_f1": 0.7769784172661871,
+        "s_to_none": 73,
+        "none_to_s": 2,
+        "scratch_tp": 16,
+        "n_samples": 17295,
+        "per_class_f1": {
+          "Center": 0.8933,
+          "Donut": 0.8037,
+          "Edge-Loc": 0.777,
+          "Edge-Ring": 0.9604,
+          "Loc": 0.6772,
+          "Random": 0.8,
+          "Scratch": 0.2238,
+          "Near-full": 0.75,
+          "none": 0.9857
+        }
+      },
+      "seed0_test": {
+        "macro_f1": 0.7631270668403374,
+        "scratch_f1": 0.16901408450704225,
+        "loc_f1": 0.660300136425648,
+        "donut_f1": 0.6526315789473685,
+        "edge_loc_f1": 0.7716049382716049,
+        "s_to_none": 75,
+        "none_to_s": 3,
+        "scratch_tp": 12,
+        "n_samples": 17296,
+        "per_class_f1": {
+          "Center": 0.9076,
+          "Donut": 0.6526,
+          "Edge-Loc": 0.7716,
+          "Edge-Ring": 0.9659,
+          "Loc": 0.6603,
+          "Random": 0.8258,
+          "Scratch": 0.169,
+          "Near-full": 0.9286,
+          "none": 0.9867
+        }
+      }
+    }
+  },
+  "finetuned": {
+    "flat_lpft": {
+      "preset": "r4d_topo_attn",
+      "params": 243134,
+      "hier_head": false,
+      "lp_epochs": 10,
+      "bb_lr_mult": 0.35,
+      "ft_ckpt": "/content/orca/capstone-WM-811K/results/spwnet_v2_r4d_topo_attn_dino_jepa_flat_lpft_ft90_best.pt",
+      "best_epoch": 32,
+      "ft_sec": 770.1,
+      "ms_per_wafer": 0.1541,
+      "scales": [
+        0.4,
+        0.25,
+        3.0,
+        1.45,
+        1.0,
+        0.25,
+        4.0,
+        1.0,
+        4.0
+      ],
+      "val": {
+        "all": {
+          "macro_f1": 0.8199975895438041,
+          "weighted_f1": 0.9670977628734074,
+          "acc": 0.9680254408788668,
+          "per_class_f1": {
+            "Center": 0.9024,
+            "Donut": 0.85,
+            "Edge-Loc": 0.8094,
+            "Edge-Ring": 0.9662,
+            "Loc": 0.7082,
+            "Random": 0.8642,
+            "Scratch": 0.4041,
+            "Near-full": 0.8889,
+            "none": 0.9866
+          },
+          "confusion": [
+            [
+              393,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              29
+            ],
+            [
+              0,
+              51,
+              0,
+              0,
+              3,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              414,
+              12,
+              26,
+              0,
+              0,
+              0,
+              64
+            ],
+            [
+              1,
+              0,
+              21,
+              928,
+              0,
+              0,
+              0,
+              0,
+              18
+            ],
+            [
+              15,
+              6,
+              16,
+              1,
+              250,
+              0,
+              11,
+              0,
+              60
+            ],
+            [
+              1,
+              2,
+              2,
+              0,
+              2,
+              70,
+              2,
+              0,
+              8
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              20,
+              0,
+              39,
+              0,
+              59
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              12,
+              0
+            ],
+            [
+              27,
+              5,
+              51,
+              12,
+              39,
+              2,
+              22,
+              0,
+              14585
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12673,
+          "macro_f1": 0.7952680939569613,
+          "scratch_f1": 0.3238,
+          "s_to_none": 28,
+          "none_to_s": 15
+        },
+        "large_ge1200": {
+          "n": 4622,
+          "macro_f1": 0.8391987252130496,
+          "scratch_f1": 0.5,
+          "s_to_none": 31,
+          "none_to_s": 7
+        }
+      },
+      "val_tuned": {
+        "all": {
+          "macro_f1": 0.8331417900993714,
+          "weighted_f1": 0.9679264567895777,
+          "acc": 0.9691818444637178,
+          "per_class_f1": {
+            "Center": 0.9132,
+            "Donut": 0.9027,
+            "Edge-Loc": 0.8089,
+            "Edge-Ring": 0.9674,
+            "Loc": 0.7082,
+            "Random": 0.8805,
+            "Scratch": 0.402,
+            "Near-full": 0.9286,
+            "none": 0.9868
+          },
+          "confusion": [
+            [
+              384,
+              0,
+              1,
+              0,
+              6,
+              0,
+              1,
+              0,
+              37
+            ],
+            [
+              0,
+              51,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              1,
+              0,
+              419,
+              8,
+              21,
+              0,
+              0,
+              0,
+              70
+            ],
+            [
+              1,
+              0,
+              24,
+              920,
+              0,
+              0,
+              0,
+              0,
+              23
+            ],
+            [
+              13,
+              5,
+              19,
+              1,
+              233,
+              0,
+              13,
+              0,
+              75
+            ],
+            [
+              0,
+              1,
+              3,
+              0,
+              1,
+              70,
+              2,
+              0,
+              10
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              15,
+              0,
+              40,
+              0,
+              62
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              13,
+              0
+            ],
+            [
+              11,
+              0,
+              50,
+              5,
+              20,
+              1,
+              24,
+              0,
+              14632
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12673,
+          "macro_f1": 0.8125844784173886,
+          "scratch_f1": 0.3273,
+          "s_to_none": 31,
+          "none_to_s": 16
+        },
+        "large_ge1200": {
+          "n": 4622,
+          "macro_f1": 0.8424321737365121,
+          "scratch_f1": 0.4944,
+          "s_to_none": 31,
+          "none_to_s": 8
+        }
+      },
+      "test_argmax": {
+        "all": {
+          "macro_f1": 0.8262541277779746,
+          "weighted_f1": 0.9692588125336257,
+          "acc": 0.9699930619796485,
+          "per_class_f1": {
+            "Center": 0.9206,
+            "Donut": 0.7719,
+            "Edge-Loc": 0.8098,
+            "Edge-Ring": 0.9731,
+            "Loc": 0.7203,
+            "Random": 0.8987,
+            "Scratch": 0.3535,
+            "Near-full": 1.0,
+            "none": 0.9882
+          },
+          "confusion": [
+            [
+              400,
+              3,
+              1,
+              0,
+              5,
+              0,
+              0,
+              0,
+              21
+            ],
+            [
+              1,
+              44,
+              1,
+              0,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              430,
+              11,
+              21,
+              0,
+              2,
+              0,
+              54
+            ],
+            [
+              0,
+              0,
+              17,
+              941,
+              0,
+              0,
+              1,
+              0,
+              9
+            ],
+            [
+              13,
+              7,
+              26,
+              0,
+              255,
+              0,
+              12,
+              0,
+              47
+            ],
+            [
+              2,
+              1,
+              3,
+              0,
+              3,
+              71,
+              1,
+              0,
+              5
+            ],
+            [
+              0,
+              1,
+              4,
+              1,
+              26,
+              0,
+              35,
+              0,
+              53
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              15,
+              0
+            ],
+            [
+              22,
+              3,
+              61,
+              13,
+              30,
+              1,
+              27,
+              0,
+              14586
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12499,
+          "macro_f1": 0.7819315082756604,
+          "scratch_f1": 0.3636,
+          "s_to_none": 26,
+          "none_to_s": 17
+        },
+        "large_ge1200": {
+          "n": 4797,
+          "macro_f1": 0.741442594310302,
+          "scratch_f1": 0.3409,
+          "s_to_none": 27,
+          "none_to_s": 10
+        }
+      },
+      "test_tuned": {
+        "all": {
+          "macro_f1": 0.8243356021459495,
+          "weighted_f1": 0.9691789260931409,
+          "acc": 0.9702821461609621,
+          "per_class_f1": {
+            "Center": 0.9242,
+            "Donut": 0.7573,
+            "Edge-Loc": 0.8106,
+            "Edge-Ring": 0.974,
+            "Loc": 0.716,
+            "Random": 0.8684,
+            "Scratch": 0.3805,
+            "Near-full": 1.0,
+            "none": 0.9881
+          },
+          "confusion": [
+            [
+              390,
+              3,
+              2,
+              0,
+              5,
+              0,
+              0,
+              0,
+              30
+            ],
+            [
+              1,
+              39,
+              1,
+              0,
+              10,
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              430,
+              9,
+              17,
+              0,
+              2,
+              0,
+              61
+            ],
+            [
+              0,
+              0,
+              17,
+              937,
+              0,
+              0,
+              1,
+              0,
+              13
+            ],
+            [
+              12,
+              3,
+              29,
+              0,
+              237,
+              0,
+              14,
+              0,
+              65
+            ],
+            [
+              2,
+              1,
+              7,
+              0,
+              3,
+              66,
+              1,
+              0,
+              6
+            ],
+            [
+              0,
+              1,
+              5,
+              0,
+              15,
+              0,
+              39,
+              0,
+              60
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              15,
+              0
+            ],
+            [
+              9,
+              1,
+              51,
+              10,
+              15,
+              0,
+              28,
+              0,
+              14629
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12499,
+          "macro_f1": 0.7729639390325742,
+          "scratch_f1": 0.3684,
+          "s_to_none": 28,
+          "none_to_s": 18
+        },
+        "large_ge1200": {
+          "n": 4797,
+          "macro_f1": 0.7445562887385928,
+          "scratch_f1": 0.3956,
+          "s_to_none": 32,
+          "none_to_s": 10
+        }
+      },
+      "root_metrics_val": {
+        "root_acc": 0.9724,
+        "per_root_acc": {
+          "Clean": 0.9893,
+          "Radial": 0.9449,
+          "Local": 0.7783,
+          "Global": 0.8235
+        },
+        "loc_edge_loc_swap": 42,
+        "scratch_loc_swap": 31,
+        "near_full_to_random": 2,
+        "defect_none_swap": 397
+      },
+      "root_metrics_test": {
+        "root_acc": 0.9755,
+        "per_root_acc": {
+          "Clean": 0.9894,
+          "Radial": 0.956,
+          "Local": 0.8118,
+          "Global": 0.8515
+        },
+        "loc_edge_loc_swap": 47,
+        "scratch_loc_swap": 38,
+        "near_full_to_random": 0,
+        "defect_none_swap": 347
+      },
+      "root_metrics_test_tuned": {
+        "root_acc": 0.9753,
+        "per_root_acc": {
+          "Clean": 0.9923,
+          "Radial": 0.9429,
+          "Local": 0.7888,
+          "Global": 0.802
+        },
+        "loc_edge_loc_swap": 46,
+        "scratch_loc_swap": 29,
+        "near_full_to_random": 0,
+        "defect_none_swap": 353
+      },
+      "sensitivity_png": "/content/orca/capstone-WM-811K/results/r4d_topo_attn_dino_jepa_flat_lpft_ft90_sensitivity.png",
+      "top5_md": "/content/orca/capstone-WM-811K/results/r4d_topo_attn_dino_jepa_flat_lpft_ft90_top5.md",
+      "top5": {
+        "Center": [
+          [
+            "radial_r11_share",
+            0.00014024785195942968
+          ],
+          [
+            "radial_r1_mean",
+            0.00010033143917098641
+          ],
+          [
+            "radial_r9_std",
+            8.092539064818993e-05
+          ],
+          [
+            "radial_r2_mean",
+            5.989434794173576e-05
+          ],
+          [
+            "radial_r11_mean",
+            5.988105840515345e-05
+          ]
+        ],
+        "Donut": [
+          [
+            "radial_r6_std",
+            2.704089456528891e-05
+          ],
+          [
+            "radial_r7_std",
+            2.662689621502068e-05
+          ],
+          [
+            "radial_r5_std",
+            2.08374021894997e-05
+          ],
+          [
+            "polar2d_mid_max_max",
+            2.050855619017966e-05
+          ],
+          [
+            "loc9_top4",
+            1.992795296246186e-05
+          ]
+        ],
+        "Edge-Loc": [
+          [
+            "radial_r11_mean",
+            0.00015241820074152201
+          ],
+          [
+            "radial_r7_std",
+            0.00014376829494722188
+          ],
+          [
+            "radial_r8_std",
+            0.00012530654203146696
+          ],
+          [
+            "radial_r11_share",
+            0.0001233287766808644
+          ],
+          [
+            "polar2d_mid_max_max",
+            0.00012255807814653963
+          ]
+        ],
+        "Edge-Ring": [
+          [
+            "radial_r8_std",
+            8.14371305750683e-05
+          ],
+          [
+            "radial_r11_share",
+            8.056568913161755e-05
+          ],
+          [
+            "radial_r11_mean",
+            6.59136421745643e-05
+          ],
+          [
+            "polar2d_outer_contrast",
+            5.81671301915776e-05
+          ],
+          [
+            "radial_r9_std",
+            5.6000462791416794e-05
+          ]
+        ],
+        "Loc": [
+          [
+            "polar2d_mid_max_max",
+            0.00017060741083696485
+          ],
+          [
+            "radial_r11_mean",
+            0.00013509280688595027
+          ],
+          [
+            "polar2d_outer_top3",
+            0.00013278995174914598
+          ],
+          [
+            "radial_r8_std",
+            0.00012807658640667796
+          ],
+          [
+            "radial_r7_std",
+            0.00011783169611589983
+          ]
+        ],
+        "Random": [
+          [
+            "loc9_top4",
+            1.749852526700124e-05
+          ],
+          [
+            "radial_r8_std",
+            1.6668960597598925e-05
+          ],
+          [
+            "radial_r7_std",
+            1.5880006685620174e-05
+          ],
+          [
+            "radial_r9_std",
+            1.560486816742923e-05
+          ],
+          [
+            "radial_r11_share",
+            1.390011402691016e-05
+          ]
+        ],
+        "Scratch": [
+          [
+            "radial_r11_share",
+            0.00020372832659631968
+          ],
+          [
+            "radon_c_contrast",
+            0.0001666656753513962
+          ],
+          [
+            "radial_r10_mean",
+            0.00014163792366161942
+          ],
+          [
+            "radial_r8_std",
+            0.00014143747102934867
+          ],
+          [
+            "radial_r11_std",
+            0.0001397040905430913
+          ]
+        ],
+        "Near-full": [
+          [
+            "radial_r8_std",
+            2.785915512504289e-06
+          ],
+          [
+            "radial_r7_std",
+            2.699893684621202e-06
+          ],
+          [
+            "radial_r3_std",
+            2.37308722716989e-06
+          ],
+          [
+            "radial_r6_std",
+            1.6893009160412475e-06
+          ],
+          [
+            "polar2d_mid_max_max",
+            1.6803156768219196e-06
+          ]
+        ],
+        "none": [
+          [
+            "radial_r11_share",
+            0.00014191247464623302
+          ],
+          [
+            "radial_r8_std",
+            0.00010458251199452206
+          ],
+          [
+            "polar2d_mid_max_max",
+            0.00010043570364359766
+          ],
+          [
+            "radial_r7_std",
+            9.489706280874088e-05
+          ],
+          [
+            "radial_r9_std",
+            9.404103911947459e-05
+          ]
+        ]
+      }
+    },
+    "hier_vanilla": {
+      "preset": "r4d_topo_attn_hier",
+      "params": 270214,
+      "hier_head": true,
+      "lp_epochs": 0,
+      "bb_lr_mult": 1.0,
+      "ft_ckpt": "/content/orca/capstone-WM-811K/results/spwnet_v2_r4d_topo_attn_hier_dino_jepa_hier_vanilla_ft90_best.pt",
+      "best_epoch": 32,
+      "ft_sec": 732.6,
+      "ms_per_wafer": 0.15497,
+      "scales": [
+        1.0,
+        0.55,
+        4.0,
+        1.0,
+        1.45,
+        0.25,
+        1.2,
+        1.0,
+        3.0
+      ],
+      "val": {
+        "all": {
+          "macro_f1": 0.8165960559104742,
+          "weighted_f1": 0.967533983548017,
+          "acc": 0.9684301821335646,
+          "per_class_f1": {
+            "Center": 0.9036,
+            "Donut": 0.8167,
+            "Edge-Loc": 0.8101,
+            "Edge-Ring": 0.9667,
+            "Loc": 0.7117,
+            "Random": 0.8333,
+            "Scratch": 0.4314,
+            "Near-full": 0.8889,
+            "none": 0.987
+          },
+          "confusion": [
+            [
+              389,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              36
+            ],
+            [
+              0,
+              49,
+              0,
+              0,
+              5,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              401,
+              14,
+              30,
+              0,
+              0,
+              0,
+              71
+            ],
+            [
+              1,
+              0,
+              18,
+              930,
+              0,
+              0,
+              0,
+              0,
+              19
+            ],
+            [
+              17,
+              7,
+              15,
+              0,
+              253,
+              0,
+              11,
+              0,
+              56
+            ],
+            [
+              3,
+              3,
+              3,
+              1,
+              1,
+              65,
+              0,
+              0,
+              11
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              20,
+              0,
+              44,
+              0,
+              54
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              12,
+              0
+            ],
+            [
+              18,
+              2,
+              34,
+              11,
+              41,
+              1,
+              30,
+              0,
+              14606
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12673,
+          "macro_f1": 0.799209790594764,
+          "scratch_f1": 0.4071,
+          "s_to_none": 22,
+          "none_to_s": 21
+        },
+        "large_ge1200": {
+          "n": 4622,
+          "macro_f1": 0.8196304454299106,
+          "scratch_f1": 0.4615,
+          "s_to_none": 32,
+          "none_to_s": 9
+        }
+      },
+      "val_tuned": {
+        "all": {
+          "macro_f1": 0.82816842079769,
+          "weighted_f1": 0.9686204083557045,
+          "acc": 0.9698178664353859,
+          "per_class_f1": {
+            "Center": 0.9046,
+            "Donut": 0.844,
+            "Edge-Loc": 0.8233,
+            "Edge-Ring": 0.9695,
+            "Loc": 0.7273,
+            "Random": 0.8421,
+            "Scratch": 0.4271,
+            "Near-full": 0.9286,
+            "none": 0.987
+          },
+          "confusion": [
+            [
+              384,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              42
+            ],
+            [
+              0,
+              46,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              3
+            ],
+            [
+              2,
+              0,
+              417,
+              6,
+              21,
+              0,
+              0,
+              0,
+              73
+            ],
+            [
+              1,
+              0,
+              20,
+              922,
+              0,
+              0,
+              0,
+              0,
+              25
+            ],
+            [
+              17,
+              5,
+              16,
+              0,
+              252,
+              0,
+              8,
+              0,
+              61
+            ],
+            [
+              3,
+              2,
+              4,
+              1,
+              0,
+              64,
+              0,
+              0,
+              13
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              19,
+              0,
+              41,
+              0,
+              58
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              13,
+              0
+            ],
+            [
+              11,
+              0,
+              37,
+              5,
+              32,
+              0,
+              24,
+              0,
+              14634
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12673,
+          "macro_f1": 0.8097593281979661,
+          "scratch_f1": 0.3846,
+          "s_to_none": 26,
+          "none_to_s": 16
+        },
+        "large_ge1200": {
+          "n": 4622,
+          "macro_f1": 0.8293783103796923,
+          "scratch_f1": 0.4773,
+          "s_to_none": 32,
+          "none_to_s": 8
+        }
+      },
+      "test_argmax": {
+        "all": {
+          "macro_f1": 0.827692329674015,
+          "weighted_f1": 0.9692042309754784,
+          "acc": 0.9700508788159112,
+          "per_class_f1": {
+            "Center": 0.9165,
+            "Donut": 0.8496,
+            "Edge-Loc": 0.8024,
+            "Edge-Ring": 0.9736,
+            "Loc": 0.727,
+            "Random": 0.8442,
+            "Scratch": 0.4195,
+            "Near-full": 0.9286,
+            "none": 0.9879
+          },
+          "confusion": [
+            [
+              395,
+              3,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              29
+            ],
+            [
+              0,
+              48,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              402,
+              10,
+              30,
+              1,
+              2,
+              0,
+              73
+            ],
+            [
+              0,
+              0,
+              15,
+              941,
+              0,
+              0,
+              1,
+              0,
+              11
+            ],
+            [
+              16,
+              3,
+              20,
+              0,
+              261,
+              0,
+              11,
+              0,
+              49
+            ],
+            [
+              4,
+              1,
+              5,
+              0,
+              2,
+              65,
+              0,
+              0,
+              9
+            ],
+            [
+              0,
+              1,
+              3,
+              0,
+              20,
+              0,
+              43,
+              0,
+              53
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              13,
+              0
+            ],
+            [
+              16,
+              2,
+              37,
+              14,
+              35,
+              1,
+              28,
+              0,
+              14610
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12499,
+          "macro_f1": 0.7904454854787157,
+          "scratch_f1": 0.3818,
+          "s_to_none": 27,
+          "none_to_s": 19
+        },
+        "large_ge1200": {
+          "n": 4797,
+          "macro_f1": 0.754582235108185,
+          "scratch_f1": 0.4632,
+          "s_to_none": 26,
+          "none_to_s": 9
+        }
+      },
+      "test_tuned": {
+        "all": {
+          "macro_f1": 0.817607743856672,
+          "weighted_f1": 0.967880778962371,
+          "acc": 0.969067992599445,
+          "per_class_f1": {
+            "Center": 0.9159,
+            "Donut": 0.7921,
+            "Edge-Loc": 0.795,
+            "Edge-Ring": 0.9738,
+            "Loc": 0.7149,
+            "Random": 0.8243,
+            "Scratch": 0.3895,
+            "Near-full": 0.9655,
+            "none": 0.9875
+          },
+          "confusion": [
+            [
+              392,
+              3,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              32
+            ],
+            [
+              0,
+              40,
+              1,
+              0,
+              12,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              1,
+              0,
+              411,
+              5,
+              26,
+              1,
+              2,
+              0,
+              73
+            ],
+            [
+              0,
+              0,
+              20,
+              931,
+              0,
+              0,
+              0,
+              0,
+              17
+            ],
+            [
+              15,
+              1,
+              27,
+              0,
+              252,
+              0,
+              8,
+              0,
+              57
+            ],
+            [
+              4,
+              1,
+              7,
+              0,
+              2,
+              61,
+              0,
+              0,
+              11
+            ],
+            [
+              0,
+              1,
+              3,
+              0,
+              20,
+              0,
+              37,
+              0,
+              59
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              14,
+              0
+            ],
+            [
+              14,
+              0,
+              45,
+              8,
+              30,
+              0,
+              23,
+              0,
+              14623
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12499,
+          "macro_f1": 0.7749149802157624,
+          "scratch_f1": 0.3232,
+          "s_to_none": 31,
+          "none_to_s": 15
+        },
+        "large_ge1200": {
+          "n": 4797,
+          "macro_f1": 0.7417910852671031,
+          "scratch_f1": 0.4615,
+          "s_to_none": 28,
+          "none_to_s": 8
+        }
+      },
+      "root_metrics_val": {
+        "root_acc": 0.9731,
+        "per_root_acc": {
+          "Clean": 0.9907,
+          "Radial": 0.9436,
+          "Local": 0.7763,
+          "Global": 0.7745
+        },
+        "loc_edge_loc_swap": 45,
+        "scratch_loc_swap": 31,
+        "near_full_to_random": 2,
+        "defect_none_swap": 385
+      },
+      "root_metrics_test": {
+        "root_acc": 0.9753,
+        "per_root_acc": {
+          "Clean": 0.991,
+          "Radial": 0.9546,
+          "Local": 0.7928,
+          "Global": 0.7822
+        },
+        "loc_edge_loc_swap": 50,
+        "scratch_loc_swap": 31,
+        "near_full_to_random": 1,
+        "defect_none_swap": 357
+      },
+      "root_metrics_test_tuned": {
+        "root_acc": 0.9742,
+        "per_root_acc": {
+          "Clean": 0.9919,
+          "Radial": 0.9401,
+          "Local": 0.7868,
+          "Global": 0.7426
+        },
+        "loc_edge_loc_swap": 53,
+        "scratch_loc_swap": 28,
+        "near_full_to_random": 0,
+        "defect_none_swap": 371
+      },
+      "sensitivity_png": "/content/orca/capstone-WM-811K/results/r4d_topo_attn_hier_dino_jepa_hier_vanilla_ft90_sensitivity.png",
+      "top5_md": "/content/orca/capstone-WM-811K/results/r4d_topo_attn_hier_dino_jepa_hier_vanilla_ft90_top5.md",
+      "top5": {
+        "Center": [
+          [
+            "radial_r1_mean",
+            0.00014126139285508543
+          ],
+          [
+            "radial_r11_share",
+            9.517104626866058e-05
+          ],
+          [
+            "radial_r8_std",
+            8.764102676650509e-05
+          ],
+          [
+            "radial_r2_mean",
+            8.420280937571079e-05
+          ],
+          [
+            "polar2d_mid_max_max",
+            7.687424658797681e-05
+          ]
+        ],
+        "Donut": [
+          [
+            "radial_r4_mean",
+            2.7984613552689552e-05
+          ],
+          [
+            "topo_inner_2",
+            2.299708103237208e-05
+          ],
+          [
+            "radial_r4_std",
+            1.9374394469195977e-05
+          ],
+          [
+            "polar2d_mid_max_max",
+            1.899301787489094e-05
+          ],
+          [
+            "radial_r5_mean",
+            1.8624226868269034e-05
+          ]
+        ],
+        "Edge-Loc": [
+          [
+            "radial_r11_mean",
+            0.0001685922616161406
+          ],
+          [
+            "radial_r7_std",
+            0.00016756208788137883
+          ],
+          [
+            "radial_r8_std",
+            0.00014736346201971173
+          ],
+          [
+            "polar2d_mid_max_max",
+            0.00014525206643156707
+          ],
+          [
+            "radial_r10_mean",
+            0.000139400755870156
+          ]
+        ],
+        "Edge-Ring": [
+          [
+            "radial_r11_mean",
+            3.6335386539576575e-05
+          ],
+          [
+            "radial_r10_mean",
+            3.4309541661059484e-05
+          ],
+          [
+            "polar2d_outer_top3",
+            3.336424924782477e-05
+          ],
+          [
+            "polar2d_outer_avg_max",
+            2.468849743308965e-05
+          ],
+          [
+            "radial_r7_share",
+            2.4550783564336598e-05
+          ]
+        ],
+        "Loc": [
+          [
+            "polar2d_mid_max_max",
+            0.00032802781788632274
+          ],
+          [
+            "radial_r11_share",
+            0.00019060258637182415
+          ],
+          [
+            "polar2d_outer_top3",
+            0.00017579682753421366
+          ],
+          [
+            "radial_r4_std",
+            0.00017235484847333282
+          ],
+          [
+            "radial_r11_std",
+            0.00016737615806050599
+          ]
+        ],
+        "Random": [
+          [
+            "loc9_top4",
+            1.0099219252879266e-05
+          ],
+          [
+            "radial_r11_mean",
+            9.932595276040956e-06
+          ],
+          [
+            "radial_r7_std",
+            9.668549864727538e-06
+          ],
+          [
+            "radial_r8_std",
+            8.827778401609976e-06
+          ],
+          [
+            "radial_r5_std",
+            7.5979710345563944e-06
+          ]
+        ],
+        "Scratch": [
+          [
+            "radial_r11_mean",
+            0.00023193800006993115
+          ],
+          [
+            "polar2d_mid_max_max",
+            0.0002041092375293374
+          ],
+          [
+            "ptopo_mid_ch2_max",
+            0.00017424594261683524
+          ],
+          [
+            "radial_r6_std",
+            0.00016806019993964583
+          ],
+          [
+            "radial_r7_std",
+            0.00016639901150483638
+          ]
+        ],
+        "Near-full": [
+          [
+            "radial_r11_mean",
+            1.0314604423911078e-06
+          ],
+          [
+            "radial_r7_std",
+            7.920754114820738e-07
+          ],
+          [
+            "radial_r8_std",
+            7.453616035490995e-07
+          ],
+          [
+            "radial_r10_mean",
+            6.444911377911922e-07
+          ],
+          [
+            "polar2d_outer_top3",
+            5.098851261209347e-07
+          ]
+        ],
+        "none": [
+          [
+            "polar2d_mid_max_max",
+            0.00010823721822816879
+          ],
+          [
+            "radial_r11_mean",
+            0.00010726381879067048
+          ],
+          [
+            "radial_r8_std",
+            0.00010590033343760297
+          ],
+          [
+            "radial_r11_share",
+            0.00010579833178780973
+          ],
+          [
+            "morph_isolated_frac",
+            0.0001046021279762499
+          ]
+        ]
+      }
+    },
+    "hier_lpft": {
+      "preset": "r4d_topo_attn_hier",
+      "params": 270214,
+      "hier_head": true,
+      "lp_epochs": 10,
+      "bb_lr_mult": 0.35,
+      "ft_ckpt": "/content/orca/capstone-WM-811K/results/spwnet_v2_r4d_topo_attn_hier_dino_jepa_hier_lpft_ft90_best.pt",
+      "best_epoch": 53,
+      "ft_sec": 760.1,
+      "ms_per_wafer": 0.15496,
+      "scales": [
+        1.8,
+        0.4,
+        0.85,
+        0.25,
+        0.7,
+        0.85,
+        3.0,
+        1.0,
+        1.0
+      ],
+      "val": {
+        "all": {
+          "macro_f1": 0.815578338315366,
+          "weighted_f1": 0.9665018623861448,
+          "acc": 0.9676206996241689,
+          "per_class_f1": {
+            "Center": 0.9006,
+            "Donut": 0.85,
+            "Edge-Loc": 0.8083,
+            "Edge-Ring": 0.9646,
+            "Loc": 0.6967,
+            "Random": 0.881,
+            "Scratch": 0.3636,
+            "Near-full": 0.8889,
+            "none": 0.9866
+          },
+          "confusion": [
+            [
+              385,
+              1,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              35
+            ],
+            [
+              0,
+              51,
+              0,
+              0,
+              3,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              1,
+              407,
+              14,
+              22,
+              0,
+              1,
+              0,
+              71
+            ],
+            [
+              1,
+              0,
+              19,
+              939,
+              0,
+              0,
+              0,
+              0,
+              9
+            ],
+            [
+              11,
+              6,
+              16,
+              1,
+              240,
+              0,
+              18,
+              0,
+              67
+            ],
+            [
+              0,
+              2,
+              3,
+              1,
+              2,
+              74,
+              0,
+              0,
+              5
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              23,
+              2,
+              36,
+              0,
+              57
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              12,
+              0
+            ],
+            [
+              24,
+              3,
+              43,
+              24,
+              32,
+              2,
+              24,
+              0,
+              14591
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12673,
+          "macro_f1": 0.7906499779006837,
+          "scratch_f1": 0.3119,
+          "s_to_none": 27,
+          "none_to_s": 16
+        },
+        "large_ge1200": {
+          "n": 4622,
+          "macro_f1": 0.8287708349629714,
+          "scratch_f1": 0.427,
+          "s_to_none": 30,
+          "none_to_s": 8
+        }
+      },
+      "val_tuned": {
+        "all": {
+          "macro_f1": 0.8228047979858736,
+          "weighted_f1": 0.9672470903886116,
+          "acc": 0.9681410812373519,
+          "per_class_f1": {
+            "Center": 0.904,
+            "Donut": 0.8718,
+            "Edge-Loc": 0.8095,
+            "Edge-Ring": 0.9678,
+            "Loc": 0.6973,
+            "Random": 0.881,
+            "Scratch": 0.3981,
+            "Near-full": 0.8889,
+            "none": 0.9867
+          },
+          "confusion": [
+            [
+              391,
+              0,
+              0,
+              0,
+              5,
+              0,
+              0,
+              0,
+              33
+            ],
+            [
+              0,
+              51,
+              0,
+              0,
+              3,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              1,
+              408,
+              12,
+              21,
+              0,
+              2,
+              0,
+              72
+            ],
+            [
+              1,
+              0,
+              21,
+              933,
+              0,
+              0,
+              0,
+              0,
+              13
+            ],
+            [
+              11,
+              5,
+              16,
+              0,
+              235,
+              0,
+              22,
+              0,
+              70
+            ],
+            [
+              0,
+              2,
+              3,
+              0,
+              2,
+              74,
+              0,
+              0,
+              6
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              21,
+              2,
+              43,
+              0,
+              52
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              12,
+              0
+            ],
+            [
+              28,
+              2,
+              41,
+              15,
+              28,
+              2,
+              30,
+              0,
+              14597
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12673,
+          "macro_f1": 0.7970507779171722,
+          "scratch_f1": 0.3419,
+          "s_to_none": 26,
+          "none_to_s": 19
+        },
+        "large_ge1200": {
+          "n": 4622,
+          "macro_f1": 0.8371417444738245,
+          "scratch_f1": 0.4646,
+          "s_to_none": 26,
+          "none_to_s": 11
+        }
+      },
+      "test_argmax": {
+        "all": {
+          "macro_f1": 0.814587929156454,
+          "weighted_f1": 0.9673159065897728,
+          "acc": 0.9682585568917669,
+          "per_class_f1": {
+            "Center": 0.9163,
+            "Donut": 0.8214,
+            "Edge-Loc": 0.8,
+            "Edge-Ring": 0.963,
+            "Loc": 0.7226,
+            "Random": 0.8662,
+            "Scratch": 0.2886,
+            "Near-full": 0.9655,
+            "none": 0.9876
+          },
+          "confusion": [
+            [
+              394,
+              3,
+              1,
+              0,
+              6,
+              1,
+              0,
+              0,
+              25
+            ],
+            [
+              0,
+              46,
+              1,
+              0,
+              7,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              416,
+              14,
+              19,
+              1,
+              5,
+              0,
+              63
+            ],
+            [
+              0,
+              0,
+              18,
+              938,
+              1,
+              0,
+              1,
+              0,
+              10
+            ],
+            [
+              12,
+              4,
+              22,
+              0,
+              254,
+              0,
+              15,
+              0,
+              53
+            ],
+            [
+              1,
+              1,
+              7,
+              0,
+              5,
+              68,
+              1,
+              0,
+              3
+            ],
+            [
+              0,
+              1,
+              6,
+              1,
+              27,
+              0,
+              29,
+              0,
+              56
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              14,
+              0
+            ],
+            [
+              22,
+              2,
+              50,
+              27,
+              24,
+              0,
+              30,
+              0,
+              14588
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12499,
+          "macro_f1": 0.7696459234275687,
+          "scratch_f1": 0.2524,
+          "s_to_none": 34,
+          "none_to_s": 14
+        },
+        "large_ge1200": {
+          "n": 4797,
+          "macro_f1": 0.7337961810191428,
+          "scratch_f1": 0.3265,
+          "s_to_none": 22,
+          "none_to_s": 16
+        }
+      },
+      "test_tuned": {
+        "all": {
+          "macro_f1": 0.8228713592196966,
+          "weighted_f1": 0.9681285649225576,
+          "acc": 0.9685476410730804,
+          "per_class_f1": {
+            "Center": 0.9124,
+            "Donut": 0.8364,
+            "Edge-Loc": 0.8065,
+            "Edge-Ring": 0.9699,
+            "Loc": 0.7281,
+            "Random": 0.8662,
+            "Scratch": 0.3333,
+            "Near-full": 0.9655,
+            "none": 0.9874
+          },
+          "confusion": [
+            [
+              396,
+              3,
+              1,
+              0,
+              6,
+              1,
+              0,
+              0,
+              23
+            ],
+            [
+              1,
+              46,
+              1,
+              0,
+              6,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              419,
+              9,
+              19,
+              1,
+              5,
+              0,
+              65
+            ],
+            [
+              0,
+              0,
+              19,
+              934,
+              1,
+              0,
+              1,
+              0,
+              13
+            ],
+            [
+              13,
+              3,
+              21,
+              0,
+              249,
+              0,
+              19,
+              0,
+              55
+            ],
+            [
+              2,
+              0,
+              6,
+              0,
+              4,
+              68,
+              2,
+              0,
+              4
+            ],
+            [
+              0,
+              1,
+              5,
+              0,
+              21,
+              0,
+              39,
+              0,
+              54
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              14,
+              0
+            ],
+            [
+              25,
+              2,
+              48,
+              15,
+              18,
+              0,
+              48,
+              0,
+              14587
+            ]
+          ]
+        },
+        "small_lt1200": {
+          "n": 12499,
+          "macro_f1": 0.7764799602333308,
+          "scratch_f1": 0.2857,
+          "s_to_none": 32,
+          "none_to_s": 27
+        },
+        "large_ge1200": {
+          "n": 4797,
+          "macro_f1": 0.7452021510061364,
+          "scratch_f1": 0.3889,
+          "s_to_none": 22,
+          "none_to_s": 21
+        }
+      },
+      "root_metrics_val": {
+        "root_acc": 0.9725,
+        "per_root_acc": {
+          "Clean": 0.9897,
+          "Radial": 0.9477,
+          "Local": 0.7653,
+          "Global": 0.8627
+        },
+        "loc_edge_loc_swap": 38,
+        "scratch_loc_swap": 41,
+        "near_full_to_random": 2,
+        "defect_none_swap": 397
+      },
+      "root_metrics_test": {
+        "root_acc": 0.9739,
+        "per_root_acc": {
+          "Clean": 0.9895,
+          "Radial": 0.9504,
+          "Local": 0.7938,
+          "Global": 0.8218
+        },
+        "loc_edge_loc_swap": 41,
+        "scratch_loc_swap": 42,
+        "near_full_to_random": 1,
+        "defect_none_swap": 366
+      },
+      "root_metrics_test_tuned": {
+        "root_acc": 0.974,
+        "per_root_acc": {
+          "Clean": 0.9894,
+          "Radial": 0.9498,
+          "Local": 0.7978,
+          "Global": 0.8218
+        },
+        "loc_edge_loc_swap": 40,
+        "scratch_loc_swap": 40,
+        "near_full_to_random": 1,
+        "defect_none_swap": 371
+      },
+      "sensitivity_png": "/content/orca/capstone-WM-811K/results/r4d_topo_attn_hier_dino_jepa_hier_lpft_ft90_sensitivity.png",
+      "top5_md": "/content/orca/capstone-WM-811K/results/r4d_topo_attn_hier_dino_jepa_hier_lpft_ft90_top5.md",
+      "top5": {
+        "Center": [
+          [
+            "radial_r11_share",
+            8.072923083091155e-05
+          ],
+          [
+            "radial_r1_mean",
+            4.935164179187268e-05
+          ],
+          [
+            "radial_r9_std",
+            4.3016199924750254e-05
+          ],
+          [
+            "radial_r9_share",
+            4.0532122511649504e-05
+          ],
+          [
+            "polar2d_mid_max_max",
+            3.258601645939052e-05
+          ]
+        ],
+        "Donut": [
+          [
+            "radial_r6_std",
+            7.961492883623578e-06
+          ],
+          [
+            "ptopo_outer_rad3_max",
+            6.409429261111654e-06
+          ],
+          [
+            "radial_r4_mean",
+            6.364479304465931e-06
+          ],
+          [
+            "polar2d_mid_max_max",
+            5.774207238573581e-06
+          ],
+          [
+            "radial_r5_std",
+            5.296958079270553e-06
+          ]
+        ],
+        "Edge-Loc": [
+          [
+            "radial_r11_mean",
+            0.00012812740169465542
+          ],
+          [
+            "radial_r7_std",
+            9.538633457850665e-05
+          ],
+          [
+            "radial_r8_std",
+            9.353735367767513e-05
+          ],
+          [
+            "polar2d_outer_top3",
+            8.696602162672207e-05
+          ],
+          [
+            "ptopo_mid_ch2_max",
+            8.299695036839694e-05
+          ]
+        ],
+        "Edge-Ring": [
+          [
+            "polar2d_outer_contrast",
+            3.114880746579729e-05
+          ],
+          [
+            "radial_r8_std",
+            2.4645871235406958e-05
+          ],
+          [
+            "polar2d_outer_avg_max",
+            2.4486073016305454e-05
+          ],
+          [
+            "polar2d_outer_top3",
+            2.3819820853532292e-05
+          ],
+          [
+            "radial_r11_share",
+            2.242075242975261e-05
+          ]
+        ],
+        "Loc": [
+          [
+            "polar2d_outer_top3",
+            0.00015333517512772232
+          ],
+          [
+            "polar2d_mid_max_max",
+            0.00012969163071829826
+          ],
+          [
+            "radial_r7_std",
+            0.00012560754839796573
+          ],
+          [
+            "radial_r11_share",
+            0.0001216552554978989
+          ],
+          [
+            "radial_r10_mean",
+            0.00011866406566696241
+          ]
+        ],
+        "Random": [
+          [
+            "radial_r11_mean",
+            2.3873621103120968e-05
+          ],
+          [
+            "radial_r7_std",
+            1.289639294554945e-05
+          ],
+          [
+            "polar2d_mid_max_max",
+            1.18473535621888e-05
+          ],
+          [
+            "radial_r3_std",
+            1.1411497325752862e-05
+          ],
+          [
+            "radial_r8_std",
+            1.1303707651677541e-05
+          ]
+        ],
+        "Scratch": [
+          [
+            "radial_r11_share",
+            0.0003396335814613849
+          ],
+          [
+            "polar2d_mid_max_max",
+            0.00022476782032754272
+          ],
+          [
+            "radial_r6_std",
+            0.0001792202383512631
+          ],
+          [
+            "ptopo_mid_ch2_max",
+            0.00017260042659472674
+          ],
+          [
+            "radial_r9_share",
+            0.00017087356536649168
+          ]
+        ],
+        "Near-full": [
+          [
+            "radial_r7_std",
+            3.283117848695838e-07
+          ],
+          [
+            "radial_r3_std",
+            2.7381301492823695e-07
+          ],
+          [
+            "radial_r6_std",
+            2.655940818385716e-07
+          ],
+          [
+            "radial_r11_mean",
+            2.3757652911626792e-07
+          ],
+          [
+            "radial_r8_std",
+            2.2822365508545772e-07
+          ]
+        ],
+        "none": [
+          [
+            "radial_r11_share",
+            8.761074423091486e-05
+          ],
+          [
+            "ptopo_mid_ch2_max",
+            7.251858914969489e-05
+          ],
+          [
+            "polar2d_mid_max_max",
+            6.577652675332502e-05
+          ],
+          [
+            "radial_r9_share",
+            6.201934593264014e-05
+          ],
+          [
+            "radial_r8_std",
+            5.9712536312872544e-05
+          ]
+        ]
+      }
+    }
+  }
+}

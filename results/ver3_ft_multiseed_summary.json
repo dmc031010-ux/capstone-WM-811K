@@ -1,0 +1,176 @@
+{
+  "ver3_SimCLR (ResNet-18)": {
+    "per_seed": [
+      {
+        "val_macro": 0.8201626785374178,
+        "val_s": 0.5526,
+        "test_macro": 0.8390764648503652,
+        "test_s": 0.6161,
+        "s_to_n": 30,
+        "n_to_s": 19
+      },
+      {
+        "val_macro": 0.8218283839721642,
+        "val_s": 0.4915,
+        "test_macro": 0.8384426169677428,
+        "test_s": 0.5726,
+        "s_to_n": 26,
+        "n_to_s": 43
+      },
+      {
+        "val_macro": 0.8125668266999253,
+        "val_s": 0.5197,
+        "test_macro": 0.8126840991967602,
+        "test_tuned": 0.8406250618521881,
+        "test_s": 0.5355,
+        "s_to_n": 18,
+        "n_to_s": 91,
+        "small": 0.7781735915093977,
+        "large": 0.738185502311688
+      }
+    ],
+    "val_macro_mean": 0.8182,
+    "val_macro_std": 0.004,
+    "test_macro_mean": 0.8301,
+    "test_macro_std": 0.0123,
+    "test_s_mean": 0.5747,
+    "test_s_std": 0.0329,
+    "test_s_to_n_mean": 24.7,
+    "test_n_to_s_mean": 51.0
+  },
+  "ResNet-18 + Wafer-ReCL-NC": {
+    "per_seed": [
+      {
+        "val_macro": 0.8353614859559452,
+        "val_s": 0.5846,
+        "test_macro": 0.8523021293999071,
+        "test_tuned": 0.8654604879474994,
+        "test_s": 0.6459,
+        "s_to_n": 8,
+        "n_to_s": 47,
+        "small": 0.80178809310429,
+        "large": 0.7907592202547366
+      },
+      {
+        "val_macro": 0.8445674936795524,
+        "val_s": 0.6127,
+        "test_macro": 0.862253156365429,
+        "test_tuned": 0.8648163424635852,
+        "test_s": 0.7055,
+        "s_to_n": 15,
+        "n_to_s": 50,
+        "small": 0.8282269141521695,
+        "large": 0.7883376940579665
+      },
+      {
+        "val_macro": 0.841565237047603,
+        "val_s": 0.6914,
+        "test_macro": 0.8464011582026109,
+        "test_tuned": 0.8538864435277537,
+        "test_s": 0.6848,
+        "s_to_n": 15,
+        "n_to_s": 36,
+        "small": 0.8081621290084752,
+        "large": 0.7741437642282922
+      }
+    ],
+    "val_macro_mean": 0.8405,
+    "val_macro_std": 0.0038,
+    "test_macro_mean": 0.8537,
+    "test_macro_std": 0.0065,
+    "test_s_mean": 0.6787,
+    "test_s_std": 0.0247,
+    "test_s_to_n_mean": 12.7,
+    "test_n_to_s_mean": 44.3
+  },
+  "r4d_fast (No SSL)": {
+    "per_seed": [
+      {
+        "val_macro": 0.8356464169536948,
+        "val_s": 0.4935,
+        "test_macro": 0.8382345573097949,
+        "test_tuned": 0.8426561770317849,
+        "test_s": 0.4667,
+        "s_to_n": 44,
+        "n_to_s": 53,
+        "small": 0.8133581875813855,
+        "large": 0.7538150643903196
+      },
+      {
+        "val_macro": 0.8469623500953588,
+        "val_s": 0.6387,
+        "test_macro": 0.8610744413017692,
+        "test_tuned": 0.8702852957566265,
+        "test_s": 0.6953,
+        "s_to_n": 30,
+        "n_to_s": 21,
+        "small": 0.8174221745355794,
+        "large": 0.7829583820408268
+      },
+      {
+        "val_macro": 0.8230852763360033,
+        "val_s": 0.5385,
+        "test_macro": 0.8166806620397882,
+        "test_tuned": 0.8187009615517516,
+        "test_s": 0.521,
+        "s_to_n": 46,
+        "n_to_s": 41,
+        "small": 0.7692656017947911,
+        "large": 0.7406902910224694
+      }
+    ],
+    "val_macro_mean": 0.8352,
+    "val_macro_std": 0.0098,
+    "test_macro_mean": 0.8387,
+    "test_macro_std": 0.0181,
+    "test_s_mean": 0.561,
+    "test_s_std": 0.0975,
+    "test_s_to_n_mean": 40.0,
+    "test_n_to_s_mean": 38.3
+  },
+  "r4d_fast + Wafer-ReCL-NC": {
+    "per_seed": [
+      {
+        "val_macro": 0.8597105405211651,
+        "val_s": 0.6556,
+        "test_macro": 0.8602898677725164,
+        "test_tuned": 0.8646792645301189,
+        "test_s": 0.6693,
+        "s_to_n": 20,
+        "n_to_s": 32,
+        "small": 0.8139663534062143,
+        "large": 0.7900969891158007
+      },
+      {
+        "val_macro": 0.8609520932348792,
+        "val_s": 0.6992,
+        "test_macro": 0.8677675444006866,
+        "test_tuned": 0.874879244293159,
+        "test_s": 0.7396,
+        "s_to_n": 12,
+        "n_to_s": 40,
+        "small": 0.826089099277444,
+        "large": 0.8025285150929944
+      },
+      {
+        "val_macro": 0.8549709888000996,
+        "val_s": 0.7355,
+        "test_macro": 0.8593986124614217,
+        "test_tuned": 0.8687151949921827,
+        "test_s": 0.696,
+        "s_to_n": 15,
+        "n_to_s": 32,
+        "small": 0.8179890524955863,
+        "large": 0.7848275771223068
+      }
+    ],
+    "val_macro_mean": 0.8585,
+    "val_macro_std": 0.0026,
+    "test_macro_mean": 0.8625,
+    "test_macro_std": 0.0038,
+    "test_s_mean": 0.7016,
+    "test_s_std": 0.029,
+    "test_s_to_n_mean": 15.7,
+    "test_n_to_s_mean": 34.7
+  }
+}
