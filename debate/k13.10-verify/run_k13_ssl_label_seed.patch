@@ -1,0 +1,45 @@
+diff --git a/scripts/run_k13_ssl.py b/scripts/run_k13_ssl.py
+index cbb2455..6d7e41e 100644
+--- a/scripts/run_k13_ssl.py
++++ b/scripts/run_k13_ssl.py
+@@ -1374,6 +1374,9 @@ def main() -> None:
+     p.add_argument("--smoke_test", action="store_true")
+     p.add_argument("--cpu", action="store_true")
+     p.add_argument("--out", default=None)
++    p.add_argument("--label_seed", type=int, default=None, help="labeled subset seed (default: --seed)")
++    p.add_argument("--ssl_subset", default=None, help="SSL subset .npy path (default: <cache>/ver3/ssl_subset_random.npy)")
++    p.add_argument("--enc_path", default=None, help="SSL encoder ckpt path (default: derived from cache/frac/seed)")
+     args = p.parse_args()
+ 
+     device = torch.device("cpu" if args.cpu or not torch.cuda.is_available() else "cuda")
+@@ -1388,8 +1391,9 @@ def main() -> None:
+     out_json = args.out or os.path.join(REPO_ROOT, "results", f"{slug}_eval.json")
+ 
+     ds = WM811K(args.cache, size=96, split_seed=0)
+-    lab_idx = ds.labeled_subset(args.frac, args.seed)
+-    sub_path = os.path.join(args.cache, "ver3", "ssl_subset_random.npy")
++    lab_seed = args.seed if args.label_seed is None else args.label_seed
++    lab_idx = ds.labeled_subset(args.frac, lab_seed)
++    sub_path = args.ssl_subset or os.path.join(args.cache, "ver3", "ssl_subset_random.npy")
+     if os.path.exists(sub_path):
+         sub = np.load(sub_path)
+     else:
+@@ -1405,7 +1409,7 @@ def main() -> None:
+         dies_val = dies[ds.val]
+         dies_test = dies[ds.test]
+ 
+-    enc_path = os.path.join(
++    enc_path = args.enc_path or os.path.join(
+         args.cache,
+         "ver3",
+         "runs",
+@@ -1448,6 +1452,9 @@ def main() -> None:
+     os.makedirs(os.path.dirname(out_json), exist_ok=True)
+     summary = {
+         "mode": args.mode,
++        "label_seed": lab_seed,
++        "ssl_subset": sub_path,
++        "enc_path": enc_path,
+         "tag": tag,
+         "desc": meta["desc"],
+         "frac": args.frac,
