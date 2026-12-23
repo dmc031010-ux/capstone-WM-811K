@@ -1,0 +1,96 @@
+=== Reusing existing SSL encoder: C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed0/k13_4_lab0_e50.pt ===
+[Frozen k13.4] kNN Val/Tst=0.6724/0.7018 (S=0.5181/0.6042) | Lin(cw) Val/Tst=0.6434/0.6627 S=0.3333 | Lin(unw) Val/Tst=0.7046/0.7260 S=0.5600
+[Geometry k13.4] mean_pw_cos=0.9368 z_std=0.0099 eff_rank=189.1/512 top1=0.498 top5=0.805 |corr(PC1,fr)|=0.575 PC2=0.211 cos(S,n)=0.8457
+=== Phase 2 Vanilla FT: k13.4 -> C:/Users/annan/OneDrive/πŸ≈¡ »≠∏È/umm/runs\resnet18\p0.05\seed0\k13.4_ssl50_ft30_lab0_bs128 ===
+epoch=1 val_macro_f1=0.6549 val_scratch_precision=0.1406 val_scratch_recall=0.8908 Ls=0.6943 Lc=0.0000 round=0 sec=4.8000 test_macro_f1=0.6542  *
+epoch=2 val_macro_f1=0.6566 val_scratch_precision=0.1031 val_scratch_recall=0.8992 Ls=0.2506 Lc=0.0000 round=0 sec=5.0000 test_macro_f1=0.6832  *
+epoch=3 val_macro_f1=0.7825 val_scratch_precision=0.3825 val_scratch_recall=0.8067 Ls=0.1784 Lc=0.0000 round=0 sec=5.6000 test_macro_f1=0.7876  *
+epoch=4 val_macro_f1=0.6795 val_scratch_precision=0.1810 val_scratch_recall=0.7983 Ls=0.1637 Lc=0.0000 round=0 sec=6.0000
+epoch=5 val_macro_f1=0.6807 val_scratch_precision=0.1653 val_scratch_recall=0.8319 Ls=0.1414 Lc=0.0000 round=0 sec=6.0000
+epoch=6 val_macro_f1=0.7395 val_scratch_precision=0.3241 val_scratch_recall=0.8824 Ls=0.1312 Lc=0.0000 round=0 sec=6.0000
+epoch=7 val_macro_f1=0.7666 val_scratch_precision=0.1922 val_scratch_recall=0.9496 Ls=0.1234 Lc=0.0000 round=0 sec=6.0000
+epoch=8 val_macro_f1=0.7156 val_scratch_precision=0.0991 val_scratch_recall=0.9412 Ls=0.1105 Lc=0.0000 round=0 sec=5.9000
+epoch=9 val_macro_f1=0.7835 val_scratch_precision=0.4156 val_scratch_recall=0.8067 Ls=0.1091 Lc=0.0000 round=0 sec=5.7000 test_macro_f1=0.7821  *
+epoch=10 val_macro_f1=0.7802 val_scratch_precision=0.2951 val_scratch_recall=0.8655 Ls=0.0916 Lc=0.0000 round=0 sec=5.6000
+epoch=11 val_macro_f1=0.7530 val_scratch_precision=0.2083 val_scratch_recall=0.8824 Ls=0.0989 Lc=0.0000 round=0 sec=5.5000
+epoch=12 val_macro_f1=0.7843 val_scratch_precision=0.2543 val_scratch_recall=0.8655 Ls=0.0818 Lc=0.0000 round=0 sec=5.5000 test_macro_f1=0.7830  *
+epoch=13 val_macro_f1=0.8042 val_scratch_precision=0.3527 val_scratch_recall=0.8655 Ls=0.0884 Lc=0.0000 round=0 sec=5.6000 test_macro_f1=0.8060  *
+epoch=14 val_macro_f1=0.8053 val_scratch_precision=0.2989 val_scratch_recall=0.8992 Ls=0.0942 Lc=0.0000 round=0 sec=5.7000 test_macro_f1=0.7840  *
+epoch=15 val_macro_f1=0.7810 val_scratch_precision=0.2853 val_scratch_recall=0.7983 Ls=0.0751 Lc=0.0000 round=0 sec=5.6000
+epoch=16 val_macro_f1=0.7440 val_scratch_precision=0.1277 val_scratch_recall=0.9076 Ls=0.0737 Lc=0.0000 round=0 sec=5.4000
+epoch=17 val_macro_f1=0.8250 val_scratch_precision=0.3542 val_scratch_recall=0.8571 Ls=0.0699 Lc=0.0000 round=0 sec=5.4000 test_macro_f1=0.8163  *
+epoch=18 val_macro_f1=0.8245 val_scratch_precision=0.5119 val_scratch_recall=0.7227 Ls=0.0804 Lc=0.0000 round=0 sec=5.4000
+epoch=19 val_macro_f1=0.7683 val_scratch_precision=0.2648 val_scratch_recall=0.8655 Ls=0.0569 Lc=0.0000 round=0 sec=5.4000
+epoch=20 val_macro_f1=0.7774 val_scratch_precision=0.2805 val_scratch_recall=0.8319 Ls=0.0686 Lc=0.0000 round=0 sec=5.4000
+epoch=21 val_macro_f1=0.7630 val_scratch_precision=0.2772 val_scratch_recall=0.8571 Ls=0.0689 Lc=0.0000 round=0 sec=5.7000
+epoch=22 val_macro_f1=0.8243 val_scratch_precision=0.5153 val_scratch_recall=0.7059 Ls=0.0518 Lc=0.0000 round=0 sec=5.4000
+epoch=23 val_macro_f1=0.7688 val_scratch_precision=0.2686 val_scratch_recall=0.7899 Ls=0.0505 Lc=0.0000 round=0 sec=5.4000
+epoch=24 val_macro_f1=0.8211 val_scratch_precision=0.4583 val_scratch_recall=0.8319 Ls=0.0498 Lc=0.0000 round=0 sec=5.8000
+epoch=25 val_macro_f1=0.7939 val_scratch_precision=0.3205 val_scratch_recall=0.8403 Ls=0.0540 Lc=0.0000 round=0 sec=5.8000
+epoch=26 val_macro_f1=0.8037 val_scratch_precision=0.4372 val_scratch_recall=0.7899 Ls=0.0420 Lc=0.0000 round=0 sec=5.9000
+epoch=27 val_macro_f1=0.7676 val_scratch_precision=0.2161 val_scratch_recall=0.8571 Ls=0.0461 Lc=0.0000 round=0 sec=6.0000
+epoch=28 val_macro_f1=0.8056 val_scratch_precision=0.4333 val_scratch_recall=0.7647 Ls=0.0370 Lc=0.0000 round=0 sec=6.0000
+epoch=29 val_macro_f1=0.8021 val_scratch_precision=0.3934 val_scratch_recall=0.8992 Ls=0.0508 Lc=0.0000 round=0 sec=6.0000
+epoch=30 val_macro_f1=0.8000 val_scratch_precision=0.3525 val_scratch_recall=0.8739 Ls=0.0489 Lc=0.0000 round=0 sec=6.0000
+epoch=31 val_macro_f1=0.7934 val_scratch_precision=0.3099 val_scratch_recall=0.8908 Ls=0.0441 Lc=0.0000 round=1 sec=6.0000
+epoch=32 val_macro_f1=0.8066 val_scratch_precision=0.3366 val_scratch_recall=0.8655 Ls=0.0490 Lc=0.0000 round=1 sec=6.0000
+epoch=33 val_macro_f1=0.7796 val_scratch_precision=0.3084 val_scratch_recall=0.8319 Ls=0.0490 Lc=0.0000 round=1 sec=6.0000
+epoch=34 val_macro_f1=0.8040 val_scratch_precision=0.4108 val_scratch_recall=0.8319 Ls=0.0421 Lc=0.0000 round=1 sec=6.0000
+epoch=35 val_macro_f1=0.8198 val_scratch_precision=0.3750 val_scratch_recall=0.8319 Ls=0.0391 Lc=0.0000 round=1 sec=6.0000
+epoch=36 val_macro_f1=0.8399 val_scratch_precision=0.4650 val_scratch_recall=0.7815 Ls=0.0399 Lc=0.0000 round=1 sec=6.0000 test_macro_f1=0.8373  *
+epoch=37 val_macro_f1=0.7942 val_scratch_precision=0.3802 val_scratch_recall=0.8403 Ls=0.0298 Lc=0.0000 round=1 sec=6.0000
+epoch=38 val_macro_f1=0.8082 val_scratch_precision=0.2853 val_scratch_recall=0.8655 Ls=0.0471 Lc=0.0000 round=1 sec=6.0000
+epoch=39 val_macro_f1=0.8041 val_scratch_precision=0.3704 val_scratch_recall=0.8403 Ls=0.0401 Lc=0.0000 round=1 sec=6.0000
+epoch=40 val_macro_f1=0.8111 val_scratch_precision=0.3828 val_scratch_recall=0.8235 Ls=0.0314 Lc=0.0000 round=1 sec=6.0000
+epoch=41 val_macro_f1=0.8092 val_scratch_precision=0.3770 val_scratch_recall=0.7731 Ls=0.0308 Lc=0.0000 round=1 sec=6.0000
+epoch=42 val_macro_f1=0.8039 val_scratch_precision=0.4317 val_scratch_recall=0.6639 Ls=0.0345 Lc=0.0000 round=1 sec=6.0000
+epoch=43 val_macro_f1=0.8277 val_scratch_precision=0.4973 val_scratch_recall=0.7647 Ls=0.0326 Lc=0.0000 round=1 sec=6.0000
+epoch=44 val_macro_f1=0.8029 val_scratch_precision=0.4252 val_scratch_recall=0.7647 Ls=0.0330 Lc=0.0000 round=1 sec=6.0000
+epoch=45 val_macro_f1=0.7881 val_scratch_precision=0.3322 val_scratch_recall=0.8403 Ls=0.0332 Lc=0.0000 round=1 sec=6.0000
+epoch=46 val_macro_f1=0.8179 val_scratch_precision=0.4387 val_scratch_recall=0.7815 Ls=0.0270 Lc=0.0000 round=1 sec=6.0000
+epoch=47 val_macro_f1=0.8207 val_scratch_precision=0.5584 val_scratch_recall=0.7227 Ls=0.0311 Lc=0.0000 round=1 sec=6.0000
+epoch=48 val_macro_f1=0.8261 val_scratch_precision=0.4789 val_scratch_recall=0.7647 Ls=0.0425 Lc=0.0000 round=1 sec=6.0000
+epoch=49 val_macro_f1=0.7918 val_scratch_precision=0.4083 val_scratch_recall=0.7479 Ls=0.0360 Lc=0.0000 round=1 sec=6.0000
+epoch=50 val_macro_f1=0.8093 val_scratch_precision=0.4821 val_scratch_recall=0.7899 Ls=0.0323 Lc=0.0000 round=1 sec=6.0000
+epoch=51 val_macro_f1=0.8159 val_scratch_precision=0.4772 val_scratch_recall=0.7899 Ls=0.0366 Lc=0.0000 round=1 sec=6.0000
+epoch=52 val_macro_f1=0.8268 val_scratch_precision=0.4845 val_scratch_recall=0.6555 Ls=0.0363 Lc=0.0000 round=1 sec=6.0000
+epoch=53 val_macro_f1=0.8087 val_scratch_precision=0.4097 val_scratch_recall=0.7815 Ls=0.0246 Lc=0.0000 round=1 sec=6.0000
+epoch=54 val_macro_f1=0.8250 val_scratch_precision=0.4251 val_scratch_recall=0.8824 Ls=0.0272 Lc=0.0000 round=1 sec=6.0000
+epoch=55 val_macro_f1=0.8388 val_scratch_precision=0.4356 val_scratch_recall=0.8235 Ls=0.0228 Lc=0.0000 round=1 sec=6.0000
+epoch=56 val_macro_f1=0.7887 val_scratch_precision=0.3333 val_scratch_recall=0.8403 Ls=0.0308 Lc=0.0000 round=1 sec=6.0000
+epoch=57 val_macro_f1=0.8270 val_scratch_precision=0.4159 val_scratch_recall=0.7899 Ls=0.0342 Lc=0.0000 round=1 sec=6.0000
+epoch=58 val_macro_f1=0.8254 val_scratch_precision=0.5235 val_scratch_recall=0.7479 Ls=0.0290 Lc=0.0000 round=1 sec=6.0000
+epoch=59 val_macro_f1=0.7849 val_scratch_precision=0.4077 val_scratch_recall=0.7983 Ls=0.0299 Lc=0.0000 round=1 sec=6.0000
+epoch=60 val_macro_f1=0.8362 val_scratch_precision=0.6042 val_scratch_recall=0.7311 Ls=0.0223 Lc=0.0000 round=1 sec=6.1000
+epoch=61 val_macro_f1=0.7768 val_scratch_precision=0.5325 val_scratch_recall=0.7563 Ls=0.0275 Lc=0.0000 round=2 sec=6.1000
+epoch=62 val_macro_f1=0.8186 val_scratch_precision=0.4110 val_scratch_recall=0.8151 Ls=0.0287 Lc=0.0000 round=2 sec=6.1000
+epoch=63 val_macro_f1=0.8128 val_scratch_precision=0.4762 val_scratch_recall=0.7563 Ls=0.0367 Lc=0.0000 round=2 sec=6.1000
+epoch=64 val_macro_f1=0.8518 val_scratch_precision=0.6503 val_scratch_recall=0.7815 Ls=0.0353 Lc=0.0000 round=2 sec=6.2000 test_macro_f1=0.8569  *
+epoch=65 val_macro_f1=0.7942 val_scratch_precision=0.4746 val_scratch_recall=0.7059 Ls=0.0286 Lc=0.0000 round=2 sec=6.2000
+epoch=66 val_macro_f1=0.7914 val_scratch_precision=0.7381 val_scratch_recall=0.5210 Ls=0.0326 Lc=0.0000 round=2 sec=6.0000
+epoch=67 val_macro_f1=0.8002 val_scratch_precision=0.2997 val_scratch_recall=0.9244 Ls=0.0543 Lc=0.0000 round=2 sec=6.0000
+epoch=68 val_macro_f1=0.7802 val_scratch_precision=0.3006 val_scratch_recall=0.8739 Ls=0.0376 Lc=0.0000 round=2 sec=6.0000
+epoch=69 val_macro_f1=0.7761 val_scratch_precision=0.2518 val_scratch_recall=0.8908 Ls=0.0233 Lc=0.0000 round=2 sec=6.0000
+epoch=70 val_macro_f1=0.7981 val_scratch_precision=0.3477 val_scratch_recall=0.8151 Ls=0.0275 Lc=0.0000 round=2 sec=6.0000
+epoch=71 val_macro_f1=0.8091 val_scratch_precision=0.4670 val_scratch_recall=0.7731 Ls=0.0208 Lc=0.0000 round=2 sec=6.0000
+epoch=72 val_macro_f1=0.8098 val_scratch_precision=0.4059 val_scratch_recall=0.8151 Ls=0.0205 Lc=0.0000 round=2 sec=6.0000
+epoch=73 val_macro_f1=0.8106 val_scratch_precision=0.5200 val_scratch_recall=0.7647 Ls=0.0497 Lc=0.0000 round=2 sec=6.0000
+epoch=74 val_macro_f1=0.7920 val_scratch_precision=0.4292 val_scratch_recall=0.7899 Ls=0.0272 Lc=0.0000 round=2 sec=6.0000
+epoch=75 val_macro_f1=0.8353 val_scratch_precision=0.5029 val_scratch_recall=0.7227 Ls=0.0201 Lc=0.0000 round=2 sec=6.0000
+epoch=76 val_macro_f1=0.8401 val_scratch_precision=0.5772 val_scratch_recall=0.7227 Ls=0.0244 Lc=0.0000 round=2 sec=6.0000
+epoch=77 val_macro_f1=0.8079 val_scratch_precision=0.3259 val_scratch_recall=0.8655 Ls=0.0191 Lc=0.0000 round=2 sec=6.0000
+epoch=78 val_macro_f1=0.8339 val_scratch_precision=0.6040 val_scratch_recall=0.7563 Ls=0.0164 Lc=0.0000 round=2 sec=6.0000
+epoch=79 val_macro_f1=0.8359 val_scratch_precision=0.4677 val_scratch_recall=0.7899 Ls=0.0121 Lc=0.0000 round=2 sec=6.0000
+epoch=80 val_macro_f1=0.8140 val_scratch_precision=0.3735 val_scratch_recall=0.8067 Ls=0.0148 Lc=0.0000 round=2 sec=6.0000
+epoch=81 val_macro_f1=0.8269 val_scratch_precision=0.5432 val_scratch_recall=0.7395 Ls=0.0209 Lc=0.0000 round=2 sec=6.0000
+epoch=82 val_macro_f1=0.8181 val_scratch_precision=0.4513 val_scratch_recall=0.7395 Ls=0.0233 Lc=0.0000 round=2 sec=6.0000
+epoch=83 val_macro_f1=0.8440 val_scratch_precision=0.5897 val_scratch_recall=0.7731 Ls=0.0207 Lc=0.0000 round=2 sec=6.0000
+epoch=84 val_macro_f1=0.8069 val_scratch_precision=0.4485 val_scratch_recall=0.7311 Ls=0.0233 Lc=0.0000 round=2 sec=6.0000
+epoch=85 val_macro_f1=0.7863 val_scratch_precision=0.3793 val_scratch_recall=0.7395 Ls=0.0215 Lc=0.0000 round=2 sec=6.0000
+epoch=86 val_macro_f1=0.8380 val_scratch_precision=0.5057 val_scratch_recall=0.7479 Ls=0.0171 Lc=0.0000 round=2 sec=6.0000
+epoch=87 val_macro_f1=0.8387 val_scratch_precision=0.5646 val_scratch_recall=0.6975 Ls=0.0180 Lc=0.0000 round=2 sec=6.0000
+epoch=88 val_macro_f1=0.8083 val_scratch_precision=0.3507 val_scratch_recall=0.7899 Ls=0.0270 Lc=0.0000 round=2 sec=6.0000
+epoch=89 val_macro_f1=0.7699 val_scratch_precision=0.2279 val_scratch_recall=0.7143 Ls=0.0256 Lc=0.0000 round=2 sec=6.0000
+epoch=90 val_macro_f1=0.8073 val_scratch_precision=0.4862 val_scratch_recall=0.7395 Ls=0.0267 Lc=0.0000 round=2 sec=6.0000
+[FT k13.4_ssl50_ft30_lab0_bs128] Val=0.8518(S=0.7099, S->n=20, n->S=36) | Test=0.8569(S=0.7368, S->n=13, n->S=35) | Tst<1200=0.8350(S=0.6565) Tst>=1200=0.7731(S=0.8148)
+=== Saved full evaluation -> C:/Users/annan/OneDrive/πŸ≈¡ »≠∏È/umm/results/k13verify/k13_4_lab0_bs128_s0_eval.json (total 15.94 min) ===
