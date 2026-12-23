@@ -204,6 +204,7 @@ def main():
     r_base = os.path.join(args.cache, "ver3", "runs", "resnet18", "p0.05", f"seed{enc_seed}")
     s_base = os.path.join(args.cache, "ver3", "runs", "spwnet_v2", "p0.05", f"seed{enc_seed}")
     registry = {
+        "resnet18_nossl": ("resnet18", None, None),
         "resnet18_simclr": ("resnet18", None, os.path.join(r_base, "simclr_random_cut_e50.pt")),
         "resnet18_recl_nc": ("resnet18", None, os.path.join(r_base, "recl_nc_resnet18_e50.pt")),
         "r4d_recl_nc": ("spwnet", "r4d_topo_attn", os.path.join(s_base, "spwnet_v2_r4d_topo_attn_recl_nc_e50.pt")),

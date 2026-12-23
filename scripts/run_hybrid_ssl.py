@@ -58,6 +58,7 @@ from scripts.run_wafer_recl import (
     _build_resnet18_encoder,
     _cmv_geom_pair,
     _forward_backbone_with_spatial,
+    _mild_wafer_noise,
     inject_wafer_residual,
 )
 from wafer import augment as A
@@ -70,6 +71,7 @@ from wafer.selfsup import V3
 # K13.10 exact defect class proportions among the 6 defect types:
 # 1:Scratch(25), 2:Loc(12), 3:Edge-Loc(12), 4:Center(9), 5:Donut(9), 6:Edge-Ring(8)
 DEFECT_6_PROBS = torch.tensor([25.0, 12.0, 12.0, 9.0, 9.0, 8.0], dtype=torch.float32)
+DEFECT_6_SB_PROBS = torch.tensor([40.0, 12.0, 12.0, 9.0, 9.0, 8.0], dtype=torch.float32)
 
 MODE_DEFAULTS = {
     "h1": dict(slug="hybrid_h1_grain_hn", lam_loc=0.0, lam_cls=0.0, use_h1=True, def_mode="k13_6", desc="NC-min + K13.10 Grain/BG/HN-Invariance"),
@@ -85,6 +87,7 @@ def _inject_6way_defects(
     x_clean: torch.Tensor,
     grain: torch.Tensor,
     coords: tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor],
+    scratch_boost: bool = False,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """Inject K13.10's 6 grain-snapped synthetic defects onto x_clean (100% defect attempts).
 
@@ -98,7 +101,8 @@ def _inject_6way_defects(
     B, _, H, W = x_clean.shape
     device = x_clean.device
 
-    y_syn = torch.multinomial(DEFECT_6_PROBS.to(device), num_samples=B, replacement=True) + 1  # 1..6
+    probs = DEFECT_6_SB_PROBS if scratch_boost else DEFECT_6_PROBS
+    y_syn = torch.multinomial(probs.to(device), num_samples=B, replacement=True) + 1  # 1..6
     raw_mask = torch.zeros((B, H, W), dtype=torch.float32, device=device)
 
     # --- 1: Scratch (curved & broken thin line) ---
@@ -221,6 +225,291 @@ def _inject_6way_defects(
 
 
 @torch.no_grad()
+def _inject_6way_defects_v2(
+    x_clean: torch.Tensor,
+    grain: torch.Tensor,
+    coords: tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor],
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Realistic 6-way defect generator (M3): sparse/chord/ribbon Scratch + soft Gaussian-falloff 2D defects."""
+    yy, xx, rr, theta = coords
+    B, _, H, W = x_clean.shape
+    device = x_clean.device
+
+    y_syn = torch.multinomial(DEFECT_6_PROBS.to(device), num_samples=B, replacement=True) + 1  # 1..6
+    raw_mask = torch.zeros((B, H, W), dtype=torch.float32, device=device)
+
+    # --- 1: Scratch (broader sparsity [0.34..0.86], rim/chord starts, curvature, 35% parallel ribbon track) ---
+    idx_s = (y_syn == 1).nonzero(as_tuple=True)[0]
+    if len(idx_s) > 0:
+        ns = len(idx_s)
+        ang0 = torch.rand(ns, device=device) * (2.0 * math.pi)
+        rad0 = torch.sqrt(torch.rand(ns, device=device)) * 0.88
+        x0 = rad0 * torch.cos(ang0)
+        y0 = rad0 * torch.sin(ang0)
+        dir_ang = torch.rand(ns, device=device) * (2.0 * math.pi)
+        length = 0.28 + torch.rand(ns, device=device) * 0.98
+        x2 = (x0 + length * torch.cos(dir_ang)).clamp(-0.94, 0.94)
+        y2 = (y0 + length * torch.sin(dir_ang)).clamp(-0.94, 0.94)
+        bend = (torch.rand(ns, device=device) * 2.0 - 1.0) * 0.48
+        xm = 0.5 * (x0 + x2) - bend * torch.sin(dir_ang)
+        ym = 0.5 * (y0 + y2) + bend * torch.cos(dir_ang)
+
+        t = torch.linspace(0.0, 1.0, 96, device=device).view(1, 96)
+        om = 1.0 - t
+        px = om * om * x0.view(ns, 1) + 2.0 * om * t * xm.view(ns, 1) + t * t * x2.view(ns, 1)
+        py = om * om * y0.view(ns, 1) + 2.0 * om * t * ym.view(ns, 1) + t * t * y2.view(ns, 1)
+        ix = ((px + 1.0) * 0.5 * (W - 1)).round().long().clamp(0, W - 1)
+        iy = ((py + 1.0) * 0.5 * (H - 1)).round().long().clamp(0, H - 1)
+
+        keep_prob = 0.34 + torch.rand(ns, 1, device=device) * 0.52
+        keep_pts = torch.rand(ns, 96, device=device) < keep_prob
+        gap_start = torch.randint(15, 70, (ns, 1), device=device)
+        gap_len = torch.randint(5, 15, (ns, 1), device=device)
+        t_idx = torch.arange(96, device=device).view(1, 96)
+        has_gap = torch.rand(ns, 1, device=device) < 0.55
+        no_gap_zone = ~(has_gap & (t_idx >= gap_start) & (t_idx < gap_start + gap_len))
+        keep_pts = keep_pts & no_gap_zone
+
+        s_mask = torch.zeros((ns, H, W), dtype=torch.float32, device=device)
+        b_ar = torch.arange(ns, device=device).view(ns, 1).expand(ns, 96)
+        s_mask[b_ar[keep_pts], iy[keep_pts], ix[keep_pts]] = 1.0
+
+        # Optional 1-die offset parallel ribbon track on 35% of scratches (targets S->Loc)
+        has_rib = torch.rand(ns, 1, device=device) < 0.35
+        off_sign = torch.where(torch.rand(ns, 1, device=device) < 0.5, -1.0, 1.0)
+        off_mag = (grain[idx_s].float().view(ns, 1) + 0.35) * (2.0 / max(W - 1, 1)) * off_sign
+        px2 = (px - off_mag * torch.sin(dir_ang).view(ns, 1)).clamp(-0.95, 0.95)
+        py2 = (py + off_mag * torch.cos(dir_ang).view(ns, 1)).clamp(-0.95, 0.95)
+        ix2 = ((px2 + 1.0) * 0.5 * (W - 1)).round().long().clamp(0, W - 1)
+        iy2 = ((py2 + 1.0) * 0.5 * (H - 1)).round().long().clamp(0, H - 1)
+        keep_rib = has_rib & no_gap_zone & (torch.rand(ns, 96, device=device) < (0.42 * keep_prob))
+        s_mask[b_ar[keep_rib], iy2[keep_rib], ix2[keep_rib]] = 1.0
+        raw_mask[idx_s] = s_mask
+
+    # --- 2: Loc (soft elliptical Gaussian falloff + 30% nearby satellite lobe) ---
+    idx_l = (y_syn == 2).nonzero(as_tuple=True)[0]
+    if len(idx_l) > 0:
+        nl = len(idx_l)
+        ang = torch.rand(nl, device=device) * (2.0 * math.pi)
+        rad = 0.12 + torch.rand(nl, device=device) * 0.58
+        cx = (rad * torch.cos(ang)).view(nl, 1, 1)
+        cy = (rad * torch.sin(ang)).view(nl, 1, 1)
+        rot_a = torch.rand(nl, device=device).view(nl, 1, 1) * math.pi
+        sx = (0.10 + torch.rand(nl, device=device) * 0.19).view(nl, 1, 1)
+        sy = (0.08 + torch.rand(nl, device=device) * 0.15).view(nl, 1, 1)
+        dx, dy = xx.unsqueeze(0) - cx, yy.unsqueeze(0) - cy
+        u = dx * torch.cos(rot_a) + dy * torch.sin(rot_a)
+        v = -dx * torch.sin(rot_a) + dy * torch.cos(rot_a)
+        d2 = (u / sx) ** 2 + (v / sy) ** 2
+        peak = (0.48 + torch.rand(nl, device=device) * 0.42).view(nl, 1, 1)
+        prob = peak * torch.exp(-1.15 * d2) * (d2 <= 1.75).float()
+
+        has2 = (torch.rand(nl, device=device) < 0.30).view(nl, 1, 1).float()
+        ang2 = ang + (torch.rand(nl, device=device) * 1.2 - 0.6)
+        rad2 = (rad + (torch.rand(nl, device=device) * 0.22 - 0.11)).clamp(0.08, 0.74)
+        dx2 = xx.unsqueeze(0) - (rad2 * torch.cos(ang2)).view(nl, 1, 1)
+        dy2 = yy.unsqueeze(0) - (rad2 * torch.sin(ang2)).view(nl, 1, 1)
+        r2 = (0.07 + torch.rand(nl, device=device) * 0.09).view(nl, 1, 1)
+        d2_b = (dx2 / r2) ** 2 + (dy2 / r2) ** 2
+        prob2 = has2 * peak * 0.85 * torch.exp(-1.20 * d2_b) * (d2_b <= 1.65).float()
+        raw_mask[idx_l] = (torch.rand(nl, H, W, device=device) < torch.maximum(prob, prob2)).float()
+
+    # --- 3: Edge-Loc (soft rim-inward & angular Gaussian falloff) ---
+    idx_el = (y_syn == 3).nonzero(as_tuple=True)[0]
+    if len(idx_el) > 0:
+        ne = len(idx_el)
+        depth = (0.14 + torch.rand(ne, device=device) * 0.17).view(ne, 1, 1)
+        a_center = (torch.rand(ne, device=device) * 2.0 * math.pi - math.pi).view(ne, 1, 1)
+        half_span = (0.22 + torch.rand(ne, device=device) * 0.58).view(ne, 1, 1)
+        d_ang = torch.atan2(torch.sin(theta.unsqueeze(0) - a_center), torch.cos(theta.unsqueeze(0) - a_center)).abs()
+        r_norm = (1.0 - rr.unsqueeze(0)).clamp_min(0.0) / depth
+        a_norm = d_ang / half_span
+        d2_el = 0.85 * (r_norm ** 2) + 0.85 * (a_norm ** 2)
+        peak = (0.48 + torch.rand(ne, device=device) * 0.42).view(ne, 1, 1)
+        prob = peak * torch.exp(-1.0 * d2_el) * ((r_norm <= 1.45) & (a_norm <= 1.35)).float()
+        raw_mask[idx_el] = (torch.rand(ne, H, W, device=device) < prob).float()
+
+    # --- 4: Center (soft radial Gaussian falloff) ---
+    idx_c = (y_syn == 4).nonzero(as_tuple=True)[0]
+    if len(idx_c) > 0:
+        nc = len(idx_c)
+        cx = ((torch.rand(nc, device=device) * 2.0 - 1.0) * 0.10).view(nc, 1, 1)
+        cy = ((torch.rand(nc, device=device) * 2.0 - 1.0) * 0.10).view(nc, 1, 1)
+        r_max = (0.19 + torch.rand(nc, device=device) * 0.21).view(nc, 1, 1)
+        dist = torch.sqrt((xx.unsqueeze(0) - cx) ** 2 + (yy.unsqueeze(0) - cy) ** 2)
+        d2_c = (dist / r_max) ** 2
+        peak = (0.48 + torch.rand(nc, device=device) * 0.42).view(nc, 1, 1)
+        prob = peak * torch.exp(-1.15 * d2_c) * (d2_c <= 1.65).float()
+        raw_mask[idx_c] = (torch.rand(nc, H, W, device=device) < prob).float()
+
+    # --- 5: Donut (soft radial Gaussian ring + mild angular modulation) ---
+    idx_d = (y_syn == 5).nonzero(as_tuple=True)[0]
+    if len(idx_d) > 0:
+        nd = len(idx_d)
+        cx = ((torch.rand(nd, device=device) * 2.0 - 1.0) * 0.08).view(nd, 1, 1)
+        cy = ((torch.rand(nd, device=device) * 2.0 - 1.0) * 0.08).view(nd, 1, 1)
+        r_in = (0.22 + torch.rand(nd, device=device) * 0.18).view(nd, 1, 1)
+        r_w = (0.14 + torch.rand(nd, device=device) * 0.14).view(nd, 1, 1)
+        dist = torch.sqrt((xx.unsqueeze(0) - cx) ** 2 + (yy.unsqueeze(0) - cy) ** 2)
+        r_mid = r_in + 0.5 * r_w
+        sig_r = (0.42 * r_w).clamp_min(0.04)
+        rad_prof = torch.exp(-0.5 * ((dist - r_mid) / sig_r) ** 2) * ((dist - r_mid).abs() <= 1.6 * r_w).float()
+        ang_0 = (torch.rand(nd, device=device) * 2.0 * math.pi - math.pi).view(nd, 1, 1)
+        asym = (torch.rand(nd, device=device) * 0.35).view(nd, 1, 1)
+        ang_mod = 1.0 - asym * 0.5 * (1.0 + torch.cos(theta.unsqueeze(0) - ang_0))
+        peak = (0.50 + torch.rand(nd, device=device) * 0.42).view(nd, 1, 1)
+        prob = peak * rad_prof * ang_mod
+        raw_mask[idx_d] = (torch.rand(nd, H, W, device=device) < prob).float()
+
+    # --- 6: Edge-Ring (soft bevel decay) ---
+    idx_er = (y_syn == 6).nonzero(as_tuple=True)[0]
+    if len(idx_er) > 0:
+        nr = len(idx_er)
+        r_in = (0.78 + torch.rand(nr, device=device) * 0.12).view(nr, 1, 1)
+        a_center = (torch.rand(nr, device=device) * 2.0 * math.pi - math.pi).view(nr, 1, 1)
+        half_span = (2.15 + torch.rand(nr, device=device) * 1.05).view(nr, 1, 1)
+        d_ang = torch.atan2(torch.sin(theta.unsqueeze(0) - a_center), torch.cos(theta.unsqueeze(0) - a_center)).abs()
+        w_er = (1.0 - r_in).clamp_min(0.06)
+        r_norm = (1.0 - rr.unsqueeze(0)).clamp_min(0.0) / w_er
+        peak = (0.50 + torch.rand(nr, device=device) * 0.42).view(nr, 1, 1)
+        prob = peak * torch.exp(-0.85 * (r_norm ** 2)) * ((rr.unsqueeze(0) >= r_in - 0.03) & (d_ang <= half_span)).float()
+        raw_mask[idx_er] = (torch.rand(nr, H, W, device=device) < prob).float()
+
+    snapped = snap_mask_to_grain(raw_mask, grain)
+    base_pass = (x_clean[:, 0] > 0.5) & (x_clean[:, 0] < 1.5)
+    actual_flip = snapped & base_pass
+    x_plus = x_clean.clone()
+    x_plus[:, 0][actual_flip] = 2.0
+
+    n_flipped = actual_flip.sum(dim=(1, 2))
+    valid_twin = n_flipped >= 4
+    if (~valid_twin).any():
+        y_syn = y_syn.clone()
+        y_syn[~valid_twin] = 0
+        actual_flip = actual_flip.clone()
+        actual_flip[~valid_twin] = False
+
+    return x_plus, y_syn, actual_flip.float(), valid_twin
+
+
+@torch.no_grad()
+def _inject_die_v2_hn(
+    x_clean: torch.Tensor,
+    grain: torch.Tensor,
+    coords: tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor],
+    hn_prob: float = 0.75,
+) -> torch.Tensor:
+    """Die-scaled & physical wafer artifact Hard-Negatives (M2):
+      - 25% die-scaled short stubs (2..4 dies on g=1,2,3)
+      - 30% compact isotropic mini-smudges (4..8 coarse dies, non-elongated, strictly < Loc size)
+      - 25% outer-bevel sparse rim chatter (r >= 0.88, narrow arc)
+      - 20% die-scaled parallel scanline ticks + scattered pairs
+    """
+    yy, xx, rr, theta = coords
+    B, _, H, W = x_clean.shape
+    device = x_clean.device
+    x_hn = x_clean.clone()
+    idx_hn = (torch.rand(B, device=device) < hn_prob).nonzero(as_tuple=True)[0]
+    if len(idx_hn) == 0:
+        return x_hn
+
+    nh = len(idx_hn)
+    g_sub = grain[idx_hn].float()
+    g_mult = 1.0 + 0.45 * (g_sub - 1.0)  # 1.0 (g=1), 1.45 (g=2), 1.90 (g=3)
+    hn_mask = torch.zeros((nh, H, W), dtype=torch.float32, device=device)
+    u_hn = torch.rand(nh, device=device)
+
+    is_stub = u_hn < 0.25
+    is_smudge = (u_hn >= 0.25) & (u_hn < 0.55)
+    is_rim = (u_hn >= 0.55) & (u_hn < 0.80)
+    is_scan = u_hn >= 0.80
+
+    # 1) Die-scaled short stubs (2..4 dies)
+    idx_st = is_stub.nonzero(as_tuple=True)[0]
+    if len(idx_st) > 0:
+        nst = len(idx_st)
+        gm = g_mult[idx_st].view(nst, 1, 1)
+        t_s = torch.linspace(0.0, 1.0, 14, device=device).view(1, 1, 14)
+        a0 = torch.rand(nst, 2, 1, device=device) * (2.0 * math.pi)
+        r0 = torch.sqrt(torch.rand(nst, 2, 1, device=device)) * 0.82
+        sx0, sy0 = r0 * torch.cos(a0), r0 * torch.sin(a0)
+        da = torch.rand(nst, 2, 1, device=device) * (2.0 * math.pi)
+        sl = (0.055 + torch.rand(nst, 2, 1, device=device) * 0.065) * gm
+        px_s = (sx0 + sl * t_s * torch.cos(da)).clamp(-0.93, 0.93)
+        py_s = (sy0 + sl * t_s * torch.sin(da)).clamp(-0.93, 0.93)
+        ix_s = ((px_s + 1.0) * 0.5 * (W - 1)).round().long().clamp(0, W - 1)
+        iy_s = ((py_s + 1.0) * 0.5 * (H - 1)).round().long().clamp(0, H - 1)
+        stub_on = torch.ones((nst, 2, 1), dtype=torch.bool, device=device)
+        stub_on[:, 1, 0] = torch.rand(nst, device=device) < 0.55
+        keep_s = stub_on & (torch.rand(nst, 2, 14, device=device) < 0.65)
+        b_st = idx_st.view(nst, 1, 1).expand(nst, 2, 14)
+        hn_mask[b_st[keep_s], iy_s[keep_s], ix_s[keep_s]] = 1.0
+
+    # 2) Compact isotropic mini-smudges (targets g=2,3 amorphous mini-clumps misclassified as Scratch)
+    idx_sm = is_smudge.nonzero(as_tuple=True)[0]
+    if len(idx_sm) > 0:
+        nsm = len(idx_sm)
+        gm = g_mult[idx_sm].view(nsm, 1, 1)
+        sm_map = torch.zeros((nsm, H, W), dtype=torch.bool, device=device)
+        for k_lobe in range(2):
+            active = (torch.ones(nsm, device=device) > 0) if k_lobe == 0 else (torch.rand(nsm, device=device) < 0.45)
+            ang = torch.rand(nsm, device=device) * (2.0 * math.pi)
+            rad = torch.sqrt(torch.rand(nsm, device=device)) * 0.82
+            cx = (rad * torch.cos(ang)).view(nsm, 1, 1)
+            cy = (rad * torch.sin(ang)).view(nsm, 1, 1)
+            rx = (0.030 + torch.rand(nsm, device=device) * 0.026).view(nsm, 1, 1) * gm
+            ry = rx * (0.82 + torch.rand(nsm, device=device) * 0.36).view(nsm, 1, 1)
+            d2 = ((xx.unsqueeze(0) - cx) / rx) ** 2 + ((yy.unsqueeze(0) - cy) / ry) ** 2
+            fill = (0.42 + torch.rand(nsm, device=device) * 0.33).view(nsm, 1, 1)
+            lobe = active.view(nsm, 1, 1) & (d2 <= 1.0) & (torch.rand(nsm, H, W, device=device) < fill)
+            sm_map = sm_map | lobe
+        hn_mask[idx_sm] = sm_map.float()
+
+    # 3) Sparse outer-bevel rim chatter (r >= 0.88, narrow span)
+    idx_rm = is_rim.nonzero(as_tuple=True)[0]
+    if len(idx_rm) > 0:
+        nrm = len(idx_rm)
+        r_in = (0.88 + torch.rand(nrm, device=device) * 0.05).view(nrm, 1, 1)
+        a_c = (torch.rand(nrm, device=device) * 2.0 * math.pi - math.pi).view(nrm, 1, 1)
+        h_sp = (0.14 + torch.rand(nrm, device=device) * 0.24).view(nrm, 1, 1)
+        d_ang = torch.atan2(torch.sin(theta.unsqueeze(0) - a_c), torch.cos(theta.unsqueeze(0) - a_c)).abs()
+        fill = (0.25 + torch.rand(nrm, device=device) * 0.25).view(nrm, 1, 1)
+        rim_m = (rr.unsqueeze(0) >= r_in) & (d_ang <= h_sp) & (torch.rand(nrm, H, W, device=device) < fill)
+        hn_mask[idx_rm] = rim_m.float()
+
+    # 4) Die-scaled parallel scanline ticks + scattered pairs
+    idx_sc = is_scan.nonzero(as_tuple=True)[0]
+    if len(idx_sc) > 0:
+        nsc = len(idx_sc)
+        gm = g_mult[idx_sc].view(nsc, 1, 1)
+        max_ticks = 5
+        n_ticks = torch.randint(3, max_ticks + 1, (nsc, 1, 1), device=device)
+        tick_on = torch.arange(max_ticks, device=device).view(1, max_ticks, 1) < n_ticks
+        shared_ang = torch.rand(nsc, 1, 1, device=device) * (2.0 * math.pi)
+        ca, sa = torch.cos(shared_ang), torch.sin(shared_ang)
+        a0 = torch.rand(nsc, max_ticks, 1, device=device) * (2.0 * math.pi)
+        r0 = torch.sqrt(torch.rand(nsc, max_ticks, 1, device=device)) * 0.80
+        cx0, cy0 = r0 * torch.cos(a0), r0 * torch.sin(a0)
+        t_sc = torch.linspace(-0.5, 0.5, 12, device=device).view(1, 1, 12)
+        tl = (0.055 + torch.rand(nsc, max_ticks, 1, device=device) * 0.075) * gm
+        px_sc = (cx0 + tl * t_sc * ca).clamp(-0.93, 0.93)
+        py_sc = (cy0 + tl * t_sc * sa).clamp(-0.93, 0.93)
+        ix_sc = ((px_sc + 1.0) * 0.5 * (W - 1)).round().long().clamp(0, W - 1)
+        iy_sc = ((py_sc + 1.0) * 0.5 * (H - 1)).round().long().clamp(0, H - 1)
+        kp_sc = 0.40 + torch.rand(nsc, 1, 1, device=device) * 0.20
+        keep_sc = tick_on & (torch.rand(nsc, max_ticks, 12, device=device) < kp_sc)
+        b_sc = idx_sc.view(nsc, 1, 1).expand(nsc, max_ticks, 12)
+        hn_mask[b_sc[keep_sc], iy_sc[keep_sc], ix_sc[keep_sc]] = 1.0
+
+    snapped_hn = snap_mask_to_grain(hn_mask, grain[idx_hn])
+    pass_hn = (x_hn[idx_hn, 0] > 0.5) & (x_hn[idx_hn, 0] < 1.5)
+    out_hn = x_hn[idx_hn]
+    out_hn[:, 0][snapped_hn & pass_hn] = 2.0
+    x_hn[idx_hn] = out_hn
+    return x_hn
+
+
+@torch.no_grad()
 def _inject_k13_10_hn(x_clean: torch.Tensor, grain: torch.Tensor, hn_prob: float = 0.60) -> torch.Tensor:
     """Inject K13.10 Hard-Negative Clean distractors (35% stubs, 35% specks, 30% scanline ticks) snapped to grain."""
     B, _, H, W = x_clean.shape
@@ -311,6 +600,294 @@ def _inject_k13_10_hn(x_clean: torch.Tensor, grain: torch.Tensor, hn_prob: float
 
 
 @torch.no_grad()
+def _inject_linear_sym_hn(
+    x_clean: torch.Tensor,
+    grain: torch.Tensor,
+    coords: tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor],
+    hn_prob: float = 0.80,
+) -> torch.Tensor:
+    """Symmetric die-scaled 1D/0D linear-clutter Hard-Negatives (M6):
+      - 30% die-scaled short stubs (2..3 dies on g=1,2,3)
+      - 30% die-scaled sparse collinear isolated dots (3..4 single dies separated by >=3..6 die gaps along a chord)
+      - 25% die-scaled parallel dashed scanline ticks
+      - 15% ultra-sparse 360-deg rim speckles (2..5.5% uniform scatter, zero localized Edge-Loc arcs, zero 2D blobs)
+    """
+    _, _, rr, _ = coords
+    B, _, H, W = x_clean.shape
+    device = x_clean.device
+    x_hn = x_clean.clone()
+    idx_hn = (torch.rand(B, device=device) < hn_prob).nonzero(as_tuple=True)[0]
+    if len(idx_hn) == 0:
+        return x_hn
+
+    nh = len(idx_hn)
+    g_sub = grain[idx_hn].float()
+    g_mult = 1.0 + 0.40 * (g_sub - 1.0)  # 1.0 (g=1), 1.40 (g=2), 1.80 (g=3)
+    hn_mask = torch.zeros((nh, H, W), dtype=torch.float32, device=device)
+    u_hn = torch.rand(nh, device=device)
+
+    is_stub = u_hn < 0.30
+    is_coll = (u_hn >= 0.30) & (u_hn < 0.60)
+    is_scan = (u_hn >= 0.60) & (u_hn < 0.85)
+    is_rim = u_hn >= 0.85
+
+    # 1) Die-scaled short micro-stubs (2..3 dies)
+    idx_st = is_stub.nonzero(as_tuple=True)[0]
+    if len(idx_st) > 0:
+        nst = len(idx_st)
+        gm = g_mult[idx_st].view(nst, 1, 1)
+        t_s = torch.linspace(0.0, 1.0, 12, device=device).view(1, 1, 12)
+        a0 = torch.rand(nst, 2, 1, device=device) * (2.0 * math.pi)
+        r0 = torch.sqrt(torch.rand(nst, 2, 1, device=device)) * 0.80
+        sx0, sy0 = r0 * torch.cos(a0), r0 * torch.sin(a0)
+        da = torch.rand(nst, 2, 1, device=device) * (2.0 * math.pi)
+        sl = (0.050 + torch.rand(nst, 2, 1, device=device) * 0.060) * gm
+        px_s = (sx0 + sl * t_s * torch.cos(da)).clamp(-0.92, 0.92)
+        py_s = (sy0 + sl * t_s * torch.sin(da)).clamp(-0.92, 0.92)
+        ix_s = ((px_s + 1.0) * 0.5 * (W - 1)).round().long().clamp(0, W - 1)
+        iy_s = ((py_s + 1.0) * 0.5 * (H - 1)).round().long().clamp(0, H - 1)
+        stub_on = torch.ones((nst, 2, 1), dtype=torch.bool, device=device)
+        stub_on[:, 1, 0] = torch.rand(nst, device=device) < 0.50
+        keep_s = stub_on & (torch.rand(nst, 2, 12, device=device) < 0.62)
+        b_st = idx_st.view(nst, 1, 1).expand(nst, 2, 12)
+        hn_mask[b_st[keep_s], iy_s[keep_s], ix_s[keep_s]] = 1.0
+
+    # 2) Die-scaled sparse collinear isolated dots (3..4 single dies separated by wide gaps along 1..2 chords)
+    idx_cl = is_coll.nonzero(as_tuple=True)[0]
+    if len(idx_cl) > 0:
+        ncl = len(idx_cl)
+        die_step = g_sub[idx_cl].view(ncl, 1, 1) * (2.0 / max(W - 1, 1))
+        a_m = torch.rand(ncl, 2, 1, device=device) * (2.0 * math.pi)
+        r_m = torch.sqrt(torch.rand(ncl, 2, 1, device=device)) * 0.55
+        mx, my = r_m * torch.cos(a_m), r_m * torch.sin(a_m)
+        phi = torch.rand(ncl, 2, 1, device=device) * (2.0 * math.pi)
+        cl_len = 0.42 + torch.rand(ncl, 2, 1, device=device) * 0.52
+        # 4 stratified well-separated intervals in [-0.46, 0.46] so adjacent dots never touch
+        centers = torch.tensor([-0.39, -0.13, 0.13, 0.39], device=device).view(1, 1, 4)
+        t_pts = centers + (torch.rand(ncl, 2, 4, device=device) - 0.5) * 0.10
+        lat_j = (torch.rand(ncl, 2, 4, device=device) - 0.5) * 1.4 * die_step
+        px_c = (mx + cl_len * t_pts * torch.cos(phi) - lat_j * torch.sin(phi)).clamp(-0.92, 0.92)
+        py_c = (my + cl_len * t_pts * torch.sin(phi) + lat_j * torch.cos(phi)).clamp(-0.92, 0.92)
+        ix_c = ((px_c + 1.0) * 0.5 * (W - 1)).round().long().clamp(0, W - 1)
+        iy_c = ((py_c + 1.0) * 0.5 * (H - 1)).round().long().clamp(0, H - 1)
+        chord_on = torch.ones((ncl, 2, 1), dtype=torch.bool, device=device)
+        chord_on[:, 1, 0] = torch.rand(ncl, device=device) < 0.35
+        keep_c = chord_on & (torch.rand(ncl, 2, 4, device=device) < 0.85)
+        b_cl = idx_cl.view(ncl, 1, 1).expand(ncl, 2, 4)
+        hn_mask[b_cl[keep_c], iy_c[keep_c], ix_c[keep_c]] = 1.0
+
+    # 3) Die-scaled parallel short dashed scanline ticks
+    idx_sc = is_scan.nonzero(as_tuple=True)[0]
+    if len(idx_sc) > 0:
+        nsc = len(idx_sc)
+        gm = g_mult[idx_sc].view(nsc, 1, 1)
+        max_ticks = 5
+        n_ticks = torch.randint(3, max_ticks + 1, (nsc, 1, 1), device=device)
+        tick_on = torch.arange(max_ticks, device=device).view(1, max_ticks, 1) < n_ticks
+        shared_ang = torch.rand(nsc, 1, 1, device=device) * (2.0 * math.pi)
+        ca, sa = torch.cos(shared_ang), torch.sin(shared_ang)
+        a0 = torch.rand(nsc, max_ticks, 1, device=device) * (2.0 * math.pi)
+        r0 = torch.sqrt(torch.rand(nsc, max_ticks, 1, device=device)) * 0.80
+        cx0, cy0 = r0 * torch.cos(a0), r0 * torch.sin(a0)
+        t_sc = torch.linspace(-0.5, 0.5, 11, device=device).view(1, 1, 11)
+        tl = (0.055 + torch.rand(nsc, max_ticks, 1, device=device) * 0.070) * gm
+        px_sc = (cx0 + tl * t_sc * ca).clamp(-0.92, 0.92)
+        py_sc = (cy0 + tl * t_sc * sa).clamp(-0.92, 0.92)
+        ix_sc = ((px_sc + 1.0) * 0.5 * (W - 1)).round().long().clamp(0, W - 1)
+        iy_sc = ((py_sc + 1.0) * 0.5 * (H - 1)).round().long().clamp(0, H - 1)
+        kp_sc = 0.40 + torch.rand(nsc, 1, 1, device=device) * 0.18
+        keep_sc = tick_on & (torch.rand(nsc, max_ticks, 11, device=device) < kp_sc)
+        b_sc = idx_sc.view(nsc, 1, 1).expand(nsc, max_ticks, 11)
+        hn_mask[b_sc[keep_sc], iy_sc[keep_sc], ix_sc[keep_sc]] = 1.0
+
+    # 4) Ultra-sparse full-circle 360-deg rim speckles (2..5.5%, never a localized Edge-Loc arc)
+    idx_rm = is_rim.nonzero(as_tuple=True)[0]
+    if len(idx_rm) > 0:
+        nrm = len(idx_rm)
+        r_rim = (0.78 + torch.rand(nrm, device=device) * 0.12).view(nrm, 1, 1)
+        p_rim = (0.020 + torch.rand(nrm, device=device) * 0.035).view(nrm, 1, 1)
+        rim_noise = (rr.unsqueeze(0) >= r_rim) & (torch.rand(nrm, H, W, device=device) < p_rim)
+        hn_mask[idx_rm] = rim_noise.float()
+
+    snapped_hn = snap_mask_to_grain(hn_mask, grain[idx_hn])
+    pass_hn = (x_hn[idx_hn, 0] > 0.5) & (x_hn[idx_hn, 0] < 1.5)
+    out_hn = x_hn[idx_hn]
+    out_hn[:, 0][snapped_hn & pass_hn] = 2.0
+    x_hn[idx_hn] = out_hn
+    return x_hn
+
+
+@torch.no_grad()
+def _inject_compact_grain_defects(
+    x_clean: torch.Tensor,
+    grain: torch.Tensor,
+    coords: tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor],
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Low-area grain-snapped defect spectrum (M7):
+      - 45% crisp 1-die-thin Scratch (high linear focus, keeps S->n low)
+      - 35% compact localized cluster (center / interior Loc / rim Edge-Loc, capped area so |corr(PC1,fr)| stays low)
+      - 20% thin ring/arc (Donut / bevel Edge-Ring, thin radial width dr=0.04..0.10 so no 800px fail-count shortcut)
+    """
+    yy, xx, rr, theta = coords
+    B, _, H, W = x_clean.shape
+    device = x_clean.device
+
+    probs = torch.tensor([45.0, 22.0, 13.0, 10.0, 10.0], dtype=torch.float32, device=device)
+    y_syn = torch.multinomial(probs, num_samples=B, replacement=True) + 1  # 1..5
+    raw_mask = torch.zeros((B, H, W), dtype=torch.float32, device=device)
+
+    # 1: Crisp Scratch (45%)
+    idx_s = (y_syn == 1).nonzero(as_tuple=True)[0]
+    if len(idx_s) > 0:
+        ns = len(idx_s)
+        ang0 = torch.rand(ns, device=device) * (2.0 * math.pi)
+        rad0 = torch.sqrt(torch.rand(ns, device=device)) * 0.80
+        x0, y0 = rad0 * torch.cos(ang0), rad0 * torch.sin(ang0)
+        dir_ang = torch.rand(ns, device=device) * (2.0 * math.pi)
+        length = 0.36 + torch.rand(ns, device=device) * 0.90
+        x2 = (x0 + length * torch.cos(dir_ang)).clamp(-0.92, 0.92)
+        y2 = (y0 + length * torch.sin(dir_ang)).clamp(-0.92, 0.92)
+        bend = (torch.rand(ns, device=device) * 2.0 - 1.0) * 0.35
+        xm = 0.5 * (x0 + x2) - bend * torch.sin(dir_ang)
+        ym = 0.5 * (y0 + y2) + bend * torch.cos(dir_ang)
+        t = torch.linspace(0.0, 1.0, 96, device=device).view(1, 96)
+        om = 1.0 - t
+        px = om * om * x0.view(ns, 1) + 2.0 * om * t * xm.view(ns, 1) + t * t * x2.view(ns, 1)
+        py = om * om * y0.view(ns, 1) + 2.0 * om * t * ym.view(ns, 1) + t * t * y2.view(ns, 1)
+        ix = ((px + 1.0) * 0.5 * (W - 1)).round().long().clamp(0, W - 1)
+        iy = ((py + 1.0) * 0.5 * (H - 1)).round().long().clamp(0, H - 1)
+        keep_prob = 0.56 + torch.rand(ns, 1, device=device) * 0.30
+        keep_pts = torch.rand(ns, 96, device=device) < keep_prob
+        gap_start = torch.randint(15, 70, (ns, 1), device=device)
+        gap_len = torch.randint(5, 15, (ns, 1), device=device)
+        t_idx = torch.arange(96, device=device).view(1, 96)
+        has_gap = torch.rand(ns, 1, device=device) < 0.55
+        keep_pts = keep_pts & (~(has_gap & (t_idx >= gap_start) & (t_idx < gap_start + gap_len)))
+        s_mask = torch.zeros((ns, H, W), dtype=torch.float32, device=device)
+        b_ar = torch.arange(ns, device=device).view(ns, 1).expand(ns, 96)
+        s_mask[b_ar[keep_pts], iy[keep_pts], ix[keep_pts]] = 1.0
+        raw_mask[idx_s] = s_mask
+
+    # 2: Compact interior/center Loc cluster (22%)
+    idx_l = (y_syn == 2).nonzero(as_tuple=True)[0]
+    if len(idx_l) > 0:
+        nl = len(idx_l)
+        ang = torch.rand(nl, device=device) * (2.0 * math.pi)
+        rad = torch.where(torch.rand(nl, device=device) < 0.25, torch.rand(nl, device=device) * 0.12, 0.12 + torch.rand(nl, device=device) * 0.58)
+        cx, cy = (rad * torch.cos(ang)).view(nl, 1, 1), (rad * torch.sin(ang)).view(nl, 1, 1)
+        rot_a = torch.rand(nl, device=device).view(nl, 1, 1) * math.pi
+        sx = (0.08 + torch.rand(nl, device=device) * 0.13).view(nl, 1, 1)
+        sy = (0.06 + torch.rand(nl, device=device) * 0.11).view(nl, 1, 1)
+        dx, dy = xx.unsqueeze(0) - cx, yy.unsqueeze(0) - cy
+        u = dx * torch.cos(rot_a) + dy * torch.sin(rot_a)
+        v = -dx * torch.sin(rot_a) + dy * torch.cos(rot_a)
+        ell = (u / sx) ** 2 + (v / sy) ** 2 <= 1.0
+        fill = (0.35 + torch.rand(nl, device=device) * 0.35).view(nl, 1, 1)
+        raw_mask[idx_l] = (ell & (torch.rand(nl, H, W, device=device) < fill)).float()
+
+    # 3: Compact Edge-Loc arc (13%)
+    idx_el = (y_syn == 3).nonzero(as_tuple=True)[0]
+    if len(idx_el) > 0:
+        ne = len(idx_el)
+        r_in = (0.76 + torch.rand(ne, device=device) * 0.12).view(ne, 1, 1)
+        a_center = (torch.rand(ne, device=device) * 2.0 * math.pi - math.pi).view(ne, 1, 1)
+        half_span = (0.18 + torch.rand(ne, device=device) * 0.40).view(ne, 1, 1)
+        d_ang = torch.atan2(torch.sin(theta.unsqueeze(0) - a_center), torch.cos(theta.unsqueeze(0) - a_center)).abs()
+        arc = (rr.unsqueeze(0) >= r_in) & (d_ang <= half_span)
+        fill = (0.35 + torch.rand(ne, device=device) * 0.35).view(ne, 1, 1)
+        raw_mask[idx_el] = (arc & (torch.rand(ne, H, W, device=device) < fill)).float()
+
+    # 4: Thin Donut ring (10%)
+    idx_d = (y_syn == 4).nonzero(as_tuple=True)[0]
+    if len(idx_d) > 0:
+        nd = len(idx_d)
+        cx = ((torch.rand(nd, device=device) * 2.0 - 1.0) * 0.08).view(nd, 1, 1)
+        cy = ((torch.rand(nd, device=device) * 2.0 - 1.0) * 0.08).view(nd, 1, 1)
+        r_in = (0.22 + torch.rand(nd, device=device) * 0.20).view(nd, 1, 1)
+        r_w = (0.07 + torch.rand(nd, device=device) * 0.08).view(nd, 1, 1)
+        dist = torch.sqrt((xx.unsqueeze(0) - cx) ** 2 + (yy.unsqueeze(0) - cy) ** 2)
+        ring = (dist >= r_in) & (dist <= r_in + r_w)
+        fill = (0.35 + torch.rand(nd, device=device) * 0.35).view(nd, 1, 1)
+        raw_mask[idx_d] = (ring & (torch.rand(nd, H, W, device=device) < fill)).float()
+
+    # 5: Thin Edge-Ring (10%)
+    idx_er = (y_syn == 5).nonzero(as_tuple=True)[0]
+    if len(idx_er) > 0:
+        nr = len(idx_er)
+        r_in = (0.83 + torch.rand(nr, device=device) * 0.08).view(nr, 1, 1)
+        a_center = (torch.rand(nr, device=device) * 2.0 * math.pi - math.pi).view(nr, 1, 1)
+        half_span = (1.80 + torch.rand(nr, device=device) * 1.34).view(nr, 1, 1)
+        d_ang = torch.atan2(torch.sin(theta.unsqueeze(0) - a_center), torch.cos(theta.unsqueeze(0) - a_center)).abs()
+        ring = (rr.unsqueeze(0) >= r_in) & (d_ang <= half_span)
+        fill = (0.35 + torch.rand(nr, device=device) * 0.35).view(nr, 1, 1)
+        raw_mask[idx_er] = (ring & (torch.rand(nr, H, W, device=device) < fill)).float()
+
+    snapped = snap_mask_to_grain(raw_mask, grain)
+    base_pass = (x_clean[:, 0] > 0.5) & (x_clean[:, 0] < 1.5)
+    actual_flip = snapped & base_pass
+    x_plus = x_clean.clone()
+    x_plus[:, 0][actual_flip] = 2.0
+
+    n_flipped = actual_flip.sum(dim=(1, 2))
+    valid_twin = n_flipped >= 4
+    if (~valid_twin).any():
+        y_syn = y_syn.clone()
+        y_syn[~valid_twin] = 0
+        actual_flip = actual_flip.clone()
+        actual_flip[~valid_twin] = False
+
+    return x_plus, y_syn, actual_flip.float(), valid_twin
+
+
+@torch.no_grad()
+def _unmasked_geom_view(x: torch.Tensor) -> torch.Tensor:
+    """Unmasked counterpart of _cmv_geom_pair: exact shift=0, scale=1.0, mild noise, independent flip+rotate (0% grid mask)."""
+    return A.hflip(A.rotate(_mild_wafer_noise(x, p_min=0.002, p_max=0.012)))
+
+
+@torch.no_grad()
+def _apply_count_matched_csr_hn(
+    x_hn: torch.Tensor,
+    x_clean: torch.Tensor,
+    actual_flip: torch.Tensor,
+    grain: torch.Tensor,
+    apply_prob: float = 0.85,
+    max_budget: float = 96.0,
+) -> torch.Tensor:
+    """Pad x_hn with grain-snapped i.i.d. CSR dies so added fail-pixel count matches actual_flip (up to max_budget)."""
+    B, _, H, W = x_hn.shape
+    device = x_hn.device
+    n_pos = actual_flip.sum(dim=(1, 2)).float()
+    n_cur = ((x_hn[:, 0] > 1.5) & (x_clean[:, 0] < 1.5)).sum(dim=(1, 2)).float()
+    do_cm = (torch.rand(B, device=device) < apply_prob).float()
+    target = n_pos.clamp(min=8.0, max=max_budget)
+    deficit = ((target - n_cur).clamp_min(0.0) * do_cm).round().long()  # (B,)
+    if int(deficit.max().item()) <= 0:
+        return x_hn
+
+    u = torch.rand((B, 1, H, W), device=device)
+    u2 = F.interpolate(F.max_pool2d(u, kernel_size=2, stride=2), size=(H, W), mode="nearest")
+    u3 = F.interpolate(F.max_pool2d(u, kernel_size=3, stride=3), size=(H, W), mode="nearest")
+    g_view = grain.view(B, 1, 1, 1)
+    score = torch.where(g_view == 3, u3, torch.where(g_view == 2, u2, u)).squeeze(1)
+    # Add tiny jitter 1e-5 so ties inside a g x g block stay contiguous in argsort
+    score = score + torch.rand((B, H, W), device=device) * 1e-5
+    avail = (x_hn[:, 0] > 0.5) & (x_hn[:, 0] < 1.5)
+    score = torch.where(avail, score, torch.full_like(score, 2.0))
+
+    flat_score = score.view(B, H * W)
+    order = flat_score.argsort(dim=1)
+    ranks = torch.empty_like(order)
+    ar = torch.arange(H * W, device=device).unsqueeze(0).expand(B, H * W)
+    ranks.scatter_(1, order, ar)
+    pick = (ranks < deficit.view(B, 1)) & avail.view(B, H * W)
+
+    out = x_hn.clone()
+    out[:, 0][pick.view(B, H, W)] = 2.0
+    return out
+
+
+@torch.no_grad()
 def make_hybrid_batch(
     x: torch.Tensor,
     coords: tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor],
@@ -318,45 +895,109 @@ def make_hybrid_batch(
     hn_prob: float = 0.60,
     use_h1: bool = True,
     def_mode: str = "k13_6",
+    use_grain: bool = True,
+    use_cmv: bool = True,
+    two_view_cd: bool = False,
+    hn_mode: str = "k13_10",
+    nested_hn: bool = False,
+    count_match_hn: bool = False,
 ):
-    """Build pixel-aligned (x_clean/x_hn, x_plus) + CMV 6x6 complementary views.
-
-    When use_h1=False, reproduces pure NC-min inputs (no K13.10 bg noise, no HN distractors,
-    no grain-snapped 6-way defect generator; uses inject_wafer_residual directly).
-    When use_h1=True and def_mode='res3', keeps K13.10 grain/BG/HN distractors on x_hn
-    while replacing the 6-way class-shaped generator with NC-min's 3-way generic residuals.
-    """
+    """Build pixel-aligned (x_clean/x_hn, x_plus) + optional CMV 6x6 / unmasked / 2-view batch."""
     B = x.shape[0]
     device = x.device
     x_rot = A.hflip(A.rotate(x))
     if not use_h1:
         x_plus, m12_res = inject_wafer_residual(x_rot)
-        v_c1_clean, v_c2_clean = _cmv_geom_pair(x_rot, cell=6)
-        v_c1_plus, v_c2_plus = _cmv_geom_pair(x_plus, cell=6)
-        v_all = to_input(torch.cat([x_rot, x_plus, v_c1_clean, v_c2_clean, v_c1_plus, v_c2_plus], dim=0))
+        if two_view_cd:
+            v_all = to_input(torch.cat([x_rot, x_plus], dim=0))
+        elif use_cmv:
+            v_c1_clean, v_c2_clean = _cmv_geom_pair(x_rot, cell=6)
+            v_c1_plus, v_c2_plus = _cmv_geom_pair(x_plus, cell=6)
+            v_all = to_input(torch.cat([x_rot, x_plus, v_c1_clean, v_c2_clean, v_c1_plus, v_c2_plus], dim=0))
+        else:
+            v_clean = _unmasked_geom_view(x_rot)
+            v_plus = _unmasked_geom_view(x_plus)
+            v_all = to_input(torch.cat([x_rot, x_plus, v_clean, v_plus], dim=0))
         y_syn = torch.zeros(B, dtype=torch.long, device=device)
         valid_twin = m12_res.flatten(1).sum(dim=1) > 0.5
         return v_all, y_syn, m12_res.squeeze(1), valid_twin
 
-    grain = estimate_die_grain(x_rot)
+    grain = estimate_die_grain(x_rot) if use_grain else torch.ones(B, dtype=torch.long, device=device)
     if bg_noise_max > 0.0:
         x_clean = add_grain_matched_noise(x_rot, grain, torch.rand(B, device=device) * bg_noise_max)
     else:
         x_clean = x_rot.clone()
 
-    x_hn = _inject_k13_10_hn(x_clean, grain, hn_prob=hn_prob)
+    if hn_prob > 0.0:
+        if hn_mode == "die_v2":
+            x_hn = _inject_die_v2_hn(x_clean, grain, coords, hn_prob=hn_prob)
+        elif hn_mode in ("linear_sym", "linear_x1"):
+            x_hn = _inject_linear_sym_hn(x_clean, grain, coords, hn_prob=hn_prob)
+        else:
+            x_hn = _inject_k13_10_hn(x_clean, grain, hn_prob=hn_prob)
+    else:
+        x_hn = x_clean.clone()
+
     if def_mode == "res3":
-        x_plus, m12_res_4d = inject_wafer_residual(x_clean)
+        x_def_clean, m12_res_4d = inject_wafer_residual(x_clean)
         m12_res = m12_res_4d.squeeze(1)
         y_syn = torch.zeros(B, dtype=torch.long, device=device)
         valid_twin = m12_res.flatten(1).sum(dim=1) > 0.5
+        x_plus = torch.maximum(x_hn, x_def_clean) if nested_hn else x_def_clean
+    elif def_mode in ("k13_6_v2", "compact_g"):
+        inj_fn = _inject_compact_grain_defects if def_mode == "compact_g" else _inject_6way_defects_v2
+        x_def_clean, y_syn, actual_flip, valid_twin = inj_fn(x_clean, grain, coords)
+        if nested_hn:
+            x_plus = torch.maximum(x_hn, x_def_clean)
+            actual_flip = ((x_plus[:, 0] > 1.5) & (x_hn[:, 0] < 1.5)).float()
+            valid_twin = actual_flip.sum(dim=(1, 2)) >= 4
+            if (~valid_twin).any():
+                y_syn = y_syn.clone()
+                y_syn[~valid_twin] = 0
+                actual_flip = actual_flip.clone()
+                actual_flip[~valid_twin] = 0.0
+        else:
+            x_plus = x_def_clean
+        m12_res = (F.max_pool2d(actual_flip.unsqueeze(1), kernel_size=8, stride=8).squeeze(1) > 0.5).float()
     else:
-        x_plus, y_syn, actual_flip, valid_twin = _inject_6way_defects(x_clean, grain, coords)
+        x_def_clean, y_syn, actual_flip, valid_twin = _inject_6way_defects(
+            x_clean, grain, coords, scratch_boost=(def_mode == "k13_6_sb")
+        )
+        if nested_hn:
+            x_plus = torch.maximum(x_hn, x_def_clean)
+            actual_flip = ((x_plus[:, 0] > 1.5) & (x_hn[:, 0] < 1.5)).float()
+            valid_twin = actual_flip.sum(dim=(1, 2)) >= 4
+            if (~valid_twin).any():
+                y_syn = y_syn.clone()
+                y_syn[~valid_twin] = 0
+                actual_flip = actual_flip.clone()
+                actual_flip[~valid_twin] = 0.0
+        else:
+            x_plus = x_def_clean
         m12_res = (F.max_pool2d(actual_flip.unsqueeze(1), kernel_size=8, stride=8).squeeze(1) > 0.5).float()
 
-    v_c1_clean, v_c2_clean = _cmv_geom_pair(x_clean, cell=6)
-    v_c1_plus, v_c2_plus = _cmv_geom_pair(x_plus, cell=6)
-    v_all = to_input(torch.cat([x_hn, x_plus, v_c1_clean, v_c2_clean, v_c1_plus, v_c2_plus], dim=0))
+    if count_match_hn and not nested_hn:
+        x_hn = _apply_count_matched_csr_hn(x_hn, x_clean, actual_flip, grain)
+
+    x_plus_view_src = x_def_clean if nested_hn else x_plus
+    if hn_mode == "linear_sym" and hn_prob > 0.0:
+        x_clean_v2 = add_grain_matched_noise(x_clean, grain, 0.002 + torch.rand(B, device=device) * 0.010)
+        x_clean_view_src = _inject_linear_sym_hn(x_clean_v2, grain, coords, hn_prob=hn_prob)
+    else:
+        x_clean_view_src = x_clean
+    if two_view_cd:
+        v_all = to_input(torch.cat([x_hn, x_plus], dim=0))
+    elif use_cmv:
+        v_c1_clean, v_c2_clean = _cmv_geom_pair(x_clean_view_src, cell=6)
+        v_c1_plus, v_c2_plus = _cmv_geom_pair(x_plus_view_src, cell=6)
+        v_all = to_input(torch.cat([x_hn, x_plus, v_c1_clean, v_c2_clean, v_c1_plus, v_c2_plus], dim=0))
+    else:
+        if hn_mode == "linear_sym" and hn_prob > 0.0:
+            v_clean = A.hflip(A.rotate(x_clean_view_src))
+        else:
+            v_clean = _unmasked_geom_view(x_clean_view_src)
+        v_plus = _unmasked_geom_view(x_plus_view_src)
+        v_all = to_input(torch.cat([x_hn, x_plus, v_clean, v_plus], dim=0))
     return v_all, y_syn, m12_res, valid_twin
 
 
@@ -418,6 +1059,11 @@ def compute_hybrid_loss(
     lam_cls: float,
     use_amp: bool,
     amp_dtype: torch.dtype,
+    use_cmv: bool = True,
+    two_view_cd: bool = False,
+    lam_vicreg: float = 1.0,
+    lam_twin: float = 1.0,
+    cross_twin: bool = False,
 ):
     with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=use_amp):
         feat_all, f12_all, v12_all = _forward_backbone_with_spatial(backbone, enc, v_all)
@@ -432,34 +1078,56 @@ def compute_hybrid_loss(
             cls_hn = cls_plus = None
 
     # --- VICReg (NC-min) + 1-Term Twin Margin (x_hn vs x_plus) ---
-    u_hn, u_plus, u_c1c, u_c2c, u_c1p, u_c2p = u_all.chunk(6, dim=0)
-    u_cb = 0.5 * (u_c1c + u_c2c)
-    u_pb = 0.5 * (u_c1p + u_c2p)
+    if two_view_cd:
+        u_hn, u_plus = u_all.chunk(2, dim=0)
+        l_inv = torch.zeros((), device=v_all.device)
+        l_var = torch.zeros((), device=v_all.device)
+        l_cov = torch.zeros((), device=v_all.device)
+        z_hn = F.normalize(u_hn, dim=1, eps=1e-6)
+        z_plus = F.normalize(u_plus, dim=1, eps=1e-6)
+        neg_base = (z_hn * z_plus).sum(dim=1)
+        twin_vec = F.softplus(neg_base / temp)
+        l_twin = twin_vec[valid_twin].mean() if valid_twin.any() else twin_vec.mean() * 0.0
+        pos_1 = pos_2 = None
+    else:
+        if use_cmv:
+            u_hn, u_plus, u_c1c, u_c2c, u_c1p, u_c2p = u_all.chunk(6, dim=0)
+            u_cb = 0.5 * (u_c1c + u_c2c)
+            u_pb = 0.5 * (u_c1p + u_c2p)
+        else:
+            u_hn, u_plus, u_cb, u_pb = u_all.chunk(4, dim=0)
 
-    u_a = torch.cat([u_hn, u_plus], dim=0)
-    u_b = torch.cat([u_cb, u_pb], dim=0)
-    l_inv = F.mse_loss(u_a, u_b)
-    std_a = torch.sqrt(u_a.var(dim=0, unbiased=False).clamp_min(0.0) + 1e-4)
-    std_b = torch.sqrt(u_b.var(dim=0, unbiased=False).clamp_min(0.0) + 1e-4)
-    l_var = 0.5 * (F.relu(1.0 - std_a).mean() + F.relu(1.0 - std_b).mean())
-    n_emb, d_emb = u_a.shape
-    ua_c = u_a - u_a.mean(dim=0, keepdim=True)
-    ub_c = u_b - u_b.mean(dim=0, keepdim=True)
-    cov_a = (ua_c.T @ ua_c) / max(n_emb - 1, 1)
-    cov_b = (ub_c.T @ ub_c) / max(n_emb - 1, 1)
-    l_cov = 0.5 * ((cov_a.pow(2).sum() - cov_a.diagonal().pow(2).sum()) + (cov_b.pow(2).sum() - cov_b.diagonal().pow(2).sum())) / d_emb
+        u_a = torch.cat([u_hn, u_plus], dim=0)
+        u_b = torch.cat([u_cb, u_pb], dim=0)
+        l_inv = F.mse_loss(u_a, u_b)
+        std_a = torch.sqrt(u_a.var(dim=0, unbiased=False).clamp_min(0.0) + 1e-4)
+        std_b = torch.sqrt(u_b.var(dim=0, unbiased=False).clamp_min(0.0) + 1e-4)
+        l_var = 0.5 * (F.relu(1.0 - std_a).mean() + F.relu(1.0 - std_b).mean())
+        n_emb, d_emb = u_a.shape
+        ua_c = u_a - u_a.mean(dim=0, keepdim=True)
+        ub_c = u_b - u_b.mean(dim=0, keepdim=True)
+        cov_a = (ua_c.T @ ua_c) / max(n_emb - 1, 1)
+        cov_b = (ub_c.T @ ub_c) / max(n_emb - 1, 1)
+        l_cov = 0.5 * ((cov_a.pow(2).sum() - cov_a.diagonal().pow(2).sum()) + (cov_b.pow(2).sum() - cov_b.diagonal().pow(2).sum())) / d_emb
 
-    z_hn = F.normalize(u_hn, dim=1, eps=1e-6)
-    z_plus = F.normalize(u_plus, dim=1, eps=1e-6)
-    z_cb = F.normalize(u_cb, dim=1, eps=1e-6)
-    z_pb = F.normalize(u_pb, dim=1, eps=1e-6)
-    pos_1 = (z_hn * z_cb).sum(dim=1)
-    pos_2 = (z_plus * z_pb).sum(dim=1)
-    neg_base = (z_hn * z_plus).sum(dim=1)
-    twin_vec = F.softplus((neg_base - 0.5 * (pos_1 + pos_2)) / temp)
-    l_twin = twin_vec[valid_twin].mean() if valid_twin.any() else twin_vec.mean() * 0.0
+        z_hn = F.normalize(u_hn, dim=1, eps=1e-6)
+        z_plus = F.normalize(u_plus, dim=1, eps=1e-6)
+        z_cb = F.normalize(u_cb, dim=1, eps=1e-6)
+        z_pb = F.normalize(u_pb, dim=1, eps=1e-6)
+        pos_1 = (z_hn * z_cb).sum(dim=1)
+        pos_2 = (z_plus * z_pb).sum(dim=1)
+        neg_base = (z_hn * z_plus).sum(dim=1)
+        if cross_twin:
+            neg_cross = 0.5 * ((z_hn * z_pb).sum(dim=1) + (z_plus * z_cb).sum(dim=1))
+            t1 = F.softplus((neg_cross - pos_1) / temp)
+            t2 = F.softplus((neg_cross - pos_2) / temp)
+            tb = F.softplus((neg_base - 0.5 * (pos_1 + pos_2)) / temp)
+            twin_vec = (t1 + t2 + tb) / 3.0
+        else:
+            twin_vec = F.softplus((neg_base - 0.5 * (pos_1 + pos_2)) / temp)
+        l_twin = twin_vec[valid_twin].mean() if valid_twin.any() else twin_vec.mean() * 0.0
 
-    loss_con = l_inv + l_var + 0.04 * l_cov + l_twin
+    loss_con = lam_vicreg * (l_inv + l_var + 0.04 * l_cov) + lam_twin * l_twin
 
     # --- Optional H2: Masked BCE + Dice 12x12 Residual Localization ---
     if lam_loc > 0.0 and loc_logits is not None:
@@ -483,9 +1151,12 @@ def compute_hybrid_loss(
     loss = loss_con + lam_loc * loss_loc + lam_cls * loss_cls
 
     with torch.no_grad():
-        ah1 = (pos_1 > (z_hn * z_pb).sum(dim=1)).float().mean()
-        ah2 = (pos_2 > (z_plus * z_cb).sum(dim=1)).float().mean()
-        acc_hard = float(0.5 * (ah1 + ah2))
+        if two_view_cd:
+            acc_hard = float((neg_base < 0.0).float().mean().item())
+        else:
+            ah1 = (pos_1 > (z_hn * z_pb).sum(dim=1)).float().mean()
+            ah2 = (pos_2 > (z_plus * z_cb).sum(dim=1)).float().mean()
+            acc_hard = float(0.5 * (ah1 + ah2))
         cls_acc = 0.0
         if cls_hn is not None and valid_twin.any():
             c0 = (cls_hn.argmax(dim=1) == 0).float().mean()
@@ -555,11 +1226,25 @@ def pretrain_hybrid(
             cursor = 0
         cursor += b_pair
 
+    use_grain = not args.no_grain
+    use_cmv = (not args.no_cmv) and (not args.two_view_cd)
+    two_view_cd = args.two_view_cd
+    lam_vicreg = 0.0 if two_view_cd else args.lam_vicreg
+    lam_twin = args.lam_twin
+
+    hn_mode = args.hn_mode
+    nested_hn = args.nested_hn
+    count_match_hn = args.count_match_hn
+    cross_twin = args.cross_twin
+
     label = "resnet18" if backbone == "resnet18" else preset
     print(
         f"=== Hybrid SSL [{args.mode}] {label} (params={sum(p.numel() for p in enc.parameters()):,}, "
         f"dim={feat_dim}, ep={args.ssl_epochs}, B_pair={b_pair}, steps={steps}, "
-        f"use_h1={use_h1}, def_mode={def_mode}, lam_loc={lam_loc:g}, lam_cls={lam_cls:g}, dtype={str(amp_dtype).split('.')[-1]}) ===",
+        f"use_h1={use_h1}, def_mode={def_mode}, hn_mode={hn_mode}, nested={nested_hn}, cm_hn={count_match_hn}, xtwin={cross_twin}, "
+        f"grain={use_grain}, cmv={use_cmv}, 2v_cd={two_view_cd}, "
+        f"lam_vic={lam_vicreg:g}, lam_twin={lam_twin:g}, lam_loc={lam_loc:g}, lam_cls={lam_cls:g}, "
+        f"hn_prob={args.hn_prob:g}, dtype={str(amp_dtype).split('.')[-1]}) ===",
         flush=True,
     )
 
@@ -579,11 +1264,16 @@ def pretrain_hybrid(
 
             x = ds.fetch(batch_idx, device)
             v_all, y_syn, m12_res, valid_twin = make_hybrid_batch(
-                x, coords, bg_noise_max=args.bg_noise_max, hn_prob=args.hn_prob, use_h1=use_h1, def_mode=def_mode
+                x, coords, bg_noise_max=args.bg_noise_max, hn_prob=args.hn_prob,
+                use_h1=use_h1, def_mode=def_mode, use_grain=use_grain, use_cmv=use_cmv,
+                two_view_cd=two_view_cd, hn_mode=hn_mode, nested_hn=nested_hn,
+                count_match_hn=count_match_hn,
             )
             loss, st = compute_hybrid_loss(
                 backbone, enc, heads, v_all, y_syn, m12_res, valid_twin,
                 b_pair, args.temp, lam_loc, lam_cls, use_amp, amp_dtype,
+                use_cmv=use_cmv, two_view_cd=two_view_cd, lam_vicreg=lam_vicreg, lam_twin=lam_twin,
+                cross_twin=cross_twin,
             )
             if not torch.isfinite(loss):
                 raise RuntimeError(f"Non-finite loss at ep={ep} step={s}: {st}")
@@ -677,6 +1367,63 @@ def run_smoke_test(args, device: torch.device) -> None:
                 miss, unexp = ft_m.load_state_dict(bb_sd, strict=False)
                 assert len(unexp) == 0 and all(k.startswith("head.") for k in miss)
             print(f"[smoke {bb:8s}/{mode}] loss={st['loss']:.4f} ah={st['acc_hard']:.3f} g_norm={g_norm:.3f} compat=OK", flush=True)
+    # Also smoke-test Part 2 ablation switches on resnet18 (no_grain, no_cmv, two_view_cd, lam_twin=0)
+    for sw_name, sw_kw in [
+        ("p2_no_grain", dict(use_grain=False, use_cmv=True, two_view_cd=False, lam_vicreg=1.0, lam_twin=1.0)),
+        ("p2_noA_nocmv", dict(use_grain=False, use_cmv=False, two_view_cd=False, lam_vicreg=1.0, lam_twin=1.0)),
+        ("p2_noAB_2vcd", dict(use_grain=False, use_cmv=False, two_view_cd=True, lam_vicreg=0.0, lam_twin=1.0)),
+        ("p2_noC_notwin", dict(use_grain=False, use_cmv=True, two_view_cd=False, lam_vicreg=1.0, lam_twin=0.0)),
+    ]:
+        enc, feat_dim, c12 = _build_encoder("resnet18", args.preset)
+        enc = enc.to(device)
+        heads = HybridSSLHeads(feat_dim, c12, use_loc=True, use_cls=False).to(device)
+        v_all, y_syn, m12_res, valid_twin = make_hybrid_batch(
+            x, coords, args.bg_noise_max, hn_prob=0.0, use_h1=True, def_mode="k13_6",
+            use_grain=sw_kw["use_grain"], use_cmv=sw_kw["use_cmv"], two_view_cd=sw_kw["two_view_cd"],
+        )
+        loss, st = compute_hybrid_loss(
+            "resnet18", enc, heads, v_all, y_syn, m12_res, valid_twin,
+            B, args.temp, 1.0, 0.0, use_amp, amp_dtype,
+            use_cmv=sw_kw["use_cmv"], two_view_cd=sw_kw["two_view_cd"],
+            lam_vicreg=sw_kw["lam_vicreg"], lam_twin=sw_kw["lam_twin"],
+        )
+        assert torch.isfinite(loss), f"Non-finite loss in {sw_name}: {st}"
+        loss.backward()
+        g_norm = sum(p.grad.norm().item() for p in enc.parameters() if p.grad is not None)
+        assert g_norm > 0.0, f"Zero encoder grad in {sw_name}!"
+        print(f"[smoke resnet18/{sw_name}] loss={st['loss']:.4f} ah={st['acc_hard']:.3f} g_norm={g_norm:.3f} OK", flush=True)
+    for m_name, m_kw in [
+        ("m1_nested", dict(def_mode="k13_6", hn_mode="k13_10", nested_hn=True)),
+        ("m2_die_hn", dict(def_mode="k13_6", hn_mode="die_v2", nested_hn=False)),
+        ("m3_def_v2", dict(def_mode="k13_6_v2", hn_mode="k13_10", nested_hn=False, count_match_hn=False)),
+        ("m4_cm_hn", dict(def_mode="k13_6", hn_mode="k13_10", nested_hn=False, count_match_hn=True)),
+        ("m6_lin_sym", dict(def_mode="k13_6", hn_mode="linear_sym", nested_hn=False, count_match_hn=False, cross_twin=False)),
+        ("m8_sb_linsym", dict(def_mode="k13_6_sb", hn_mode="linear_sym", nested_hn=False, count_match_hn=False, cross_twin=True)),
+        ("m7_compact_xtwin", dict(def_mode="compact_g", hn_mode="linear_sym", nested_hn=False, count_match_hn=False, cross_twin=True)),
+        ("m_combo", dict(def_mode="k13_6_v2", hn_mode="die_v2", nested_hn=True, count_match_hn=False)),
+    ]:
+        enc, feat_dim, c12 = _build_encoder("resnet18", args.preset)
+        enc = enc.to(device)
+        heads = HybridSSLHeads(feat_dim, c12, use_loc=False, use_cls=False).to(device)
+        v_all, y_syn, m12_res, valid_twin = make_hybrid_batch(
+            x, coords, args.bg_noise_max, hn_prob=0.75, use_h1=True,
+            def_mode=m_kw["def_mode"], use_grain=True, use_cmv=False, two_view_cd=False,
+            hn_mode=m_kw["hn_mode"], nested_hn=m_kw["nested_hn"], count_match_hn=m_kw.get("count_match_hn", False),
+        )
+        x_hn_raw = v_all[:B, 0]
+        x_pl_raw = v_all[B : 2 * B, 0]
+        assert (x_pl_raw[x_hn_raw < 0.25] > 0.25).sum().item() == 0, "Leaked outside wafer!"
+        loss, st = compute_hybrid_loss(
+            "resnet18", enc, heads, v_all, y_syn, m12_res, valid_twin,
+            B, args.temp, 0.0, 0.0, use_amp, amp_dtype,
+            use_cmv=False, two_view_cd=False, lam_vicreg=1.0, lam_twin=1.0,
+            cross_twin=m_kw.get("cross_twin", False),
+        )
+        assert torch.isfinite(loss), f"Non-finite loss in {m_name}: {st}"
+        loss.backward()
+        g_norm = sum(p.grad.norm().item() for p in enc.parameters() if p.grad is not None)
+        assert g_norm > 0.0, f"Zero grad in {m_name}!"
+        print(f"[smoke resnet18/{m_name}] loss={st['loss']:.4f} ah={st['acc_hard']:.3f} g_norm={g_norm:.3f} OK", flush=True)
     print("=== All Hybrid SSL smoke checks PASSED ===", flush=True)
 
 
@@ -699,8 +1446,18 @@ def main() -> None:
     p.add_argument("--bg_noise_max", type=float, default=0.04)
     p.add_argument("--hn_prob", type=float, default=0.60)
     p.add_argument("--grad_clip", type=float, default=1.0)
+    p.add_argument("--lam_vicreg", type=float, default=1.0)
+    p.add_argument("--lam_twin", type=float, default=1.0)
     p.add_argument("--lam_loc", type=float, default=None)
     p.add_argument("--lam_cls", type=float, default=None)
+    p.add_argument("--no_grain", action="store_true", help="Disable die-grain estimation (fix g=1)")
+    p.add_argument("--no_cmv", action="store_true", help="Disable 6x6 CMV grid masking (use 4 unmasked rot/flip views)")
+    p.add_argument("--two_view_cd", action="store_true", help="2-view pure C+D mode (disable both CMV A and VICReg B)")
+    p.add_argument("--def_mode", choices=["k13_6", "k13_6_sb", "k13_6_v2", "compact_g", "res3"], default=None, help="Override defect generator mode")
+    p.add_argument("--hn_mode", choices=["k13_10", "die_v2", "linear_sym", "linear_x1"], default="k13_10", help="Hard-negative distractor mode")
+    p.add_argument("--nested_hn", action="store_true", help="Inject defect delta on top of x_hn (x_clean < x_hn < x_plus)")
+    p.add_argument("--count_match_hn", action="store_true", help="Pad x_hn with grain-snapped CSR dies to match x_plus fail count")
+    p.add_argument("--cross_twin", action="store_true", help="3-term cross-view symmetric Twin repulsion across rotated views")
     p.add_argument("--tag", default=None)
     p.add_argument("--no_resume", action="store_true")
     p.add_argument("--smoke_test", action="store_true")
@@ -722,7 +1479,7 @@ def main() -> None:
     lam_loc = cfg["lam_loc"] if args.lam_loc is None else args.lam_loc
     lam_cls = cfg["lam_cls"] if args.lam_cls is None else args.lam_cls
     use_h1 = cfg["use_h1"]
-    def_mode = cfg["def_mode"]
+    def_mode = cfg["def_mode"] if args.def_mode is None else args.def_mode
     slug = args.tag or cfg["slug"]
 
     ds = WM811K(args.cache, size=96, split_seed=0)
@@ -808,6 +1565,15 @@ def main() -> None:
         "ft_epochs": args.ft_epochs,
         "use_h1": use_h1,
         "def_mode": def_mode,
+        "hn_mode": args.hn_mode,
+        "nested_hn": args.nested_hn,
+        "count_match_hn": args.count_match_hn,
+        "cross_twin": args.cross_twin,
+        "use_grain": not args.no_grain,
+        "use_cmv": (not args.no_cmv) and (not args.two_view_cd),
+        "two_view_cd": args.two_view_cd,
+        "lam_vicreg": 0.0 if args.two_view_cd else args.lam_vicreg,
+        "lam_twin": args.lam_twin,
         "lam_loc": lam_loc,
         "lam_cls": lam_cls,
         "bg_noise_max": args.bg_noise_max if use_h1 else 0.0,
