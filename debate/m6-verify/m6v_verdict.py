@@ -40,3 +40,9 @@ if {"m6", "K4_e"} <= R.keys():
     print(f"  best mean diff {sum(db)/3:+.4f} (>= 0) {sum(db)/3 >= 0}  per-seed {[f'{x:+.4f}' for x in db]}")
     for c in CL:
         dc = diff("m6", "K4_e", c); print(f"  {c}: mean diff {sum(dc)/3:+.4f} (>= -0.03) {sum(dc)/3 >= -0.03}  per-seed {[f'{x:+.3f}' for x in dc]}")
+if {"m6", "m6_notwin"} <= R.keys():
+    dsc = diff("m6", "m6_notwin", "Scratch")
+    print("\nQ3 M6-noTwin")
+    print(f"  Scratch diffs {[f'{x:+.3f}' for x in dsc]} all>0 {all(x > 0 for x in dsc)}  mean {sum(dsc)/3:+.4f} (>= +0.05) {sum(dsc)/3 >= 0.05}")
+    for k in ["best", "late"] + CL[1:]:
+        dk = diff("m6", "m6_notwin", k); print(f"  (ref) {k}: mean {sum(dk)/3:+.4f} per-seed {[f'{x:+.4f}' for x in dk]}")

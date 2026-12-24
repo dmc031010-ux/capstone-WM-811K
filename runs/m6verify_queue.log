@@ -36,3 +36,14 @@ check bad= {} ep 1 90 90
 [12-24 10:28] M6 s2 끝 exit=0
 check bad= {} ep 1 90 90
 [12-24 10:28] 단계 1 전부 완료
+[12-24 15:46] 충전기 미연결 -> 대기
+[12-24 15:49] noTwin s0 시작
+[12-24 18:07] noTwin s0 끝 exit=0
+check bad= {} ep 1 90 90
+[12-24 18:07] noTwin s1 시작
+[12-24 20:24] noTwin s1 끝 exit=0
+check bad= {} ep 1 90 90
+[12-24 20:24] noTwin s2 시작
+[12-24 22:40] noTwin s2 끝 exit=0
+check bad= {} ep 1 90 90
+[12-24 22:40] 단계 2 (noTwin) 전부 완료
