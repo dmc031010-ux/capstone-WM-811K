@@ -1,0 +1,62 @@
+=== Hybrid SSL [h1] resnet18 (params=11,170,240, dim=512, ep=50, B_pair=128, steps=390, use_h1=True, def_mode=k13_6, hn_mode=linear_sym, nested=False, cm_hn=False, xtwin=False, grain=True, cmv=False, 2v_cd=False, lam_vic=1, lam_twin=1, lam_loc=0, lam_cls=0, hn_prob=0.8, dtype=bfloat16) ===
+[h1 resnet18] ep 01/50 loss=0.6658 (con=0.6658 twin=0.1968 loc=0.0000 cls=0.0000) ah=0.909 cls_acc=0.000 171.2s
+[h1 resnet18] ep 02/50 loss=0.3604 (con=0.3604 twin=0.0913 loc=0.0000 cls=0.0000) ah=0.962 cls_acc=0.000 169.5s
+[h1 resnet18] ep 03/50 loss=0.2800 (con=0.2800 twin=0.0701 loc=0.0000 cls=0.0000) ah=0.971 cls_acc=0.000 169.2s
+[h1 resnet18] ep 04/50 loss=0.2377 (con=0.2377 twin=0.0614 loc=0.0000 cls=0.0000) ah=0.975 cls_acc=0.000 169.2s
+[h1 resnet18] ep 05/50 loss=0.2176 (con=0.2176 twin=0.0578 loc=0.0000 cls=0.0000) ah=0.976 cls_acc=0.000 169.8s
+[h1 resnet18] ep 06/50 loss=0.1962 (con=0.1962 twin=0.0525 loc=0.0000 cls=0.0000) ah=0.979 cls_acc=0.000 169.2s
+[h1 resnet18] ep 07/50 loss=0.1815 (con=0.1815 twin=0.0492 loc=0.0000 cls=0.0000) ah=0.980 cls_acc=0.000 169.2s
+[h1 resnet18] ep 08/50 loss=0.1704 (con=0.1704 twin=0.0463 loc=0.0000 cls=0.0000) ah=0.980 cls_acc=0.000 169.2s
+[h1 resnet18] ep 09/50 loss=0.1645 (con=0.1645 twin=0.0453 loc=0.0000 cls=0.0000) ah=0.981 cls_acc=0.000 169.2s
+[h1 resnet18] ep 10/50 loss=0.1579 (con=0.1579 twin=0.0438 loc=0.0000 cls=0.0000) ah=0.981 cls_acc=0.000 169.0s
+[h1 resnet18] ep 11/50 loss=0.1516 (con=0.1516 twin=0.0422 loc=0.0000 cls=0.0000) ah=0.982 cls_acc=0.000 169.0s
+[h1 resnet18] ep 12/50 loss=0.1492 (con=0.1492 twin=0.0427 loc=0.0000 cls=0.0000) ah=0.982 cls_acc=0.000 169.1s
+[h1 resnet18] ep 13/50 loss=0.1447 (con=0.1447 twin=0.0410 loc=0.0000 cls=0.0000) ah=0.983 cls_acc=0.000 169.2s
+[h1 resnet18] ep 14/50 loss=0.1397 (con=0.1397 twin=0.0394 loc=0.0000 cls=0.0000) ah=0.983 cls_acc=0.000 169.1s
+[h1 resnet18] ep 15/50 loss=0.1367 (con=0.1367 twin=0.0387 loc=0.0000 cls=0.0000) ah=0.983 cls_acc=0.000 169.3s
+[h1 resnet18] ep 16/50 loss=0.1350 (con=0.1350 twin=0.0383 loc=0.0000 cls=0.0000) ah=0.983 cls_acc=0.000 169.1s
+[h1 resnet18] ep 17/50 loss=0.1316 (con=0.1316 twin=0.0376 loc=0.0000 cls=0.0000) ah=0.984 cls_acc=0.000 169.3s
+[h1 resnet18] ep 18/50 loss=0.1305 (con=0.1305 twin=0.0381 loc=0.0000 cls=0.0000) ah=0.984 cls_acc=0.000 168.8s
+[h1 resnet18] ep 19/50 loss=0.1270 (con=0.1270 twin=0.0370 loc=0.0000 cls=0.0000) ah=0.984 cls_acc=0.000 169.0s
+[h1 resnet18] ep 20/50 loss=0.1235 (con=0.1235 twin=0.0351 loc=0.0000 cls=0.0000) ah=0.985 cls_acc=0.000 168.5s
+[h1 resnet18] ep 21/50 loss=0.1233 (con=0.1233 twin=0.0356 loc=0.0000 cls=0.0000) ah=0.985 cls_acc=0.000 168.1s
+[h1 resnet18] ep 22/50 loss=0.1196 (con=0.1196 twin=0.0346 loc=0.0000 cls=0.0000) ah=0.985 cls_acc=0.000 167.9s
+[h1 resnet18] ep 23/50 loss=0.1183 (con=0.1183 twin=0.0343 loc=0.0000 cls=0.0000) ah=0.985 cls_acc=0.000 167.2s
+[h1 resnet18] ep 24/50 loss=0.1171 (con=0.1171 twin=0.0343 loc=0.0000 cls=0.0000) ah=0.985 cls_acc=0.000 168.0s
+[h1 resnet18] ep 25/50 loss=0.1153 (con=0.1153 twin=0.0340 loc=0.0000 cls=0.0000) ah=0.985 cls_acc=0.000 166.6s
+[h1 resnet18] ep 26/50 loss=0.1123 (con=0.1123 twin=0.0327 loc=0.0000 cls=0.0000) ah=0.986 cls_acc=0.000 166.7s
+[h1 resnet18] ep 27/50 loss=0.1085 (con=0.1085 twin=0.0309 loc=0.0000 cls=0.0000) ah=0.986 cls_acc=0.000 167.1s
+[h1 resnet18] ep 28/50 loss=0.1108 (con=0.1108 twin=0.0331 loc=0.0000 cls=0.0000) ah=0.986 cls_acc=0.000 166.2s
+[h1 resnet18] ep 29/50 loss=0.1083 (con=0.1083 twin=0.0317 loc=0.0000 cls=0.0000) ah=0.986 cls_acc=0.000 165.5s
+[h1 resnet18] ep 30/50 loss=0.1080 (con=0.1080 twin=0.0322 loc=0.0000 cls=0.0000) ah=0.986 cls_acc=0.000 165.3s
+[h1 resnet18] ep 31/50 loss=0.1062 (con=0.1062 twin=0.0317 loc=0.0000 cls=0.0000) ah=0.987 cls_acc=0.000 165.3s
+[h1 resnet18] ep 32/50 loss=0.1044 (con=0.1044 twin=0.0303 loc=0.0000 cls=0.0000) ah=0.987 cls_acc=0.000 165.2s
+[h1 resnet18] ep 33/50 loss=0.1040 (con=0.1040 twin=0.0311 loc=0.0000 cls=0.0000) ah=0.986 cls_acc=0.000 165.1s
+[h1 resnet18] ep 34/50 loss=0.1015 (con=0.1015 twin=0.0296 loc=0.0000 cls=0.0000) ah=0.987 cls_acc=0.000 165.3s
+[h1 resnet18] ep 35/50 loss=0.1006 (con=0.1006 twin=0.0295 loc=0.0000 cls=0.0000) ah=0.987 cls_acc=0.000 165.9s
+[h1 resnet18] ep 36/50 loss=0.0984 (con=0.0984 twin=0.0278 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 165.3s
+[h1 resnet18] ep 37/50 loss=0.0983 (con=0.0983 twin=0.0287 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 165.4s
+[h1 resnet18] ep 38/50 loss=0.0978 (con=0.0978 twin=0.0286 loc=0.0000 cls=0.0000) ah=0.987 cls_acc=0.000 166.4s
+[h1 resnet18] ep 39/50 loss=0.0969 (con=0.0969 twin=0.0282 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 172.2s
+[h1 resnet18] ep 40/50 loss=0.0957 (con=0.0957 twin=0.0274 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 166.5s
+[h1 resnet18] ep 41/50 loss=0.0947 (con=0.0947 twin=0.0270 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 165.4s
+[h1 resnet18] ep 42/50 loss=0.0945 (con=0.0945 twin=0.0272 loc=0.0000 cls=0.0000) ah=0.989 cls_acc=0.000 165.2s
+[h1 resnet18] ep 43/50 loss=0.0936 (con=0.0936 twin=0.0272 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 165.0s
+[h1 resnet18] ep 44/50 loss=0.0938 (con=0.0938 twin=0.0274 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 166.0s
+[h1 resnet18] ep 45/50 loss=0.0937 (con=0.0937 twin=0.0276 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 165.7s
+[h1 resnet18] ep 46/50 loss=0.0927 (con=0.0927 twin=0.0266 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 165.3s
+[h1 resnet18] ep 47/50 loss=0.0929 (con=0.0929 twin=0.0271 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 165.0s
+[h1 resnet18] ep 48/50 loss=0.0924 (con=0.0924 twin=0.0264 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 164.1s
+[h1 resnet18] ep 49/50 loss=0.0928 (con=0.0928 twin=0.0270 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 165.1s
+[h1 resnet18] ep 50/50 loss=0.0926 (con=0.0926 twin=0.0270 loc=0.0000 cls=0.0000) ah=0.988 cls_acc=0.000 164.5s
+--- Saved hybrid encoder -> C:/Users/annan/wafer_cache\ver3\runs\resnet18\p0.05\seed1\m6_lab0_resnet18_e50.pt (120 tensors) ---
+[Geometry m6_lab0] mean_pw_cos=0.8596 z_std=0.0160 eff_rank=173.0/512 top1=0.223 top5=0.596 |corr(PC1,fr)|=0.529 PC2=0.245 cos(S,n)=0.7785
+[ver3-FT:resnet18_m6_lab0] loaded C:/Users/annan/wafer_cache\ver3\runs\resnet18\p0.05\seed1\m6_lab0_resnet18_e50.pt (missing=2, unexpected=0)
+=== [ver3-FT:resnet18_m6_lab0] backbone=resnet18 preset=None ep=90 B=256 lr=0.001 wd=0.0003 pow=0.0 aug=rotate_only head=flat dtype=float16 ===
+  ep=15/90 loss=0.0654 val_macro=0.8306 best=0.8306@15 S_F1=0.6226 S->n=5 n->S=82
+  ep=30/90 loss=0.0447 val_macro=0.7666 best=0.8306@15 S_F1=0.5198 S->n=7 n->S=148
+  ep=45/90 loss=0.0327 val_macro=0.7910 best=0.8306@15 S_F1=0.5988 S->n=9 n->S=85
+  ep=60/90 loss=0.0216 val_macro=0.8195 best=0.8306@15 S_F1=0.6164 S->n=16 n->S=59
+  ep=75/90 loss=0.0242 val_macro=0.8088 best=0.8306@15 S_F1=0.5771 S->n=10 n->S=96
+  ep=90/90 loss=0.0215 val_macro=0.7872 best=0.8306@15 S_F1=0.5275 S->n=6 n->S=115
+=== Saved -> C:/Users/annan/OneDrive/바탕 화면/umm/runs/m6verify/m6_lab0_s1_eval.json (total 154.63 min) ===

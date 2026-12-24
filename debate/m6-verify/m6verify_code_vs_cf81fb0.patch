@@ -1,0 +1,227 @@
+diff --git a/scripts/eval_ver3_ft.py b/scripts/eval_ver3_ft.py
+index 12637a6..af177ef 100644
+--- a/scripts/eval_ver3_ft.py
++++ b/scripts/eval_ver3_ft.py
+@@ -87,6 +87,7 @@ def run_ver3_ft_one(
+     best_path = os.path.join(out_dir, f"ver3ft_{name}_s{seed}_best.pt")
+     best_val_f1 = -1.0
+     best_ep = 0
++    history = []
+     t0 = time.time()
+ 
+     print(
+@@ -120,6 +121,8 @@ def run_ver3_ft_one(
+ 
+         val_probs = predict_probs(model, ds, ds.val, device)
+         val_m = compute_metrics(ds.labels[ds.val], val_probs)
++        history.append({"epoch": ep, "val_macro_f1": float(val_m["macro_f1"]),
++                        "val_per_class_f1": {k: float(v) for k, v in val_m["per_class_f1"].items()}})
+         if val_m["macro_f1"] > best_val_f1:
+             best_val_f1 = val_m["macro_f1"]
+             best_ep = ep
+@@ -168,6 +171,7 @@ def run_ver3_ft_one(
+         "test_argmax": test_strat,
+         "test_tuned": test_tuned_strat,
+         "scales": [float(s) for s in scales],
++        "history": history,
+     }
+ 
+ 
+diff --git a/scripts/m6v_ft_only.py b/scripts/m6v_ft_only.py
+new file mode 100644
+index 0000000..7e3139f
+--- /dev/null
++++ b/scripts/m6v_ft_only.py
+@@ -0,0 +1,95 @@
++"""M6 verification: FT-only runner on an existing encoder via run_ver3_ft_one (no SSL, no frozen probe/geometry).
++
++Used for the common-FT baselines S_e / K4_e (debate/m6-verify 03 C1).
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import os
++import sys
++import time
++
++import numpy as np
++import torch
++
++REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++if REPO_ROOT not in sys.path:
++    sys.path.insert(0, REPO_ROOT)
++
++from scripts.eval_ver3_ft import run_ver3_ft_one
++from scripts.run_spwnet_v2_ssl import _resolve_dies_path
++from wafer.data import WM811K
++
++
++def main():
++    p = argparse.ArgumentParser()
++    p.add_argument("--cache", required=True)
++    p.add_argument("--dies", default=None)
++    p.add_argument("--enc_path", required=True)
++    p.add_argument("--frac", type=float, default=0.05)
++    p.add_argument("--seed", type=int, required=True, help="FT seed")
++    p.add_argument("--label_seed", type=int, required=True)
++    p.add_argument("--ft_epochs", type=int, default=90)
++    p.add_argument("--tag", required=True)
++    p.add_argument("--out", required=True)
++    args = p.parse_args()
++
++    if not os.path.exists(args.enc_path):
++        sys.exit(f"--enc_path not found: {args.enc_path}")
++    if os.path.exists(args.out):
++        sys.exit(f"--out already exists: {args.out}")
++
++    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
++    if device.type == "cuda":
++        torch.backends.cuda.matmul.allow_tf32 = True
++        torch.backends.cudnn.allow_tf32 = True
++        torch.backends.cudnn.benchmark = True
++
++    ds = WM811K(args.cache, size=96, split_seed=0)
++    lab_idx = ds.labeled_subset(args.frac, args.label_seed)
++    dies_path = _resolve_dies_path(args.cache, args.dies)
++    dies_all = np.load(dies_path)[:, 2] if dies_path else None
++    dies_val = dies_all[ds.val] if dies_all is not None else None
++    dies_test = dies_all[ds.test] if dies_all is not None else None
++
++    out_dir = os.path.dirname(os.path.abspath(args.out))
++    os.makedirs(out_dir, exist_ok=True)
++    t0 = time.time()
++    ft_res = run_ver3_ft_one(
++        name=f"resnet18_{args.tag}",
++        backbone="resnet18",
++        preset=None,
++        enc_ckpt=args.enc_path,
++        ds=ds,
++        lab_idx=lab_idx,
++        dies_val=dies_val,
++        dies_test=dies_test,
++        device=device,
++        out_dir=out_dir,
++        epochs=args.ft_epochs,
++        batch_size=256,
++        lr=1e-3,
++        wd=3e-4,
++        seed=args.seed,
++    )
++    summary = {
++        "runner": "m6v_ft_only",
++        "tag": args.tag,
++        "ft_recipe": "exact_ver3_simclr_ft",
++        "frac": args.frac,
++        "seed": args.seed,
++        "label_seed": args.label_seed,
++        "n_labeled": int(len(lab_idx)),
++        "ft_epochs": args.ft_epochs,
++        "enc_ckpt": args.enc_path,
++        "total_sec": round(time.time() - t0, 1),
++        "ft": ft_res,
++    }
++    with open(args.out, "w", encoding="utf-8") as fh:
++        json.dump(summary, fh, indent=2)
++    print(f"[saved] {args.out}", flush=True)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/scripts/run_hybrid_ssl.py b/scripts/run_hybrid_ssl.py
+index 7a53eac..53449bd 100644
+--- a/scripts/run_hybrid_ssl.py
++++ b/scripts/run_hybrid_ssl.py
+@@ -901,6 +901,7 @@ def make_hybrid_batch(
+     hn_mode: str = "k13_10",
+     nested_hn: bool = False,
+     count_match_hn: bool = False,
++    hn_view_fixed: bool = False,
+ ):
+     """Build pixel-aligned (x_clean/x_hn, x_plus) + optional CMV 6x6 / unmasked / 2-view batch."""
+     B = x.shape[0]
+@@ -980,7 +981,8 @@ def make_hybrid_batch(
+         x_hn = _apply_count_matched_csr_hn(x_hn, x_clean, actual_flip, grain)
+ 
+     x_plus_view_src = x_def_clean if nested_hn else x_plus
+-    if hn_mode == "linear_sym" and hn_prob > 0.0:
++    lin_view = hn_mode == "linear_sym" and (hn_prob > 0.0 or hn_view_fixed)
++    if lin_view:
+         x_clean_v2 = add_grain_matched_noise(x_clean, grain, 0.002 + torch.rand(B, device=device) * 0.010)
+         x_clean_view_src = _inject_linear_sym_hn(x_clean_v2, grain, coords, hn_prob=hn_prob)
+     else:
+@@ -992,7 +994,7 @@ def make_hybrid_batch(
+         v_c1_plus, v_c2_plus = _cmv_geom_pair(x_plus_view_src, cell=6)
+         v_all = to_input(torch.cat([x_hn, x_plus, v_c1_clean, v_c2_clean, v_c1_plus, v_c2_plus], dim=0))
+     else:
+-        if hn_mode == "linear_sym" and hn_prob > 0.0:
++        if lin_view:
+             v_clean = A.hflip(A.rotate(x_clean_view_src))
+         else:
+             v_clean = _unmasked_geom_view(x_clean_view_src)
+@@ -1267,7 +1269,7 @@ def pretrain_hybrid(
+                 x, coords, bg_noise_max=args.bg_noise_max, hn_prob=args.hn_prob,
+                 use_h1=use_h1, def_mode=def_mode, use_grain=use_grain, use_cmv=use_cmv,
+                 two_view_cd=two_view_cd, hn_mode=hn_mode, nested_hn=nested_hn,
+-                count_match_hn=count_match_hn,
++                count_match_hn=count_match_hn, hn_view_fixed=args.hn_view_fixed,
+             )
+             loss, st = compute_hybrid_loss(
+                 backbone, enc, heads, v_all, y_syn, m12_res, valid_twin,
+@@ -1456,6 +1458,7 @@ def main() -> None:
+     p.add_argument("--def_mode", choices=["k13_6", "k13_6_sb", "k13_6_v2", "compact_g", "res3"], default=None, help="Override defect generator mode")
+     p.add_argument("--hn_mode", choices=["k13_10", "die_v2", "linear_sym", "linear_x1"], default="k13_10", help="Hard-negative distractor mode")
+     p.add_argument("--nested_hn", action="store_true", help="Inject defect delta on top of x_hn (x_clean < x_hn < x_plus)")
++    p.add_argument("--hn_view_fixed", action="store_true", help="linear_sym: keep grain-noise clean view path even when hn_prob=0 (noHN ablation)")
+     p.add_argument("--count_match_hn", action="store_true", help="Pad x_hn with grain-snapped CSR dies to match x_plus fail count")
+     p.add_argument("--cross_twin", action="store_true", help="3-term cross-view symmetric Twin repulsion across rotated views")
+     p.add_argument("--tag", default=None)
+@@ -1463,6 +1466,8 @@ def main() -> None:
+     p.add_argument("--smoke_test", action="store_true")
+     p.add_argument("--cpu", action="store_true")
+     p.add_argument("--out", default=None)
++    p.add_argument("--label_seed", type=int, default=None, help="labeled_subset seed only (default: --seed)")
++    p.add_argument("--ssl_subset", default=None, help="SSL subset .npy path; must exist (no auto-create)")
+     args = p.parse_args()
+ 
+     device = torch.device("cpu" if args.cpu or not torch.cuda.is_available() else "cuda")
+@@ -1483,13 +1488,19 @@ def main() -> None:
+     slug = args.tag or cfg["slug"]
+ 
+     ds = WM811K(args.cache, size=96, split_seed=0)
+-    lab_idx = ds.labeled_subset(args.frac, args.seed)
++    lab_seed = args.seed if args.label_seed is None else args.label_seed
++    lab_idx = ds.labeled_subset(args.frac, lab_seed)
+ 
+     enc_seed = args.seed if args.enc_seed is None else args.enc_seed
+     sub_path = os.path.join(args.cache, "ver3", "ssl_subset_random.npy") if enc_seed == 0 else os.path.join(
+         args.cache, "ver3", "runs", "resnet18", "p0.05", f"seed{enc_seed}", "ssl_subset_random.npy"
+     )
+-    if os.path.exists(sub_path):
++    if args.ssl_subset is not None:
++        sub_path = args.ssl_subset
++        if not os.path.exists(sub_path):
++            sys.exit(f"--ssl_subset not found: {sub_path}")
++        sub = np.load(sub_path)
++    elif os.path.exists(sub_path):
+         sub = np.load(sub_path)
+     else:
+         sub, _ = selfsup.select_subset(ds, V3["r0"], V3["n_sub"], enc_seed)
+@@ -1561,6 +1572,9 @@ def main() -> None:
+         "frac": args.frac,
+         "seed": args.seed,
+         "enc_seed": enc_seed,
++        "label_seed": lab_seed,
++        "ssl_subset": sub_path,
++        "n_labeled": int(len(lab_idx)),
+         "ssl_epochs": args.ssl_epochs,
+         "ft_epochs": args.ft_epochs,
+         "use_h1": use_h1,
+@@ -1568,6 +1582,7 @@ def main() -> None:
+         "hn_mode": args.hn_mode,
+         "nested_hn": args.nested_hn,
+         "count_match_hn": args.count_match_hn,
++        "hn_view_fixed": args.hn_view_fixed,
+         "cross_twin": args.cross_twin,
+         "use_grain": not args.no_grain,
+         "use_cmv": (not args.no_cmv) and (not args.two_view_cd),
