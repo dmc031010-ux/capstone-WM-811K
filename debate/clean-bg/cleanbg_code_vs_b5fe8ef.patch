@@ -1,0 +1,244 @@
+diff --git a/scripts/clean_bg.py b/scripts/clean_bg.py
+new file mode 100644
+index 0000000..9acb82c
+--- /dev/null
++++ b/scripts/clean_bg.py
+@@ -0,0 +1,153 @@
++"""k13.4 + 배경 청소 (KB): 뭉친 무늬가 있는 SSL 배경 웨이퍼의 불량 칩 위치를 원래 칩 격자 안에서 섞는다.
++
++- 격자 → 96: ri = floor((arange(96)+0.5)*h/96)   (wafer/data.py::_resize_nearest 와 같은 샘플링)
++- 96 → 격자: floor((arange(h)+0.5)*96/h) 위치의 픽셀
++- z = (8방향 이웃 불량 쌍 수 − 무작위 섞기 20회 평균) / max(표준편차(ddof=0), 1)
++
++python scripts/clean_bg.py --cache C --dies C/wm811k_shapes_dies.npy --ssl_subset ... --out z.npz
++"""
++from __future__ import annotations
++
++import argparse
++import os
++import sys
++
++import numpy as np
++import torch
++
++REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++if REPO_ROOT not in sys.path:
++    sys.path.insert(0, REPO_ROOT)
++
++S = 96
++N_SHUF = 20
++Z_THRESH = 3.0
++MIN_FAIL = 4
++
++
++def up_idx(h: int) -> np.ndarray:
++    return ((np.arange(S) + 0.5) * h / S).astype(np.int64)
++
++
++def down_idx(h: int) -> np.ndarray:
++    return ((np.arange(h) + 0.5) * S / h).astype(np.int64)
++
++
++def to_grid(x96: torch.Tensor, h: int, w: int) -> torch.Tensor:
++    """x96: [..., 96, 96] → [..., h, w]."""
++    r = torch.as_tensor(down_idx(h), device=x96.device)
++    c = torch.as_tensor(down_idx(w), device=x96.device)
++    return x96.index_select(-2, r).index_select(-1, c)
++
++
++def from_grid(g: torch.Tensor, h: int, w: int) -> torch.Tensor:
++    """g: [..., h, w] → [..., 96, 96]."""
++    r = torch.as_tensor(up_idx(h), device=g.device)
++    c = torch.as_tensor(up_idx(w), device=g.device)
++    return g.index_select(-2, r).index_select(-1, c)
++
++
++def pair_count(f: torch.Tensor) -> torch.Tensor:
++    """f: [..., h, w] bool → 8방향 이웃 불량 쌍 수 (무향, 쌍당 1회)."""
++    n = (f[..., :, 1:] & f[..., :, :-1]).flatten(-2).sum(-1)
++    n = n + (f[..., 1:, :] & f[..., :-1, :]).flatten(-2).sum(-1)
++    n = n + (f[..., 1:, 1:] & f[..., :-1, :-1]).flatten(-2).sum(-1)
++    n = n + (f[..., 1:, :-1] & f[..., :-1, 1:]).flatten(-2).sum(-1)
++    return n
++
++
++def random_fail_layout(valid: torch.Tensor, nfail: torch.Tensor, gen: torch.Generator, k: int) -> torch.Tensor:
++    """valid: [n, h, w] bool, nfail: [n] → [n, k, h, w] bool (유효 칩 안에서 nfail 개를 무작위 배치)."""
++    n, h, w = valid.shape
++    u = torch.rand((n, k, h * w), generator=gen, device=valid.device)
++    u = u.masked_fill(~valid.flatten(1).unsqueeze(1), -1.0)
++    rank = u.argsort(dim=-1, descending=True).argsort(dim=-1)
++    return (rank < nfail.view(n, 1, 1)).view(n, k, h, w)
++
++
++@torch.no_grad()
++def compute_z(ds, sub: np.ndarray, shapes: np.ndarray, device, seed: int = 0, chunk: int = 256) -> dict:
++    hw = shapes[sub, :2]
++    z = np.full(len(sub), np.nan, np.float32)
++    nfail = np.zeros(len(sub), np.int64)
++    gen = torch.Generator(device=device)
++    gen.manual_seed(seed)
++    big = (hw[:, 0] > S) | (hw[:, 1] > S)
++    keys = sorted({(int(a), int(b)) for a, b in hw[~big]})
++    for h, w in keys:
++        pos = np.nonzero((hw[:, 0] == h) & (hw[:, 1] == w))[0]
++        for s0 in range(0, len(pos), chunk):
++            p = pos[s0 : s0 + chunk]
++            g = to_grid(ds.fetch(sub[p], device)[:, 0], h, w)
++            f, valid = g > 1.5, g > 0.5
++            nf = f.flatten(1).sum(1)
++            nfail[p] = nf.cpu().numpy()
++            orig = pair_count(f).float()
++            shuf = pair_count(random_fail_layout(valid, nf, gen, N_SHUF)).float()
++            zz = (orig - shuf.mean(1)) / shuf.std(1, unbiased=False).clamp_min(1.0)
++            z[p] = zz.cpu().numpy()
++    for i in np.nonzero(big)[0]:
++        nfail[i] = -1
++    elig = (~big) & (nfail >= MIN_FAIL) & (z > Z_THRESH)
++    return dict(idx=sub.astype(np.int64), z=z, nfail=nfail, h=hw[:, 0], w=hw[:, 1], big=big, eligible=elig)
++
++
++class CleanBG:
++    """학습 중 배치 안에서 eligible 웨이퍼의 불량 위치를 매번 새로 섞는다. 난수는 별도 numpy RNG."""
++
++    def __init__(self, z_path: str, sub: np.ndarray, shapes: np.ndarray, seed: int):
++        d = np.load(z_path)
++        assert np.array_equal(np.sort(d["idx"]), np.sort(sub)), "z 파일의 인덱스가 SSL 인덱스와 다름"
++        self.elig = dict(zip(d["idx"].tolist(), d["eligible"].tolist()))
++        self.shapes = shapes
++        self.rng = np.random.default_rng(seed + 7_919_000)
++        self.n_seen = 0
++        self.n_shuf = 0
++
++    @torch.no_grad()
++    def __call__(self, x: torch.Tensor, idx: np.ndarray) -> torch.Tensor:
++        self.n_seen += len(idx)
++        sel = [b for b, i in enumerate(idx.tolist()) if self.elig[i]]
++        if not sel:
++            return x
++        x = x.clone()
++        for b in sel:
++            h, w = (int(v) for v in self.shapes[idx[b], :2])
++            g = to_grid(x[b, 0], h, w)
++            valid = (g > 0.5).flatten()
++            vpos = valid.nonzero().squeeze(1)
++            nf = int((g > 1.5).sum())
++            pick = torch.as_tensor(self.rng.permutation(len(vpos))[:nf], device=x.device)
++            ng = valid.to(x.dtype)
++            ng[vpos[pick]] = 2.0
++            x[b, 0] = from_grid(ng.view(h, w), h, w)
++        self.n_shuf += len(sel)
++        return x
++
++
++def main():
++    from wafer.data import WM811K
++
++    p = argparse.ArgumentParser()
++    p.add_argument("--cache", required=True)
++    p.add_argument("--dies", required=True)
++    p.add_argument("--ssl_subset", required=True)
++    p.add_argument("--out", required=True)
++    p.add_argument("--seed", type=int, default=0)
++    a = p.parse_args()
++    if os.path.exists(a.out):
++        sys.exit(f"--out already exists: {a.out}")
++    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
++    ds = WM811K(a.cache, size=S, split_seed=0)
++    sub = np.load(a.ssl_subset)
++    shapes = np.load(a.dies)
++    r = compute_z(ds, sub, shapes, device, seed=a.seed)
++    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
++    np.savez(a.out, **r)
++    ok = ~r["big"]
++    print(f"[clean_bg z] n={len(sub)} big(h|w>96)={r['big'].mean():.4f} nfail<4={(ok & (r['nfail'] < MIN_FAIL)).mean():.4f} "
++          f"z>3 (of all)={r['eligible'].mean():.4f} z>3 (of valid,nfail>=4)={r['eligible'].sum() / max(1, (ok & (r['nfail'] >= MIN_FAIL)).sum()):.4f}")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/scripts/run_k13_ssl.py b/scripts/run_k13_ssl.py
+index cbb2455..f60b332 100644
+--- a/scripts/run_k13_ssl.py
++++ b/scripts/run_k13_ssl.py
+@@ -877,6 +877,11 @@ def pretrain_k13(
+     rng = np.random.default_rng(args.seed)
+     for _ in range(start_ep - 1):
+         rng.permutation(sub)
++    cbg = None
++    if getattr(args, "clean_bg", False):
++        from scripts.clean_bg import CleanBG
++        cbg = CleanBG(args.clean_bg_z, sub, np.load(args.dies), args.seed)
++        print(f"--- clean_bg ON: z={args.clean_bg_z} eligible={sum(cbg.elig.values())}/{len(cbg.elig)} ---", flush=True)
+ 
+     last_stats = {}
+     for ep in range(start_ep, args.ssl_epochs + 1):
+@@ -890,6 +895,8 @@ def pretrain_k13(
+         for s in range(steps):
+             idx = np.sort(perm[s * B : (s + 1) * B])
+             x = ds.fetch(idx, device)
++            if cbg is not None:
++                x = cbg(x, idx)
+ 
+             if mode in ("synth", "synth_hn", "synth_sym", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "synth_nohn_simclr", "synth_csr_simclr", "synth_hn_scan_nograin", "synth_hn_scan_nobg"):
+                 use_hn = mode in ("synth_hn", "synth_hn_sym", "synth_hn_edge", "synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_nosimclr", "synth_hn_scan_noloc", "synth_hn_scan_nograin", "synth_hn_scan_nobg")
+@@ -1009,6 +1016,9 @@ def pretrain_k13(
+             aux2=round(aux2_tot / steps, 4),
+             sec=round(dt, 1),
+         )
++        if cbg is not None:
++            last_stats["clean_bg_shuffled"] = cbg.n_shuf
++            last_stats["clean_bg_seen"] = cbg.n_seen
+         print(
+             f"[{meta['tag']} {mode}] ep {ep:02d}/{args.ssl_epochs} "
+             f"loss={last_stats['loss']:.4f} (a1={last_stats['aux1']:.4f}, a2={last_stats['aux2']:.4f}) "
+@@ -1374,7 +1384,16 @@ def main() -> None:
+     p.add_argument("--smoke_test", action="store_true")
+     p.add_argument("--cpu", action="store_true")
+     p.add_argument("--out", default=None)
++    p.add_argument("--label_seed", type=int, default=None, help="labeled subset seed (default: --seed)")
++    p.add_argument("--ssl_subset", default=None, help="SSL subset .npy path (default: <cache>/ver3/ssl_subset_random.npy)")
++    p.add_argument("--clean_bg", action="store_true", help="KB: shuffle fail chips of clustered (z>3) SSL background wafers within the die grid")
++    p.add_argument("--clean_bg_z", default=None, help="precomputed z .npz from scripts/clean_bg.py (required with --clean_bg; must exist)")
++    p.add_argument("--enc_path", default=None, help="SSL encoder ckpt path (default: derived from cache/frac/seed)")
+     args = p.parse_args()
++    if args.clean_bg and not (args.clean_bg_z and os.path.exists(args.clean_bg_z)):
++        sys.exit(f"--clean_bg needs an existing --clean_bg_z (got {args.clean_bg_z})")
++    if args.clean_bg and not (args.dies and os.path.exists(args.dies)):
++        sys.exit("--clean_bg needs --dies (shapes file)")
+ 
+     device = torch.device("cpu" if args.cpu or not torch.cuda.is_available() else "cuda")
+     if args.smoke_test:
+@@ -1388,8 +1407,9 @@ def main() -> None:
+     out_json = args.out or os.path.join(REPO_ROOT, "results", f"{slug}_eval.json")
+ 
+     ds = WM811K(args.cache, size=96, split_seed=0)
+-    lab_idx = ds.labeled_subset(args.frac, args.seed)
+-    sub_path = os.path.join(args.cache, "ver3", "ssl_subset_random.npy")
++    lab_seed = args.seed if args.label_seed is None else args.label_seed
++    lab_idx = ds.labeled_subset(args.frac, lab_seed)
++    sub_path = args.ssl_subset or os.path.join(args.cache, "ver3", "ssl_subset_random.npy")
+     if os.path.exists(sub_path):
+         sub = np.load(sub_path)
+     else:
+@@ -1405,7 +1425,7 @@ def main() -> None:
+         dies_val = dies[ds.val]
+         dies_test = dies[ds.test]
+ 
+-    enc_path = os.path.join(
++    enc_path = args.enc_path or os.path.join(
+         args.cache,
+         "ver3",
+         "runs",
+@@ -1448,6 +1468,11 @@ def main() -> None:
+     os.makedirs(os.path.dirname(out_json), exist_ok=True)
+     summary = {
+         "mode": args.mode,
++        "clean_bg": args.clean_bg,
++        "clean_bg_z": args.clean_bg_z,
++        "label_seed": lab_seed,
++        "ssl_subset": sub_path,
++        "enc_path": enc_path,
+         "tag": tag,
+         "desc": meta["desc"],
+         "frac": args.frac,

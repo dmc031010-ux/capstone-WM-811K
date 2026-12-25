@@ -1,0 +1,29 @@
+{
+  "roundtrip": {
+    "n": 94654,
+    "mismatched": 0
+  },
+  "shuffle": {
+    "n": 22024,
+    "invariant_fail": 0,
+    "changed": 22024
+  },
+  "z_after_shuffle_sample2000": {
+    "mean": 0.018119189888238907,
+    "frac_gt3": 0.007
+  },
+  "batch_check_3steps": {
+    "off_equals_original": true,
+    "on_same_synth_class": true,
+    "on_changed_only_eligible": true,
+    "on_changed_wafers": 86
+  },
+  "rates": {
+    "n": 100000,
+    "big_hw_gt96": 0.05346,
+    "nfail_lt4": 0.18938,
+    "eligible_z_gt3": 0.22024,
+    "z_gt3_among_valid_nfail4": 0.29087643298642296
+  },
+  "all_ok": true
+}

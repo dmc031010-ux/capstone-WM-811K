@@ -1,0 +1,23 @@
+K4 best 0.8450 ep67 61-90 0.8144 61-90 Scratch 0.577
+KB best 0.8416 ep67 61-90 0.8078 61-90 Scratch 0.570
+C1 61-90 diff -0.0066 (>= +0.005) FAIL
+C2 best diff  -0.0034 (>= -0.005) PASS
+C3 Scratch    -0.007 (>= -0.02) PASS
+verdict: 기준 미달 -> 멈추고 보고
+K4 none->EL 116 EL->none 44 Scr->none 19 none->Scr 53
+   Scratch TP/FP/FN 86/71/33
+   Near-full TP/FP/FN 11/0/4
+   Edge-Loc TP/FP/FN 447/168/72
+KB none->EL 42 EL->none 81 Scr->none 23 none->Scr 58
+   Scratch TP/FP/FN 88/83/31
+   Near-full TP/FP/FN 11/0/4
+   Edge-Loc TP/FP/FN 392/79/127
+Center    best 0.912->0.899 (-0.013) | 61-90 0.872->0.862 (-0.010)
+Donut     best 0.872->0.891 (+0.019) | 61-90 0.853->0.849 (-0.005)
+Edge-Loc  best 0.788->0.792 (+0.004) | 61-90 0.741->0.724 (-0.017)
+Edge-Ring best 0.956->0.958 (+0.003) | 61-90 0.961->0.959 (-0.002)
+Loc       best 0.760->0.739 (-0.021) | 61-90 0.697->0.665 (-0.032)
+Random    best 0.862->0.855 (-0.007) | 61-90 0.835->0.850 (+0.015)
+Scratch   best 0.623->0.607 (-0.016) | 61-90 0.577->0.570 (-0.007)
+Near-full best 0.846->0.846 (+0.000) | 61-90 0.816->0.816 (+0.000)
+none      best 0.986->0.987 (+0.001) | 61-90 0.979->0.976 (-0.003)
