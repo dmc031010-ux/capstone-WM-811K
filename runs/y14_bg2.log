@@ -1,0 +1,14 @@
+imgs 2730 sec 1.9768917560577393
+K4 FT s0 Scratch orig 0.76 quiet 0.83 mid 0.70 noisy 0.41 | ->none quiet 0.06 noisy 0.24 | pred changes with bg 0.71
+K4 FT s0 Edge-Loc orig 0.83 quiet 0.94 mid 0.89 noisy 0.85 | ->none quiet 0.05 noisy 0.10 | pred changes with bg 0.24
+K4 FT s0 Loc orig 0.76 quiet 0.79 mid 0.76 noisy 0.61 | ->none quiet 0.08 noisy 0.08 | pred changes with bg 0.46
+   K4 FT s0 Scratch cos same defect/diff bg 0.74 ; same bg with vs without defect -0.09 ; closer to bare bg than to same defect 0.09
+   K4 FT s0 Edge-Loc cos same defect/diff bg 0.85 ; same bg with vs without defect -0.11 ; closer to bare bg than to same defect 0.03
+   K4 FT s0 Loc cos same defect/diff bg 0.85 ; same bg with vs without defect -0.27 ; closer to bare bg than to same defect 0.03
+y14 FT s0 Scratch orig 0.83 quiet 0.84 mid 0.77 noisy 0.42 | ->none quiet 0.07 noisy 0.21 | pred changes with bg 0.71
+y14 FT s0 Edge-Loc orig 0.80 quiet 0.86 mid 0.79 noisy 0.74 | ->none quiet 0.10 noisy 0.16 | pred changes with bg 0.39
+y14 FT s0 Loc orig 0.79 quiet 0.79 mid 0.79 noisy 0.65 | ->none quiet 0.10 noisy 0.08 | pred changes with bg 0.39
+   y14 FT s0 Scratch cos same defect/diff bg 0.76 ; same bg with vs without defect -0.16 ; closer to bare bg than to same defect 0.04
+   y14 FT s0 Edge-Loc cos same defect/diff bg 0.82 ; same bg with vs without defect -0.15 ; closer to bare bg than to same defect 0.06
+   y14 FT s0 Loc cos same defect/diff bg 0.85 ; same bg with vs without defect -0.25 ; closer to bare bg than to same defect 0.06
+bg fail rate quiet/mid/noisy [0.069, 0.098, 0.161] n defects [70, 70, 70] 28.137957096099854

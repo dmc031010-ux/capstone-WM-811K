@@ -1,0 +1,226 @@
+diff --git a/scripts/run_k13_ssl.py b/scripts/run_k13_ssl.py
+index cbb2455..2fbfaf7 100644
+--- a/scripts/run_k13_ssl.py
++++ b/scripts/run_k13_ssl.py
+@@ -565,6 +565,7 @@ class SynthSSLModel(nn.Module):
+         num_synth_classes: int = 7,
+         use_sym_head: bool = False,
+         use_proj_head: bool = False,
++        use_die_sep: bool = False,
+     ):
+         super().__init__()
+         reset_model_globals()
+@@ -595,6 +596,20 @@ class SynthSSLModel(nn.Module):
+             if use_proj_head
+             else None
+         )
++        # y14 (--die_sep): top-down layer4→layer1 fusion (InpaintSSLModel 연결 방식) → 24x24 → 96x96 per-pixel logit. FT 때 버림.
++        # 꺼져 있으면 모듈을 만들지 않음 (OFF 동작·초기화 난수 불변).
++        self.use_die_sep = use_die_sep
++        if use_die_sep:
++            self.ds_lat4 = nn.Conv2d(512, 128, kernel_size=1)
++            self.ds_lat3 = nn.Conv2d(256, 128, kernel_size=1)
++            self.ds_lat2 = nn.Conv2d(128, 128, kernel_size=1)
++            self.ds_lat1 = nn.Conv2d(64, 64, kernel_size=1)
++            self.ds_fuse = nn.Sequential(
++                nn.Conv2d(128 + 64, 64, kernel_size=3, padding=1, bias=False),
++                nn.BatchNorm2d(64),
++                nn.ReLU(inplace=True),
++                nn.Conv2d(64, 1, kernel_size=1),
++            )
+ 
+     def forward_proj(self, x_in: torch.Tensor) -> torch.Tensor:
+         f = self.encoder(x_in)
+@@ -604,13 +619,21 @@ class SynthSSLModel(nn.Module):
+         enc = self.encoder
+         h = enc.relu(enc.bn1(enc.conv1(x_in)))
+         h = enc.maxpool(h)
+-        h = enc.layer1(h)
+-        h = enc.layer2(h)
++        h1 = enc.layer1(h)         # [B, 64, 24, 24]
++        h = enc.layer2(h1)         # [B, 128, 12, 12]
+         h3 = enc.layer3(h)         # [B, 256, 6, 6]
+         h4 = enc.layer4(h3)        # [B, 512, 3, 3]
+         f = torch.flatten(enc.avgpool(h4), 1)  # [B, 512]
+         cls_logits = self.cls_head(f)
+         loc_logits = self.loc_head(h3).squeeze(1)  # [B, 6, 6]
++        if self.use_die_sep:
++            p4 = self.ds_lat4(h4)
++            p3 = self.ds_lat3(h3) + F.interpolate(p4, size=h3.shape[-2:], mode="bilinear", align_corners=False)
++            p2 = self.ds_lat2(h) + F.interpolate(p3, size=h.shape[-2:], mode="bilinear", align_corners=False)
++            p2_up = F.interpolate(p2, size=h1.shape[-2:], mode="bilinear", align_corners=False)
++            ds24 = self.ds_fuse(torch.cat([p2_up, self.ds_lat1(h1)], dim=1))  # [B, 1, 24, 24]
++            ds_logits = F.interpolate(ds24, size=x_in.shape[-2:], mode="bilinear", align_corners=False).squeeze(1)  # [B, 96, 96]
++            return cls_logits, loc_logits, ds_logits
+         if self.sym_head is not None:
+             return cls_logits, loc_logits, self.sym_head(f).squeeze(1)
+         if self.proj_head is not None:
+@@ -630,6 +653,26 @@ def _dice_loss_from_logits(logits: torch.Tensor, targets: torch.Tensor, eps: flo
+     return dice.mean()
+ 
+ 
++def die_sep_loss(ds_logits: torch.Tensor, x_in_raw: torch.Tensor, actual_mask: torch.Tensor, excl: torch.Tensor):
++    """y14: 불량 픽셀 (입력 값 2) 만 정답으로. actual_mask 면 1 (그려 넣은 결함), 나머지 불량은 0 (우연: 원래 불량·추가 노이즈·방해꾼).
++    웨이퍼마다 결함 픽셀 BCE 평균과 우연 픽셀 BCE 평균을 따로 구해 평균 (한쪽만 있으면 그쪽만). excl (z>3 배경) 웨이퍼와
++    불량 픽셀이 없는 웨이퍼는 제외, 남은 웨이퍼 평균. float32. 반환: (loss, 사용 웨이퍼 수, 제외 수)."""
++    fail = x_in_raw[:, 0] > 1.5
++    pos = fail & (actual_mask > 0.5)
++    neg = fail & ~(actual_mask > 0.5)
++    bce = F.binary_cross_entropy_with_logits(ds_logits.float(), pos.float(), reduction="none")
++    npos = pos.sum(dim=(1, 2)).float()
++    nneg = neg.sum(dim=(1, 2)).float()
++    lpos = (bce * pos).sum(dim=(1, 2)) / npos.clamp_min(1.0)
++    lneg = (bce * neg).sum(dim=(1, 2)) / nneg.clamp_min(1.0)
++    hp, hn = npos > 0, nneg > 0
++    lw = (lpos * hp + lneg * hn) / (hp.float() + hn.float()).clamp_min(1.0)
++    use = (hp | hn) & ~excl
++    if not use.any():
++        return ds_logits.float().sum() * 0.0, 0, int(excl.sum())
++    return lw[use].mean(), int(use.sum()), int(excl.sum())
++
++
+ # ---------------------------------------------------------------------------
+ # Mode 2 (k13.2): Low-Density Masked Defect Continuity / Inpainting (Idea 3)
+ # ---------------------------------------------------------------------------
+@@ -842,8 +885,11 @@ def pretrain_k13(
+     total_steps = steps * args.ssl_epochs
+     use_amp = device.type == "cuda"
+ 
++    use_die_sep = bool(getattr(args, "die_sep", False))
++    if use_die_sep and mode != "synth_hn":
++        raise ValueError("--die_sep is only supported with --mode synth_hn")
+     if mode in ("synth", "synth_hn", "synth_hn_edge", "synth_hn_scan_nosimclr"):
+-        model = SynthSSLModel(args.arch, use_sym_head=False, use_proj_head=False).to(device)
++        model = SynthSSLModel(args.arch, use_sym_head=False, use_proj_head=False, use_die_sep=use_die_sep).to(device)
+     elif mode in ("synth_sym", "synth_hn_sym"):
+         model = SynthSSLModel(args.arch, use_sym_head=True, use_proj_head=False).to(device)
+     elif mode in ("synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_noloc", "synth_nohn_simclr", "synth_csr_simclr", "synth_hn_scan_nograin", "synth_hn_scan_nobg"):
+@@ -878,6 +924,17 @@ def pretrain_k13(
+     for _ in range(start_ep - 1):
+         rng.permutation(sub)
+ 
++    ds_z_excl = None
++    if use_die_sep:
++        zf = np.load(args.die_sep_z)
++        ds_z_excl = np.zeros(len(ds.labels), dtype=bool)
++        zz = zf["z"]
++        miss = np.setdiff1d(sub, zf["idx"])
++        if len(miss) > 0:
++            raise ValueError(f"--die_sep_z does not cover the SSL subset: {len(miss)} indices missing")
++        ds_z_excl[zf["idx"]] = np.nan_to_num(zz, nan=-np.inf) > 3.0
++        print(f"--- die_sep ON: weight={args.die_sep_weight} z={args.die_sep_z} z>3 in subset={int(ds_z_excl[sub].sum())}/{len(sub)} ---", flush=True)
++
+     last_stats = {}
+     for ep in range(start_ep, args.ssl_epochs + 1):
+         model.train()
+@@ -886,6 +943,8 @@ def pretrain_k13(
+         tot_loss = 0.0
+         aux1_tot = 0.0
+         aux2_tot = 0.0
++        ds_tot = 0.0
++        ds_used = ds_excl = 0
+ 
+         for s in range(steps):
+             idx = np.sort(perm[s * B : (s + 1) * B])
+@@ -950,6 +1009,20 @@ def pretrain_k13(
+                     else:
+                         loss = l_cls + args.con_weight * l_con
+                         a1, a2 = float(l_cls.item()), float(args.con_weight * l_con.item())
++                elif use_die_sep:
++                    with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
++                        cls_logits, loc_logits, ds_logits = model(to_input(x_in_raw))
++                    l_cls = F.cross_entropy(cls_logits.float(), y_syn)
++                    l_bce = F.binary_cross_entropy_with_logits(loc_logits.float(), tgt_loc)
++                    l_dice = _dice_loss_from_logits(loc_logits.float(), tgt_loc)
++                    l_loc = l_bce + l_dice
++                    excl_b = torch.as_tensor(ds_z_excl[idx], device=device)
++                    l_ds, n_use, n_ex = die_sep_loss(ds_logits, x_in_raw, actual_mask, excl_b)
++                    loss = l_cls + eff_loc_w * l_loc + args.die_sep_weight * l_ds
++                    a1, a2 = float(l_cls.item()), float(l_loc.item())
++                    ds_tot += float(l_ds.item())
++                    ds_used += n_use
++                    ds_excl += n_ex
+                 else:
+                     with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
+                         cls_logits, loc_logits = model(to_input(x_in_raw))
+@@ -1009,6 +1082,11 @@ def pretrain_k13(
+             aux2=round(aux2_tot / steps, 4),
+             sec=round(dt, 1),
+         )
++        if use_die_sep:
++            last_stats["die_sep_loss"] = round(ds_tot / steps, 4)
++            last_stats["die_sep_used"] = ds_used
++            last_stats["die_sep_excluded_z"] = ds_excl
++            print(f"    die_sep loss={last_stats['die_sep_loss']:.4f} used={ds_used} excluded_z={ds_excl}", flush=True)
+         print(
+             f"[{meta['tag']} {mode}] ep {ep:02d}/{args.ssl_epochs} "
+             f"loss={last_stats['loss']:.4f} (a1={last_stats['aux1']:.4f}, a2={last_stats['aux2']:.4f}) "
+@@ -1374,7 +1452,16 @@ def main() -> None:
+     p.add_argument("--smoke_test", action="store_true")
+     p.add_argument("--cpu", action="store_true")
+     p.add_argument("--out", default=None)
++    p.add_argument("--label_seed", type=int, default=None, help="labeled subset seed (default: --seed)")
++    p.add_argument("--ssl_subset", default=None, help="SSL subset .npy path (default: <cache>/ver3/ssl_subset_random.npy)")
++    p.add_argument("--enc_path", default=None, help="SSL encoder ckpt path (default: derived from cache/frac/seed)")
++    p.add_argument("--die_sep", action="store_true", help="y14: per-fail-pixel injected-vs-chance decoder loss (synth_hn only)")
++    p.add_argument("--die_sep_z", default=None, help="z .npz (scripts/clean_bg.py 형식); z>3 배경은 die_sep 손실에서 제외 (--die_sep 에 필수, 있어야 함)")
++    p.add_argument("--die_sep_weight", type=float, default=0.5)
++    p.add_argument("--ssl_only", action="store_true", help="SSL 인코더 저장 뒤 종료 (frozen probe·기존 경로 FT 생략)")
+     args = p.parse_args()
++    if args.die_sep and not (args.die_sep_z and os.path.exists(args.die_sep_z)):
++        sys.exit(f"--die_sep requires an existing --die_sep_z file: {args.die_sep_z}")
+ 
+     device = torch.device("cpu" if args.cpu or not torch.cuda.is_available() else "cuda")
+     if args.smoke_test:
+@@ -1388,8 +1475,9 @@ def main() -> None:
+     out_json = args.out or os.path.join(REPO_ROOT, "results", f"{slug}_eval.json")
+ 
+     ds = WM811K(args.cache, size=96, split_seed=0)
+-    lab_idx = ds.labeled_subset(args.frac, args.seed)
+-    sub_path = os.path.join(args.cache, "ver3", "ssl_subset_random.npy")
++    lab_seed = args.seed if args.label_seed is None else args.label_seed
++    lab_idx = ds.labeled_subset(args.frac, lab_seed)
++    sub_path = args.ssl_subset or os.path.join(args.cache, "ver3", "ssl_subset_random.npy")
+     if os.path.exists(sub_path):
+         sub = np.load(sub_path)
+     else:
+@@ -1405,7 +1493,7 @@ def main() -> None:
+         dies_val = dies[ds.val]
+         dies_test = dies[ds.test]
+ 
+-    enc_path = os.path.join(
++    enc_path = args.enc_path or os.path.join(
+         args.cache,
+         "ver3",
+         "runs",
+@@ -1430,6 +1518,17 @@ def main() -> None:
+     else:
+         print(f"=== Reusing existing SSL encoder: {enc_path} ===", flush=True)
+ 
++    if getattr(args, "ssl_only", False):
++        # y14 (02 C2): SSL 인코더 저장까지만. frozen probe·기존 경로 FT (test 평가 포함) 는 돌리지 않음.
++        os.makedirs(os.path.dirname(out_json), exist_ok=True)
++        with open(out_json, "w", encoding="utf-8") as fh:
++            json.dump({"mode": args.mode, "ssl_only": True, "die_sep": args.die_sep, "die_sep_z": args.die_sep_z,
++                       "die_sep_weight": args.die_sep_weight, "label_seed": lab_seed, "ssl_subset": sub_path,
++                       "enc_path": enc_path, "tag": tag, "seed": args.seed, "ssl_epochs": args.ssl_epochs,
++                       "ssl_stats": ssl_stats, "elapsed_min": round((time.time() - t_start) / 60.0, 2)}, fh, indent=2)
++        print(f"=== ssl_only: saved {out_json} ===", flush=True)
++        return
++
+     frozen = evaluate_frozen_encoder(enc_path, ds, lab_idx, device, arch=args.arch, tag=tag)
+     geometry = evaluate_encoder_geometry(enc_path, ds, device, arch=args.arch, tag=tag)
+ 
+@@ -1448,6 +1547,12 @@ def main() -> None:
+     os.makedirs(os.path.dirname(out_json), exist_ok=True)
+     summary = {
+         "mode": args.mode,
++        "label_seed": lab_seed,
++        "die_sep": args.die_sep,
++        "die_sep_z": args.die_sep_z,
++        "die_sep_weight": args.die_sep_weight,
++        "ssl_subset": sub_path,
++        "enc_path": enc_path,
+         "tag": tag,
+         "desc": meta["desc"],
+         "frac": args.frac,

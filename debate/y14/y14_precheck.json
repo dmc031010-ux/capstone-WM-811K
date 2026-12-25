@@ -1,0 +1,316 @@
+{
+  "off_equals_orig": {
+    "orig_rerun_max_abs_diff": 0.0,
+    "stats_orig": {
+      "epoch": 1,
+      "loss": 3.3062,
+      "aux1": 1.8684,
+      "aux2": 1.4378,
+      "sec": 1.1
+    },
+    "stats_new_off": {
+      "epoch": 1,
+      "loss": 3.3062,
+      "aux1": 1.8684,
+      "aux2": 1.4378,
+      "sec": 0.3
+    },
+    "enc_max_abs_diff": 0.0,
+    "ok": true
+  },
+  "on_runs": {
+    "stats_new_on": {
+      "epoch": 1,
+      "loss": 3.6125,
+      "aux1": 1.8531,
+      "aux2": 1.4352,
+      "sec": 0.5,
+      "die_sep_loss": 0.6484,
+      "die_sep_used": 280,
+      "die_sep_excluded_z": 104
+    },
+    "enc_max_abs_diff_vs_off": 0.2362070083618164
+  },
+  "fail_pixel_categories": {
+    "note": "used wafers only; rows chips<1200/>=1200, cols original fail rate <3%/3-8%/>=8%",
+    "share_of_negatives": {
+      "orig": 0.7710390541654872,
+      "noise": 0.16391288888639233,
+      "shape_overlap": 0.0610385131666348,
+      "invisible_trace": 8.425940099189365e-06,
+      "hn": 0.004001117841386493
+    },
+    "pos_over_all": 0.29463507753729695,
+    "by_bin": {
+      "orig": [
+        [
+          46958.0,
+          427659.0,
+          8600057.0
+        ],
+        [
+          325492.0,
+          982271.0,
+          1147543.0
+        ]
+      ],
+      "noise": [
+        [
+          548374.0,
+          138599.0,
+          766163.0
+        ],
+        [
+          506213.0,
+          380740.0,
+          111035.0
+        ]
+      ],
+      "shape_overlap": [
+        [
+          32498.0,
+          40363.0,
+          687891.0
+        ],
+        [
+          33417.0,
+          60820.0,
+          57770.0
+        ]
+      ],
+      "invisible_trace": [
+        [
+          0.0,
+          0.0,
+          70.0
+        ],
+        [
+          0.0,
+          0.0,
+          56.0
+        ]
+      ],
+      "hn": [
+        [
+          12434.0,
+          3996.0,
+          29541.0
+        ],
+        [
+          6202.0,
+          5402.0,
+          2257.0
+        ]
+      ],
+      "pos": [
+        [
+          1404202.0,
+          425626.0,
+          2473599.0
+        ],
+        [
+          965555.0,
+          742090.0,
+          235227.0
+        ]
+      ]
+    },
+    "scratch_injected_wafers": {
+      "orig": 2955281,
+      "noise": 643688,
+      "shape_overlap": 37317,
+      "invisible_trace": 0,
+      "hn": 0,
+      "pos": 299789
+    }
+  },
+  "targets": {
+    "violations": {
+      "pos_not_fail": 0,
+      "mask_not_fail": 0,
+      "mask_on_offwafer": 0
+    },
+    "ok": true
+  },
+  "ssl_z_breakdown": {
+    "note": "SSL 100k by chip count x original fail rate (grid nfail / dies); z>3 = die_sep loss excluded; NaN (h or w > 96) kept",
+    "idx_order_equals_subset": true,
+    "table": {
+      "chips<1200,fr<3%": {
+        "n": 16158,
+        "z_le3": 16015,
+        "z_gt3": 50,
+        "nan": 93
+      },
+      "chips<1200,fr3-8%": {
+        "n": 4430,
+        "z_le3": 4032,
+        "z_gt3": 398,
+        "nan": 0
+      },
+      "chips<1200,fr>=8%": {
+        "n": 33073,
+        "z_le3": 27977,
+        "z_gt3": 5096,
+        "nan": 0
+      },
+      "chips>=1200,fr<3%": {
+        "n": 21467,
+        "z_le3": 10410,
+        "z_gt3": 5804,
+        "nan": 5253
+      },
+      "chips>=1200,fr3-8%": {
+        "n": 17680,
+        "z_le3": 10670,
+        "z_gt3": 7010,
+        "nan": 0
+      },
+      "chips>=1200,fr>=8%": {
+        "n": 7192,
+        "z_le3": 3526,
+        "z_gt3": 3666,
+        "nan": 0
+      }
+    }
+  },
+  "exclusion": {
+    "n": 25600,
+    "z_excl": 5631,
+    "no_fail": 0,
+    "used": 19969,
+    "only_pos": 13,
+    "only_neg": 5059,
+    "both": 14897,
+    "z_excl_frac": 0.2199609375,
+    "no_fail_frac": 0.0,
+    "used_frac": 0.7800390625,
+    "z_excl_frac_full_subset": 0.22024,
+    "pos_px_share": 0.29463507753729695,
+    "per_synth_class_pos_neg_px": {
+      "0": [
+        0.0,
+        3980463.0
+      ],
+      "1": [
+        299789.0,
+        3636286.0
+      ],
+      "2": [
+        418045.0,
+        1780358.0
+      ],
+      "3": [
+        765865.0,
+        1739939.0
+      ],
+      "4": [
+        921184.0,
+        1280742.0
+      ],
+      "5": [
+        1767541.0,
+        1286542.0
+      ],
+      "6": [
+        2073875.0,
+        1249491.0
+      ]
+    }
+  },
+  "memorize64": {
+    "curve_train_mode": [
+      [
+        0,
+        0.7009636759757996
+      ],
+      [
+        50,
+        0.14070895314216614
+      ],
+      [
+        100,
+        0.10625585913658142
+      ],
+      [
+        150,
+        0.08535637706518173
+      ],
+      [
+        200,
+        0.0699722021818161
+      ],
+      [
+        250,
+        0.05942780151963234
+      ],
+      [
+        300,
+        0.05439523980021477
+      ]
+    ],
+    "eval_balanced_acc": 0.9670577943325043,
+    "threshold_final_loss": 0.2,
+    "ok": true
+  },
+  "heldout_separation_400step": {
+    "note": "diagnostic: scr_pos = recall of injected Scratch pixels; hn/orig/noise = specificity on chance pixels; [correct, total]",
+    "chips<1200": {
+      "scr_pos": {
+        "rate": 0.901890511602903,
+        "correct": 20132,
+        "total": 22322
+      },
+      "hn": {
+        "rate": 0.9873220640569395,
+        "correct": 4439,
+        "total": 4496
+      },
+      "orig": {
+        "rate": 0.8893298195566066,
+        "correct": 838598,
+        "total": 942955
+      },
+      "noise": {
+        "rate": 0.9164452086915742,
+        "correct": 140700,
+        "total": 153528
+      }
+    },
+    "chips>=1200": {
+      "scr_pos": {
+        "rate": 0.9534822254526232,
+        "correct": 7215,
+        "total": 7567
+      },
+      "hn": {
+        "rate": 0.9741488020176545,
+        "correct": 1545,
+        "total": 1586
+      },
+      "orig": {
+        "rate": 0.9243788106491828,
+        "correct": 237423,
+        "total": 256846
+      },
+      "noise": {
+        "rate": 0.9240041172452935,
+        "correct": 96053,
+        "total": 103953
+      }
+    }
+  },
+  "speed": {
+    "ms_per_step": 162.3,
+    "est_epoch_sec": 126.8,
+    "est_ssl_min": 105.6,
+    "peak_mem_gb": 0.77
+  },
+  "worktree_status": {
+    "lines": [
+      " M scripts/run_k13_ssl.py"
+    ],
+    "ok": true
+  },
+  "all_ok": true
+}
