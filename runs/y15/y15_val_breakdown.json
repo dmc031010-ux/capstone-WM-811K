@@ -1,0 +1,92 @@
+{
+  "bins_n": {
+    "fr<3%": {
+      "all": 691,
+      "scratch": 9
+    },
+    "fr3-8%": {
+      "all": 4793,
+      "scratch": 37
+    },
+    "fr>=8%": {
+      "all": 11811,
+      "scratch": 73
+    }
+  },
+  "K4": {
+    "val_macro_recomputed": 0.8448776495293778,
+    "json_val_macro": 0.8450002043995914,
+    "fr<3%": {
+      "scratch_tp": 9,
+      "scratch_n": 9,
+      "scratch_to_none": 0,
+      "none_to_scratch": 8
+    },
+    "fr3-8%": {
+      "scratch_tp": 28,
+      "scratch_n": 37,
+      "scratch_to_none": 3,
+      "none_to_scratch": 17
+    },
+    "fr>=8%": {
+      "scratch_tp": 49,
+      "scratch_n": 73,
+      "scratch_to_none": 16,
+      "none_to_scratch": 28
+    },
+    "chips<1200": {
+      "scratch_tp": 38,
+      "scratch_n": 61,
+      "scratch_fp": 40,
+      "scratch_fn": 23,
+      "scratch_recall": 0.6229508196721312,
+      "scratch_f1": 0.5467625899280576
+    },
+    "chips>=1200": {
+      "scratch_tp": 48,
+      "scratch_n": 58,
+      "scratch_fp": 31,
+      "scratch_fn": 10,
+      "scratch_recall": 0.8275862068965517,
+      "scratch_f1": 0.7007299270072993
+    }
+  },
+  "y15": {
+    "val_macro_recomputed": 0.8464913223570109,
+    "json_val_macro": 0.8464913223570109,
+    "fr<3%": {
+      "scratch_tp": 7,
+      "scratch_n": 9,
+      "scratch_to_none": 2,
+      "none_to_scratch": 5
+    },
+    "fr3-8%": {
+      "scratch_tp": 27,
+      "scratch_n": 37,
+      "scratch_to_none": 6,
+      "none_to_scratch": 19
+    },
+    "fr>=8%": {
+      "scratch_tp": 56,
+      "scratch_n": 73,
+      "scratch_to_none": 11,
+      "none_to_scratch": 39
+    },
+    "chips<1200": {
+      "scratch_tp": 45,
+      "scratch_n": 61,
+      "scratch_fp": 46,
+      "scratch_fn": 16,
+      "scratch_recall": 0.7377049180327869,
+      "scratch_f1": 0.5921052631578947
+    },
+    "chips>=1200": {
+      "scratch_tp": 45,
+      "scratch_n": 58,
+      "scratch_fp": 31,
+      "scratch_fn": 13,
+      "scratch_recall": 0.7758620689655172,
+      "scratch_f1": 0.6716417910447762
+    }
+  }
+}

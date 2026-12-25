@@ -1,0 +1,64 @@
+{
+  "task_shift": {
+    "note": "hidden wafers (>=1 hidden chip) only; grain via estimate_die_grain before/after hiding (pre-rotation)",
+    "n": 5473,
+    "grain_changed_frac": 0.13941165722638404,
+    "grain_changed_by_chips": {
+      "chips<1200": {
+        "changed": 508,
+        "n": 2685,
+        "frac": 0.18919925512104283
+      },
+      "chips>=1200": {
+        "changed": 255,
+        "n": 2788,
+        "frac": 0.09146341463414634
+      }
+    },
+    "fail_px_remaining_frac": 0.5999711008568016
+  },
+  "grad_encoder": {
+    "note": "unscaled fp32-cast losses under autocast; encoder params only; step = optimizer steps done",
+    "rows": [
+      {
+        "step": 0,
+        "l_synth": 3.4546215534210205,
+        "l_hf": 8.717007637023926,
+        "norm_synth": 7.188845157623291,
+        "norm_0p2_hf": 0.2916507124900818,
+        "ratio_hf_over_synth": 0.04056989774107933,
+        "cosine": -0.0014058309607207775
+      },
+      {
+        "step": 200,
+        "l_synth": 0.46660059690475464,
+        "l_hf": 8.47484016418457,
+        "norm_synth": 0.8493184447288513,
+        "norm_0p2_hf": 0.007520414423197508,
+        "ratio_hf_over_synth": 0.008854646235704422,
+        "cosine": 0.04675593599677086
+      },
+      {
+        "step": 400,
+        "l_synth": 0.4249345362186432,
+        "l_hf": 8.513742446899414,
+        "norm_synth": 1.2677130699157715,
+        "norm_0p2_hf": 0.009177172556519508,
+        "ratio_hf_over_synth": 0.007239155936986208,
+        "cosine": 0.30458009243011475
+      }
+    ]
+  },
+  "heldout_unlabeled_400step": {
+    "note": "SSL-subset-excluded unlabeled wafers (labels<0); relative NLL (0 = uniform over candidates), kept wafers only",
+    "n_pool": 2560,
+    "n_kept": 1066,
+    "rel_mean": {
+      "model": -0.20887349545955658,
+      "R_radial": 0.00798802264034748,
+      "D_tau2": 0.32855603098869324,
+      "D_tau4": 0.07550802081823349,
+      "D_tau8": 0.00886031985282898
+    }
+  }
+}

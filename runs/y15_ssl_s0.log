@@ -1,0 +1,104 @@
+=== Phase 1 SSL: k13.4 (Synth Injection + Hard-Negative Clean Distractors) -> C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed0/y15_hidesynth_lab0_e50.pt ===
+--- hide_fail ON: weight=0.2 wafer_frac=0.5 min_hidden_chips=2 dies=C:/Users/annan/wafer_cache/wm811k_shapes_dies.npy ---
+    hide_fail loss=8.5151 rel=-0.2087 used=40500 hidden_wafers=50050
+[k13.4 synth_hn] ep 01/50 loss=2.2074 (a1=0.2421, a2=0.2623) 146.8s
+    hide_fail loss=8.5060 rel=-0.2157 used=40798 hidden_wafers=50319
+[k13.4 synth_hn] ep 02/50 loss=1.9630 (a1=0.1258, a2=0.1360) 145.0s
+    hide_fail loss=8.5074 rel=-0.2160 used=40480 hidden_wafers=49779
+[k13.4 synth_hn] ep 03/50 loss=1.9167 (a1=0.1022, a2=0.1130) 146.7s
+    hide_fail loss=8.5007 rel=-0.2222 used=40786 hidden_wafers=50228
+[k13.4 synth_hn] ep 04/50 loss=1.8921 (a1=0.0904, a2=0.1015) 149.6s
+    hide_fail loss=8.5024 rel=-0.2196 used=40441 hidden_wafers=49803
+[k13.4 synth_hn] ep 05/50 loss=1.8760 (a1=0.0826, a2=0.0929) 148.1s
+    hide_fail loss=8.5027 rel=-0.2200 used=40326 hidden_wafers=49723
+[k13.4 synth_hn] ep 06/50 loss=1.8677 (a1=0.0783, a2=0.0889) 145.2s
+    hide_fail loss=8.5001 rel=-0.2231 used=40641 hidden_wafers=50147
+[k13.4 synth_hn] ep 07/50 loss=1.8567 (a1=0.0731, a2=0.0836) 145.7s
+    hide_fail loss=8.4952 rel=-0.2275 used=40372 hidden_wafers=49757
+[k13.4 synth_hn] ep 08/50 loss=1.8503 (a1=0.0712, a2=0.0800) 145.6s
+    hide_fail loss=8.4912 rel=-0.2314 used=40442 hidden_wafers=49757
+[k13.4 synth_hn] ep 09/50 loss=1.8462 (a1=0.0703, a2=0.0776) 147.5s
+    hide_fail loss=8.4892 rel=-0.2329 used=40613 hidden_wafers=50039
+[k13.4 synth_hn] ep 10/50 loss=1.8360 (a1=0.0649, a2=0.0733) 147.0s
+    hide_fail loss=8.4891 rel=-0.2333 used=40705 hidden_wafers=49928
+[k13.4 synth_hn] ep 11/50 loss=1.8337 (a1=0.0638, a2=0.0721) 146.3s
+    hide_fail loss=8.4876 rel=-0.2356 used=40839 hidden_wafers=50193
+[k13.4 synth_hn] ep 12/50 loss=1.8291 (a1=0.0609, a2=0.0707) 147.1s
+    hide_fail loss=8.4862 rel=-0.2365 used=40511 hidden_wafers=49945
+[k13.4 synth_hn] ep 13/50 loss=1.8258 (a1=0.0595, a2=0.0690) 145.8s
+    hide_fail loss=8.4857 rel=-0.2383 used=40377 hidden_wafers=49700
+[k13.4 synth_hn] ep 14/50 loss=1.8218 (a1=0.0578, a2=0.0668) 146.6s
+    hide_fail loss=8.4845 rel=-0.2393 used=40700 hidden_wafers=50140
+[k13.4 synth_hn] ep 15/50 loss=1.8166 (a1=0.0544, a2=0.0653) 146.5s
+    hide_fail loss=8.4833 rel=-0.2390 used=40508 hidden_wafers=49923
+[k13.4 synth_hn] ep 16/50 loss=1.8146 (a1=0.0542, a2=0.0638) 147.1s
+    hide_fail loss=8.4837 rel=-0.2394 used=40681 hidden_wafers=50102
+[k13.4 synth_hn] ep 17/50 loss=1.8132 (a1=0.0534, a2=0.0630) 146.8s
+    hide_fail loss=8.4791 rel=-0.2423 used=40505 hidden_wafers=49977
+[k13.4 synth_hn] ep 18/50 loss=1.8075 (a1=0.0501, a2=0.0616) 147.3s
+    hide_fail loss=8.4783 rel=-0.2443 used=40589 hidden_wafers=50040
+[k13.4 synth_hn] ep 19/50 loss=1.8066 (a1=0.0502, a2=0.0607) 147.1s
+    hide_fail loss=8.4770 rel=-0.2455 used=40732 hidden_wafers=50128
+[k13.4 synth_hn] ep 20/50 loss=1.8033 (a1=0.0481, a2=0.0598) 146.7s
+    hide_fail loss=8.4770 rel=-0.2460 used=40474 hidden_wafers=49952
+[k13.4 synth_hn] ep 21/50 loss=1.8014 (a1=0.0476, a2=0.0584) 147.6s
+    hide_fail loss=8.4795 rel=-0.2431 used=40588 hidden_wafers=49901
+[k13.4 synth_hn] ep 22/50 loss=1.8010 (a1=0.0467, a2=0.0585) 148.1s
+    hide_fail loss=8.4765 rel=-0.2467 used=40684 hidden_wafers=50089
+[k13.4 synth_hn] ep 23/50 loss=1.7977 (a1=0.0451, a2=0.0572) 147.6s
+    hide_fail loss=8.4781 rel=-0.2465 used=40584 hidden_wafers=49944
+[k13.4 synth_hn] ep 24/50 loss=1.7936 (a1=0.0424, a2=0.0556) 148.7s
+    hide_fail loss=8.4776 rel=-0.2456 used=40564 hidden_wafers=49944
+[k13.4 synth_hn] ep 25/50 loss=1.7939 (a1=0.0435, a2=0.0549) 148.5s
+    hide_fail loss=8.4741 rel=-0.2485 used=40518 hidden_wafers=49940
+[k13.4 synth_hn] ep 26/50 loss=1.7916 (a1=0.0426, a2=0.0542) 149.4s
+    hide_fail loss=8.4737 rel=-0.2503 used=40450 hidden_wafers=49787
+[k13.4 synth_hn] ep 27/50 loss=1.7913 (a1=0.0423, a2=0.0543) 149.7s
+    hide_fail loss=8.4728 rel=-0.2494 used=40534 hidden_wafers=49812
+[k13.4 synth_hn] ep 28/50 loss=1.7875 (a1=0.0402, a2=0.0527) 149.7s
+    hide_fail loss=8.4722 rel=-0.2492 used=40509 hidden_wafers=49849
+[k13.4 synth_hn] ep 29/50 loss=1.7870 (a1=0.0403, a2=0.0523) 149.2s
+    hide_fail loss=8.4721 rel=-0.2499 used=40727 hidden_wafers=50246
+[k13.4 synth_hn] ep 30/50 loss=1.7851 (a1=0.0388, a2=0.0519) 149.0s
+    hide_fail loss=8.4686 rel=-0.2544 used=40620 hidden_wafers=49960
+[k13.4 synth_hn] ep 31/50 loss=1.7828 (a1=0.0381, a2=0.0510) 150.3s
+    hide_fail loss=8.4704 rel=-0.2522 used=40641 hidden_wafers=49952
+[k13.4 synth_hn] ep 32/50 loss=1.7820 (a1=0.0377, a2=0.0503) 151.1s
+    hide_fail loss=8.4674 rel=-0.2557 used=40403 hidden_wafers=49751
+[k13.4 synth_hn] ep 33/50 loss=1.7800 (a1=0.0356, a2=0.0509) 149.6s
+    hide_fail loss=8.4676 rel=-0.2540 used=40502 hidden_wafers=49908
+[k13.4 synth_hn] ep 34/50 loss=1.7797 (a1=0.0365, a2=0.0497) 149.1s
+    hide_fail loss=8.4669 rel=-0.2565 used=40679 hidden_wafers=50125
+[k13.4 synth_hn] ep 35/50 loss=1.7788 (a1=0.0357, a2=0.0496) 149.9s
+    hide_fail loss=8.4664 rel=-0.2558 used=40514 hidden_wafers=49920
+[k13.4 synth_hn] ep 36/50 loss=1.7765 (a1=0.0349, a2=0.0483) 149.5s
+    hide_fail loss=8.4667 rel=-0.2563 used=40595 hidden_wafers=49961
+[k13.4 synth_hn] ep 37/50 loss=1.7753 (a1=0.0339, a2=0.0482) 150.2s
+    hide_fail loss=8.4660 rel=-0.2573 used=40575 hidden_wafers=49970
+[k13.4 synth_hn] ep 38/50 loss=1.7737 (a1=0.0331, a2=0.0475) 151.5s
+    hide_fail loss=8.4644 rel=-0.2579 used=40662 hidden_wafers=49989
+[k13.4 synth_hn] ep 39/50 loss=1.7737 (a1=0.0330, a2=0.0478) 149.7s
+    hide_fail loss=8.4673 rel=-0.2550 used=40589 hidden_wafers=49918
+[k13.4 synth_hn] ep 40/50 loss=1.7746 (a1=0.0342, a2=0.0470) 151.2s
+    hide_fail loss=8.4619 rel=-0.2603 used=40579 hidden_wafers=49907
+[k13.4 synth_hn] ep 41/50 loss=1.7716 (a1=0.0326, a2=0.0466) 151.0s
+    hide_fail loss=8.4649 rel=-0.2591 used=40535 hidden_wafers=50022
+[k13.4 synth_hn] ep 42/50 loss=1.7711 (a1=0.0324, a2=0.0457) 150.6s
+    hide_fail loss=8.4646 rel=-0.2583 used=40513 hidden_wafers=49954
+[k13.4 synth_hn] ep 43/50 loss=1.7707 (a1=0.0317, a2=0.0461) 151.2s
+    hide_fail loss=8.4653 rel=-0.2579 used=40475 hidden_wafers=49851
+[k13.4 synth_hn] ep 44/50 loss=1.7711 (a1=0.0319, a2=0.0461) 149.4s
+    hide_fail loss=8.4643 rel=-0.2580 used=40517 hidden_wafers=49808
+[k13.4 synth_hn] ep 45/50 loss=1.7686 (a1=0.0304, a2=0.0454) 150.6s
+    hide_fail loss=8.4641 rel=-0.2594 used=40540 hidden_wafers=49987
+[k13.4 synth_hn] ep 46/50 loss=1.7707 (a1=0.0314, a2=0.0465) 151.8s
+    hide_fail loss=8.4639 rel=-0.2588 used=40538 hidden_wafers=49905
+[k13.4 synth_hn] ep 47/50 loss=1.7693 (a1=0.0304, a2=0.0461) 151.2s
+    hide_fail loss=8.4640 rel=-0.2585 used=40617 hidden_wafers=50179
+[k13.4 synth_hn] ep 48/50 loss=1.7682 (a1=0.0302, a2=0.0452) 151.0s
+    hide_fail loss=8.4650 rel=-0.2576 used=40676 hidden_wafers=50060
+[k13.4 synth_hn] ep 49/50 loss=1.7717 (a1=0.0325, a2=0.0462) 151.0s
+    hide_fail loss=8.4628 rel=-0.2596 used=40603 hidden_wafers=49942
+[k13.4 synth_hn] ep 50/50 loss=1.7694 (a1=0.0312, a2=0.0457) 150.5s
+--- saved k13.4 encoder -> C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed0/y15_hidesynth_lab0_e50.pt (120 tensors) ---
+=== ssl_only: saved C:/Users/annan/OneDrive/바탕 화면/umm/runs/y15/y15_hidesynth_lab0_s0_full_eval.json ===

@@ -1,0 +1,26 @@
+{
+  "mode": "synth_hn",
+  "ssl_only": true,
+  "hide_fail": true,
+  "hide_fail_weight": 0.2,
+  "hide_fail_wafer_frac": 0.5,
+  "dies": "C:/Users/annan/wafer_cache/wm811k_shapes_dies.npy",
+  "label_seed": 0,
+  "ssl_subset": "C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed0/ssl_subset_random.npy",
+  "enc_path": "C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed0/y15_hidesynth_lab0_e50.pt",
+  "tag": "k13.4",
+  "seed": 0,
+  "ssl_epochs": 50,
+  "ssl_stats": {
+    "epoch": 50,
+    "loss": 1.7694,
+    "aux1": 0.0312,
+    "aux2": 0.0457,
+    "sec": 150.5,
+    "hf_loss": 8.4628,
+    "hf_rel": -0.2596,
+    "hf_used": 40603,
+    "hf_hidden_wafers": 49942
+  },
+  "elapsed_min": 124.1
+}

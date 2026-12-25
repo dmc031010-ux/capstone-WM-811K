@@ -1,0 +1,26 @@
+S    best 0.823335 ep72 61-90 0.788856 Scratch(best) 0.5469 Scratch(61-90) 0.460977
+K4   best 0.845000 ep67 61-90 0.814389 Scratch(best) 0.6232 Scratch(61-90) 0.576653
+y13  best 0.826265 ep88 61-90 0.790782 Scratch(best) 0.4837 Scratch(61-90) 0.383630
+y14  best 0.852167 ep89 61-90 0.817924 Scratch(best) 0.6644 Scratch(61-90) 0.577763
+y15  best 0.846491 ep30 61-90 0.810249 Scratch(best) 0.6294 Scratch(61-90) 0.556307
+crit1 61-90 diff -0.004140 (>=+0.005) False | crit2 best diff +0.001491 (>=-0.005) True | crit3 61-90 Scratch diff -0.020347 (>=0) False
+ALL PASS: False
+K4 minority5 F1 best 0.7927 61-90 0.7556
+y13 minority5 F1 best 0.7569 61-90 0.7094
+y14 minority5 F1 best 0.8069 61-90 0.7642
+y15 minority5 F1 best 0.7953 61-90 0.7509
+K4 61-90 std 0.0217 min 0.7457 (ep 75) median 0.8187
+y15 61-90 std 0.0220 min 0.7511 (ep 62) median 0.8196
+K4 none->EL 116 none->Scr 53 Scr->none 19 Scr TP/FP/FN 86 71 33
+y13 none->EL 55 none->Scr 32 Scr->none 44 Scr TP/FP/FN 52 44 67
+y14 none->EL 74 none->Scr 54 Scr->none 15 Scr TP/FP/FN 97 76 22
+y15 none->EL 77 none->Scr 63 Scr->none 19 Scr TP/FP/FN 90 77 29
+Center    best K4 0.9118 y15 0.9057 (-0.0061) | 61-90 K4 0.8716 y15 0.8718 (+0.0002)
+Donut     best K4 0.8718 y15 0.8667 (-0.0051) | 61-90 K4 0.8535 y15 0.8501 (-0.0034)  (minority)
+Edge-Loc  best K4 0.7884 y15 0.8057 (+0.0173) | 61-90 K4 0.7406 y15 0.7270 (-0.0136)
+Edge-Ring best K4 0.9559 y15 0.9464 (-0.0095) | 61-90 K4 0.9606 y15 0.9613 (+0.0008)
+Loc       best K4 0.7599 y15 0.7425 (-0.0174) | 61-90 K4 0.6968 y15 0.6887 (-0.0081)  (minority)
+Random    best K4 0.8623 y15 0.8488 (-0.0135) | 61-90 K4 0.8349 y15 0.8380 (+0.0031)  (minority)
+Scratch   best K4 0.6232 y15 0.6294 (+0.0062) | 61-90 K4 0.5767 y15 0.5563 (-0.0203)  (minority)
+Near-full best K4 0.8462 y15 0.8889 (+0.0427) | 61-90 K4 0.8161 y15 0.8216 (+0.0055)  (minority)
+none      best K4 0.9856 y15 0.9843 (-0.0013) | 61-90 K4 0.9788 y15 0.9774 (-0.0014)

@@ -1,0 +1,137 @@
+{
+  "off_batch_equal": {
+    "batches": 5,
+    "mismatched": 0,
+    "ok": true
+  },
+  "off_equals_orig": {
+    "orig_rerun_max_abs_diff": 0.0,
+    "stats_orig": {
+      "epoch": 1,
+      "loss": 3.3062,
+      "aux1": 1.8684,
+      "aux2": 1.4378,
+      "sec": 1.4
+    },
+    "stats_new_off": {
+      "epoch": 1,
+      "loss": 3.3062,
+      "aux1": 1.8684,
+      "aux2": 1.4378,
+      "sec": 0.3
+    },
+    "enc_max_abs_diff": 0.0,
+    "ok": true
+  },
+  "on_runs": {
+    "stats_new_on": {
+      "epoch": 1,
+      "loss": 5.0724,
+      "aux1": 1.8825,
+      "aux2": 1.4609,
+      "sec": 0.6,
+      "hf_loss": 8.6452,
+      "hf_rel": -0.0153,
+      "hf_used": 153,
+      "hf_hidden_wafers": 181
+    },
+    "enc_max_abs_diff_vs_off": 0.34262263774871826,
+    "ok": true
+  },
+  "targets": {
+    "violations": {
+      "value3_in_input": 0,
+      "tgt_not_one": 0,
+      "hid_outside_sel": 0,
+      "rot_mismatch": 0,
+      "hid_not_orig_fail": 0
+    },
+    "ok": true
+  },
+  "usage": {
+    "n": 25600,
+    "sel": 12828,
+    "keep": 10389,
+    "hid_px": 3265846,
+    "hid_lost_to_2": 256127,
+    "tgt_px": 3005053,
+    "cand_px_keep": 64744259,
+    "sel_frac": 0.50109375,
+    "keep_frac_all": 0.4058203125,
+    "keep_frac_of_sel": 0.8098690364826941,
+    "hid_lost_to_injection_or_noise_frac": 0.0784259270032941,
+    "mean_tgt_px_per_kept": 289.25334488401194,
+    "mean_cand_px_per_kept": 6232.001058812205,
+    "kept_chips_lt1200_frac": 0.4823370873038791
+  },
+  "memorize64": {
+    "n_keep": 64,
+    "curve_it_cls_loc_hf_rel": [
+      [
+        0,
+        2.0147757530212402,
+        1.4802682399749756,
+        8.769294738769531,
+        0.03205876052379608
+      ],
+      [
+        50,
+        0.005152450874447823,
+        0.27859950065612793,
+        8.004384994506836,
+        -0.7328507304191589
+      ],
+      [
+        100,
+        0.002716837916523218,
+        0.10493294894695282,
+        7.3066182136535645,
+        -1.4306176900863647
+      ],
+      [
+        150,
+        0.0015851192874833941,
+        0.052390649914741516,
+        6.839316368103027,
+        -1.8979198932647705
+      ],
+      [
+        200,
+        0.0009505813359282911,
+        0.031504444777965546,
+        6.328861236572266,
+        -2.408374309539795
+      ],
+      [
+        250,
+        0.0006529660313390195,
+        0.021202389150857925,
+        6.052792549133301,
+        -2.6844429969787598
+      ],
+      [
+        300,
+        0.0004832026606891304,
+        0.01521398313343525,
+        5.974587440490723,
+        -2.762648344039917
+      ]
+    ],
+    "finite": true,
+    "ok": true
+  },
+  "speed": {
+    "ms_per_step": 179.2,
+    "est_epoch_sec": 140.0,
+    "est_ssl_min": 116.6,
+    "peak_mem_gb": 1.59
+  },
+  "worktree_status": {
+    "lines": [
+      " M scripts/run_k13_ssl.py",
+      "?? scripts/hidden_fail.py"
+    ],
+    "ok": true
+  },
+  "all_ok": true
+}

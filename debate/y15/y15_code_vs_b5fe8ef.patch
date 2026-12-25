@@ -1,0 +1,264 @@
+diff --git a/scripts/run_k13_ssl.py b/scripts/run_k13_ssl.py
+index cbb2455..fd2bed9 100644
+--- a/scripts/run_k13_ssl.py
++++ b/scripts/run_k13_ssl.py
+@@ -51,6 +51,10 @@ from wafer.data import CLASSES, NUM_CLASSES, WM811K
+ from wafer.engine import set_seed
+ from wafer.models import build_model, to_input
+ from wafer.selfsup import V3, _encoder, embed, fail_ratio
++from scripts.hidden_fail import MIN_HID, ChipIndex, hf_nll, hide_chips  # y15: y13 숨기기·손실 코드 (복사본, sha 동일)
++
++HF_WEIGHT = 0.2       # y15: 총손실 = k13.4 손실 + 0.2 × 숨김 손실 (고정)
++HF_WAFER_FRAC = 0.5   # y15: 배치에서 숨기기를 적용할 웨이퍼 비율
+ 
+ 
+ MODE_META = {
+@@ -189,6 +193,7 @@ def inject_synthetic_defects(
+     compact_loc: bool = False,
+     csr_hn: bool = False,
+     use_grain_snap: bool = True,
++    hide_fail: bool = False,
+ ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+     """Inject realistic die-grain-matched synthetic defects onto real unlabeled wafers.
+ 
+@@ -208,6 +213,13 @@ def inject_synthetic_defects(
+         x_rot = x_rot.clone()
+         x_rot[flip_mask] = torch.flip(x_rot[flip_mask], dims=[3])
+ 
++    hid_px = None
++    if hide_fail:
++        # y15: 회전·뒤집기 직후 값 3 (숨긴 불량 칩) 위치를 따로 저장하고 1 로 바꾼다. 이후는 k13.4 그대로.
++        hid_px = x_rot[:, 0] > 2.5
++        x_rot = x_rot.clone()
++        x_rot[:, 0][hid_px] = 1.0
++
+     grain = estimate_die_grain(x_rot) if use_grain_snap else torch.ones(B, dtype=torch.long, device=device)
+ 
+     # Mild grain-matched uniform 1->2 noise on ALL wafers to neutralize fail_ratio shortcut
+@@ -534,6 +546,8 @@ def inject_synthetic_defects(
+                 out_hn[:, 0][flip_hn] = 2.0
+                 x_out[idx_hn] = out_hn
+ 
++    if hide_fail:
++        return x_out, y_syn, actual_flip.float(), hid_px
+     return x_out, y_syn, actual_flip.float()
+ 
+ 
+@@ -565,6 +579,7 @@ class SynthSSLModel(nn.Module):
+         num_synth_classes: int = 7,
+         use_sym_head: bool = False,
+         use_proj_head: bool = False,
++        use_hf_dec: bool = False,
+     ):
+         super().__init__()
+         reset_model_globals()
+@@ -595,6 +610,22 @@ class SynthSSLModel(nn.Module):
+             if use_proj_head
+             else None
+         )
++        # y15: y13 HFModel 과 같은 디코더 (pooled 512 → FC 256×6×6 → ×2 업샘플 conv 128/64/32 → 48×48 → bilinear 96)
++        self.hf_fc = None
++        self.hf_dec = None
++        if use_hf_dec:
++            assert not (use_sym_head or use_proj_head)
++            self.hf_fc = nn.Sequential(nn.Linear(dim, 256 * 6 * 6), nn.ReLU(inplace=True))
++
++            def up(ci, co):
++                return nn.Sequential(
++                    nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
++                    nn.Conv2d(ci, co, 3, padding=1, bias=False),
++                    nn.BatchNorm2d(co),
++                    nn.ReLU(inplace=True),
++                )
++
++            self.hf_dec = nn.Sequential(up(256, 128), up(128, 64), up(64, 32), nn.Conv2d(32, 1, 1))
+ 
+     def forward_proj(self, x_in: torch.Tensor) -> torch.Tensor:
+         f = self.encoder(x_in)
+@@ -615,6 +646,9 @@ class SynthSSLModel(nn.Module):
+             return cls_logits, loc_logits, self.sym_head(f).squeeze(1)
+         if self.proj_head is not None:
+             return cls_logits, loc_logits, self.proj_head(f)
++        if self.hf_fc is not None:
++            o = self.hf_dec(self.hf_fc(f).view(-1, 256, 6, 6))  # [B, 1, 48, 48]
++            return cls_logits, loc_logits, F.interpolate(o, size=(96, 96), mode="bilinear", align_corners=False)[:, 0]
+         return cls_logits, loc_logits
+ 
+ 
+@@ -841,9 +875,12 @@ def pretrain_k13(
+     steps = len(sub) // B
+     total_steps = steps * args.ssl_epochs
+     use_amp = device.type == "cuda"
++    use_hf = bool(getattr(args, "hide_fail", False))
++    if use_hf and mode != "synth_hn":
++        raise ValueError("--hide_fail is only supported with --mode synth_hn")
+ 
+     if mode in ("synth", "synth_hn", "synth_hn_edge", "synth_hn_scan_nosimclr"):
+-        model = SynthSSLModel(args.arch, use_sym_head=False, use_proj_head=False).to(device)
++        model = SynthSSLModel(args.arch, use_sym_head=False, use_proj_head=False, use_hf_dec=use_hf).to(device)
+     elif mode in ("synth_sym", "synth_hn_sym"):
+         model = SynthSSLModel(args.arch, use_sym_head=True, use_proj_head=False).to(device)
+     elif mode in ("synth_hn_simclr", "synth_hn_edge_simclr", "synth_hn_scanline_simclr", "synth_hn_scan_donut", "synth_hn_scan_compact", "synth_hn_scan_noloc", "synth_nohn_simclr", "synth_csr_simclr", "synth_hn_scan_nograin", "synth_hn_scan_nobg"):
+@@ -874,6 +911,12 @@ def pretrain_k13(
+         print(f"--- Resuming {meta['tag']} ({mode}) from ep {start_ep}/{args.ssl_epochs} ---", flush=True)
+ 
+     coords = _get_grid_coords(ds.size, device)
++    chips = None
++    if use_hf:
++        shapes = np.load(args.dies)
++        assert shapes.ndim == 2 and shapes.shape[0] > int(np.max(sub)), "dies table must cover the SSL subset"
++        chips = ChipIndex(shapes, device)
++        print(f"--- hide_fail ON: weight={HF_WEIGHT} wafer_frac={HF_WAFER_FRAC} min_hidden_chips={MIN_HID} dies={args.dies} ---", flush=True)
+     rng = np.random.default_rng(args.seed)
+     for _ in range(start_ep - 1):
+         rng.permutation(sub)
+@@ -886,6 +929,8 @@ def pretrain_k13(
+         tot_loss = 0.0
+         aux1_tot = 0.0
+         aux2_tot = 0.0
++        hf_tot = hf_rel_tot = 0.0
++        hf_steps = hf_used = hf_hidden_wafers = 0
+ 
+         for s in range(steps):
+             idx = np.sort(perm[s * B : (s + 1) * B])
+@@ -901,7 +946,14 @@ def pretrain_k13(
+                 use_grain_snap = mode != "synth_hn_scan_nograin"
+                 eff_bg_max = 0.0 if mode == "synth_hn_scan_nobg" else args.bg_noise_max
+                 eff_loc_w = 0.0 if mode == "synth_hn_scan_noloc" else args.loc_weight
+-                x_in_raw, y_syn, actual_mask = inject_synthetic_defects(
++                if use_hf:
++                    # y15: 무작위 절반의 웨이퍼만 원래 칩 격자에서 불량 칩을 숨김 (값 3). 나머지 절반은 그대로.
++                    with torch.no_grad():
++                        m_hid, n_hid, _ = hide_chips(x, chips.cid(idx))
++                        sel_hf = torch.rand(B, device=device) < HF_WAFER_FRAC
++                        x = torch.where(sel_hf.view(B, 1, 1, 1), m_hid, x)
++                        n_hid = torch.where(sel_hf, n_hid, torch.zeros_like(n_hid))
++                inj_out = inject_synthetic_defects(
+                     x,
+                     coords,
+                     bg_noise_max=eff_bg_max,
+@@ -912,7 +964,12 @@ def pretrain_k13(
+                     compact_loc=use_compact,
+                     csr_hn=use_csr,
+                     use_grain_snap=use_grain_snap,
++                    hide_fail=use_hf,
+                 )
++                if use_hf:
++                    x_in_raw, y_syn, actual_mask, hid_px = inj_out
++                else:
++                    x_in_raw, y_syn, actual_mask = inj_out
+                 tgt_loc = F.max_pool2d(actual_mask.unsqueeze(1), kernel_size=16, stride=16).squeeze(1)  # [B, 6, 6]
+                 if mode in ("synth_sym", "synth_hn_sym"):
+                     sym_tgt = compute_rot_sym_excess(x_in_raw)
+@@ -952,13 +1009,33 @@ def pretrain_k13(
+                         a1, a2 = float(l_cls.item()), float(args.con_weight * l_con.item())
+                 else:
+                     with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
+-                        cls_logits, loc_logits = model(to_input(x_in_raw))
++                        if use_hf:
++                            cls_logits, loc_logits, hf_logit = model(to_input(x_in_raw))
++                        else:
++                            cls_logits, loc_logits = model(to_input(x_in_raw))
+                     l_cls = F.cross_entropy(cls_logits.float(), y_syn)
+                     l_bce = F.binary_cross_entropy_with_logits(loc_logits.float(), tgt_loc)
+                     l_dice = _dice_loss_from_logits(loc_logits.float(), tgt_loc)
+                     l_loc = l_bce + l_dice
+                     loss = l_cls + eff_loc_w * l_loc
+                     a1, a2 = float(l_cls.item()), float(l_loc.item())
++                    if use_hf:
++                        # y15: 후보 = 최종 입력에서 값 1 인 픽셀, 정답 = 아직 값 1 인 숨긴 픽셀 (float32)
++                        with torch.no_grad():
++                            hf_cand = (x_in_raw[:, 0] > 0.5) & (x_in_raw[:, 0] < 1.5)
++                            hf_tgt = hid_px & hf_cand
++                            hf_keep = (n_hid >= MIN_HID) & (hf_tgt.flatten(1).sum(1) >= 1)
++                        hf_nll_w, hf_rel_w = hf_nll(hf_logit.float(), hf_tgt, hf_cand)
++                        if hf_keep.any():
++                            l_hf = hf_nll_w[hf_keep].mean()
++                            hf_tot += float(l_hf.item())
++                            hf_rel_tot += float(hf_rel_w[hf_keep].mean().item())
++                            hf_steps += 1
++                        else:
++                            l_hf = hf_logit.float().sum() * 0.0
++                        hf_used += int(hf_keep.sum().item())
++                        hf_hidden_wafers += int(sel_hf.sum().item())
++                        loss = loss + HF_WEIGHT * l_hf
+ 
+             elif mode == "inpaint":
+                 x_masked, mask_blk, tgt_den, tgt_any, w_wafer = make_inpaint_batch(x, mask_ratio=args.mask_ratio)
+@@ -1009,6 +1086,12 @@ def pretrain_k13(
+             aux2=round(aux2_tot / steps, 4),
+             sec=round(dt, 1),
+         )
++        if use_hf:
++            last_stats["hf_loss"] = round(hf_tot / max(hf_steps, 1), 4)
++            last_stats["hf_rel"] = round(hf_rel_tot / max(hf_steps, 1), 4)
++            last_stats["hf_used"] = hf_used
++            last_stats["hf_hidden_wafers"] = hf_hidden_wafers
++            print(f"    hide_fail loss={last_stats['hf_loss']:.4f} rel={last_stats['hf_rel']:.4f} used={hf_used} hidden_wafers={hf_hidden_wafers}", flush=True)
+         print(
+             f"[{meta['tag']} {mode}] ep {ep:02d}/{args.ssl_epochs} "
+             f"loss={last_stats['loss']:.4f} (a1={last_stats['aux1']:.4f}, a2={last_stats['aux2']:.4f}) "
+@@ -1374,7 +1457,14 @@ def main() -> None:
+     p.add_argument("--smoke_test", action="store_true")
+     p.add_argument("--cpu", action="store_true")
+     p.add_argument("--out", default=None)
++    p.add_argument("--label_seed", type=int, default=None, help="labeled subset seed (default: --seed)")
++    p.add_argument("--ssl_subset", default=None, help="SSL subset .npy path (default: <cache>/ver3/ssl_subset_random.npy)")
++    p.add_argument("--enc_path", default=None, help="SSL encoder ckpt path (default: derived from cache/frac/seed)")
++    p.add_argument("--hide_fail", action="store_true", help="y15: 절반 웨이퍼 불량 칩 숨기기 + 숨김 위치 디코더 손실 (synth_hn only)")
++    p.add_argument("--ssl_only", action="store_true", help="SSL 인코더 저장 뒤 종료 (frozen probe·기존 경로 FT 생략)")
+     args = p.parse_args()
++    if args.hide_fail and not (args.dies and os.path.exists(args.dies)):
++        sys.exit(f"--hide_fail requires an existing --dies file: {args.dies}")
+ 
+     device = torch.device("cpu" if args.cpu or not torch.cuda.is_available() else "cuda")
+     if args.smoke_test:
+@@ -1388,8 +1478,9 @@ def main() -> None:
+     out_json = args.out or os.path.join(REPO_ROOT, "results", f"{slug}_eval.json")
+ 
+     ds = WM811K(args.cache, size=96, split_seed=0)
+-    lab_idx = ds.labeled_subset(args.frac, args.seed)
+-    sub_path = os.path.join(args.cache, "ver3", "ssl_subset_random.npy")
++    lab_seed = args.seed if args.label_seed is None else args.label_seed
++    lab_idx = ds.labeled_subset(args.frac, lab_seed)
++    sub_path = args.ssl_subset or os.path.join(args.cache, "ver3", "ssl_subset_random.npy")
+     if os.path.exists(sub_path):
+         sub = np.load(sub_path)
+     else:
+@@ -1405,7 +1496,7 @@ def main() -> None:
+         dies_val = dies[ds.val]
+         dies_test = dies[ds.test]
+ 
+-    enc_path = os.path.join(
++    enc_path = args.enc_path or os.path.join(
+         args.cache,
+         "ver3",
+         "runs",
+@@ -1430,6 +1521,17 @@ def main() -> None:
+     else:
+         print(f"=== Reusing existing SSL encoder: {enc_path} ===", flush=True)
+ 
++    if getattr(args, "ssl_only", False):
++        # y15 (y14 와 같음): SSL 인코더 저장까지만. frozen probe·기존 경로 FT (test 평가 포함) 는 돌리지 않음.
++        os.makedirs(os.path.dirname(out_json), exist_ok=True)
++        with open(out_json, "w", encoding="utf-8") as fh:
++            json.dump({"mode": args.mode, "ssl_only": True, "hide_fail": args.hide_fail, "hide_fail_weight": HF_WEIGHT,
++                       "hide_fail_wafer_frac": HF_WAFER_FRAC, "dies": args.dies, "label_seed": lab_seed, "ssl_subset": sub_path,
++                       "enc_path": enc_path, "tag": tag, "seed": args.seed, "ssl_epochs": args.ssl_epochs,
++                       "ssl_stats": ssl_stats, "elapsed_min": round((time.time() - t_start) / 60.0, 2)}, fh, indent=2)
++        print(f"=== ssl_only: saved {out_json} ===", flush=True)
++        return
++
+     frozen = evaluate_frozen_encoder(enc_path, ds, lab_idx, device, arch=args.arch, tag=tag)
+     geometry = evaluate_encoder_geometry(enc_path, ds, device, arch=args.arch, tag=tag)
+ 
+@@ -1448,6 +1550,9 @@ def main() -> None:
+     os.makedirs(os.path.dirname(out_json), exist_ok=True)
+     summary = {
+         "mode": args.mode,
++        "label_seed": lab_seed,
++        "ssl_subset": sub_path,
++        "enc_path": enc_path,
+         "tag": tag,
+         "desc": meta["desc"],
+         "frac": args.frac,
