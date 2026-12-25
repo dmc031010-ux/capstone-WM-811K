@@ -1,0 +1,357 @@
+diff --git a/scripts/hidden_fail.py b/scripts/hidden_fail.py
+new file mode 100644
+index 0000000..76e1ebb
+--- /dev/null
++++ b/scripts/hidden_fail.py
+@@ -0,0 +1,351 @@
++"""y13 (HF): 숨은 불량 찾기 SSL.
++
++원래 칩 격자에서 불량 칩 일부를 숨기고 (정상으로 바꿈), pooled 512 벡터만 받는 디코더가
++"정상으로 보이는 유효 픽셀" 중 숨긴 불량이 어디인지 맞히게 한다. FT 때 디코더는 버린다.
++
++- 격자 → 96: floor((arange(96)+0.5)*h/96), 96 → 격자: floor((arange(h)+0.5)*96/h) (wafer/data.py::_resize_nearest 와 같음)
++- 축 길이 > 96 인 축은 픽셀 한 줄을 원본 한 줄로 본다 (축별 처리, 두 축 모두 > 96 이면 픽셀 = 칩).
++- 웨이퍼마다 r ~ U(0.1, 0.7), 각 불량 칩을 확률 r 로 숨김 → 숨긴 칩을 값 3 으로 표시한 한 장을 회전·좌우 뒤집기
++  → 입력 (3 → 1) / 정답 (값 3 위치).
++- 손실 (float32): 후보 = 입력 값 1 인 픽셀. 후보 전체 softmax, 숨긴 불량 픽셀 평균 -log p.
++  기록용 상대 손실 = 손실 − log(후보 수) (0 = 균등하게 찍기). 숨긴 칩 2개 미만 웨이퍼는 제외, 웨이퍼 단위 평균.
++
++기존 run_k13_ssl.py 는 수정하지 않는다. 옵티마이저·스케줄·AMP·재개·저장 형식은 k13.4 (pretrain_k13) 와 같다.
++
++python scripts/hidden_fail.py --cache C --dies C/wm811k_shapes_dies.npy --ssl_subset S --enc_path E [--seed 0]
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import math
++import os
++import sys
++import time
++
++import numpy as np
++import torch
++import torch.nn as nn
++import torch.nn.functional as F
++
++REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++if REPO_ROOT not in sys.path:
++    sys.path.insert(0, REPO_ROOT)
++
++from wafer import augment as A
++from wafer import models as wmodels
++from wafer.data import CLASSES, WM811K
++from wafer.engine import set_seed
++from wafer.models import to_input
++from wafer.selfsup import _encoder
++
++S = 96
++NCHIP = S * S
++R_LO, R_HI = 0.1, 0.7
++MIN_HID = 2
++HID = 3.0
++
++
++def up_idx(h: int) -> np.ndarray:
++    return ((np.arange(S) + 0.5) * h / S).astype(np.int64)
++
++
++def down_idx(h: int) -> np.ndarray:
++    return ((np.arange(h) + 0.5) * S / h).astype(np.int64)
++
++
++class ChipIndex:
++    """글로벌 인덱스 → 96×96 칩 번호 지도 (축별 처리).
++
++    축 길이 n ≤ 96: 96 픽셀 → 격자 위치 floor((arange(96)+0.5)*n/96), 유효 길이 n.
++    축 길이 n > 96: 픽셀 하나가 원본 한 줄 (nearest 다운샘플은 서로 다른 줄을 고름) → 항등, 유효 길이 96.
++    칩 번호 = 행 위치 × 유효 폭 + 열 위치 (< 9216). 두 축 모두 > 96 이면 픽셀 = 칩.
++    (한 축만 > 96 인 웨이퍼도 다른 축은 칩 격자로 묶는다: 02 C2)
++    """
++
++    def __init__(self, shapes: np.ndarray, device):
++        hw = shapes[:, :2].astype(np.int64)
++        self.h = hw[:, 0]
++        self.w = hw[:, 1]
++        self.big = (self.h > S) | (self.w > S)
++        nmax = int(max(self.h.max(), self.w.max(), S))
++        up = np.stack([up_idx(n) if 0 < n <= S else np.arange(S) for n in range(nmax + 1)])  # [nmax+1, 96]
++        self.up = torch.as_tensor(up, device=device)
++        self.device = device
++
++    def cid(self, idx: np.ndarray) -> torch.Tensor:
++        idx = np.asarray(idx)
++        h, w = self.h[idx], self.w[idx]
++        r = self.up[torch.as_tensor(h, device=self.device)]  # [B, 96]
++        c = self.up[torch.as_tensor(w, device=self.device)]
++        wt = torch.as_tensor(np.minimum(w, S), device=self.device).view(-1, 1, 1)
++        return r.unsqueeze(2) * wt + c.unsqueeze(1)  # [B, 96, 96]
++
++
++@torch.no_grad()
++def hide_chips(x: torch.Tensor, cid: torch.Tensor):
++    """x: [B,1,96,96] {0,1,2}. 회전 전 단계. 반환: m (숨긴 칩 = 3), 숨긴 칩 수, 칩별 숨김 [B, 9216]."""
++    B = x.shape[0]
++    fail = x[:, 0] > 1.5
++    r = torch.rand(B, device=x.device) * (R_HI - R_LO) + R_LO
++    hide_chip = torch.rand(B, NCHIP, device=x.device) < r.unsqueeze(1)
++    hide_px = hide_chip.gather(1, cid.flatten(1)).view_as(fail) & fail
++    hid_chip =torch.zeros(B, NCHIP, device=x.device).scatter_reduce(
++        1, cid.flatten(1), hide_px.flatten(1).float(), reduce="amax", include_self=True
++    ) > 0.5
++    m = x.clone()
++    m[:, 0][hide_px] = HID
++    return m, hid_chip.sum(1), hid_chip
++
++
++@torch.no_grad()
++def make_hf_batch(x: torch.Tensor, cid: torch.Tensor):
++    """반환: inp [B,1,96,96] {0,1,2}, tgt [B,96,96] bool, cand [B,96,96] bool, keep [B] bool, n_hid [B], m_aug."""
++    m, n_hid, _ = hide_chips(x, cid)
++    m = A.hflip(A.rotate(m))  # nearest 회전 + 좌우 뒤집기 (k13.2 와 같은 변환 종류)
++    tgt = m[:, 0] == HID
++    inp = torch.where(m == HID, torch.ones_like(m), m)
++    cand = inp[:, 0] == 1.0
++    keep = (n_hid >= MIN_HID) & (tgt.flatten(1).sum(1) >= 1)
++    return inp, tgt, cand, keep, n_hid, m
++
++
++def hf_nll(logit: torch.Tensor, tgt: torch.Tensor, cand: torch.Tensor):
++    """logit [B,96,96] float32 → 웨이퍼별 (nll, 상대 nll)."""
++    l = logit.float().masked_fill(~cand, -1e9).flatten(1)
++    logp = F.log_softmax(l, dim=1)
++    t = tgt.flatten(1)
++    nt = t.sum(1).clamp_min(1)
++    nll = -(torch.where(t, logp, torch.zeros_like(logp))).sum(1) / nt
++    nc = cand.flatten(1).sum(1).clamp_min(1).float()
++    return nll, nll - torch.log(nc)
++
++
++class HFModel(nn.Module):
++    """ResNet-18 인코더 (pooled 512 만) + 디코더 FC → 256×6×6 → (×2 업샘플 + conv) 128/64/32 → 48×48 logit → bilinear 96."""
++
++    def __init__(self, arch: str = "resnet18"):
++        super().__init__()
++        # run_k13_ssl.reset_model_globals 와 같음 (vanilla 1채널 ResNet-18)
++        wmodels.INPUT_DILATE = 0
++        wmodels.IMAGENET = False
++        wmodels.SOFT_STEM = False
++        wmodels.USE_SA = False
++        wmodels.POOL_MODE = None
++        self.encoder, dim = _encoder(arch)
++        self.dim = dim
++        self.fc = nn.Sequential(nn.Linear(dim, 256 * 6 * 6), nn.ReLU(inplace=True))
++
++        def up(ci, co):
++            return nn.Sequential(
++                nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
++                nn.Conv2d(ci, co, 3, padding=1, bias=False),
++                nn.BatchNorm2d(co),
++                nn.ReLU(inplace=True),
++            )
++
++        self.dec = nn.Sequential(up(256, 128), up(128, 64), up(64, 32), nn.Conv2d(32, 1, 1))
++
++    def forward(self, x_in: torch.Tensor) -> torch.Tensor:
++        f = self.encoder(x_in)  # [B, 512] pooled 만 (중간층 연결 없음)
++        h = self.fc(f).view(-1, 256, 6, 6)
++        o = self.dec(h)  # [B, 1, 48, 48]
++        return F.interpolate(o, size=(S, S), mode="bilinear", align_corners=False)[:, 0]
++
++
++def pretrain_hf(ds: WM811K, sub: np.ndarray, chips: ChipIndex, args, device, out_path: str) -> dict:
++    set_seed(args.seed)
++    B = args.batch_size
++    steps = len(sub) // B
++    total_steps = steps * args.ssl_epochs
++    use_amp = device.type == "cuda"
++    model = HFModel(args.arch).to(device)
++    opt = torch.optim.AdamW(model.parameters(), lr=args.ssl_lr, weight_decay=1e-4)
++    sched = torch.optim.lr_scheduler.LambdaLR(
++        opt, lambda k: 0.5 * (1.0 + math.cos(math.pi * min(k, total_steps) / max(total_steps, 1)))
++    )
++    scaler = torch.amp.GradScaler(enabled=use_amp)
++
++    ckpt_path = out_path + ".ckpt"
++    start_ep = 1
++    resumed_from = None
++    hist0 = []
++    if os.path.exists(ckpt_path) and not args.no_resume:
++        ck = torch.load(ckpt_path, map_location=device, weights_only=False)
++        model.load_state_dict(ck["model"])
++        opt.load_state_dict(ck["opt"])
++        sched.load_state_dict(ck["sched"])
++        if use_amp and ck.get("scaler") is not None:
++            scaler.load_state_dict(ck["scaler"])
++        start_ep = int(ck["epoch"]) + 1
++        if ck.get("torch_rng") is not None:
++            torch.set_rng_state(ck["torch_rng"])
++        if ck.get("cuda_rng") is not None and device.type == "cuda":
++            torch.cuda.set_rng_state_all(ck["cuda_rng"])
++        resumed_from = start_ep
++        hist0 = ck.get("history", [])
++        print(f"--- Resuming y13 HF from ep {start_ep}/{args.ssl_epochs} ---", flush=True)
++
++    rng = np.random.default_rng(args.seed)
++    for _ in range(start_ep - 1):
++        rng.permutation(sub)
++    hist = list(hist0)
++    last = {}
++    for ep in range(start_ep, args.ssl_epochs + 1):
++        model.train()
++        t0 = time.time()
++        perm = rng.permutation(sub)
++        tot = rel_tot = keep_tot = 0.0
++        n_used = 0
++        for s in range(steps):
++            idx = np.sort(perm[s * B : (s + 1) * B])
++            x = ds.fetch(idx, device)
++            inp, tgt, cand, keep, _, _ = make_hf_batch(x, chips.cid(idx))
++            with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
++                logit = model(to_input(inp))
++            nll, rel = hf_nll(logit.float(), tgt, cand)
++            if keep.any():
++                loss = nll[keep].mean()
++                rel_tot += float(rel[keep].mean().item())
++                n_used += 1
++            else:
++                loss = logit.float().sum() * 0.0
++            if not torch.isfinite(loss):
++                raise RuntimeError(f"Non-finite loss in y13 HF at ep={ep}, step={s}: {loss.item()}")
++            opt.zero_grad(set_to_none=True)
++            scaler.scale(loss).backward()
++            scaler.step(opt)
++            scaler.update()
++            sched.step()
++            tot += float(loss.item())
++            keep_tot += float(keep.float().mean().item())
++        dt = time.time() - t0
++        last = dict(epoch=ep, loss=round(tot / steps, 4), rel=round(rel_tot / max(n_used, 1), 4),
++                    keep_frac=round(keep_tot / steps, 4), sec=round(dt, 1))
++        hist.append(last)
++        print(f"[y13 HF] ep {ep:02d}/{args.ssl_epochs} loss={last['loss']:.4f} rel={last['rel']:.4f} "
++              f"keep={last['keep_frac']:.3f} {last['sec']:.1f}s", flush=True)
++        os.makedirs(os.path.dirname(out_path), exist_ok=True)
++        tmp_ck = ckpt_path + ".tmp"
++        torch.save({"epoch": ep, "model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
++                    "scaler": scaler.state_dict() if use_amp else None, "stats": last, "history": hist,
++                    "torch_rng": torch.get_rng_state(),
++                    "cuda_rng": torch.cuda.get_rng_state_all() if device.type == "cuda" else None}, tmp_ck)
++        os.replace(tmp_ck, ckpt_path)
++
++    # k13.4 와 같은 형식: 인코더만 state_dict
++    enc_sd = {k: v.cpu() for k, v in model.encoder.state_dict().items()}
++    tmp_out = out_path + ".tmp"
++    torch.save(enc_sd, tmp_out)
++    os.replace(tmp_out, out_path)
++    # 진단용 (디코더 포함) 은 별도 파일
++    full_path = out_path[:-3] + "_full.pt" if out_path.endswith(".pt") else out_path + "_full"
++    torch.save({k: v.cpu() for k, v in model.state_dict().items()}, full_path)
++    if os.path.exists(ckpt_path):
++        os.remove(ckpt_path)
++    print(f"--- saved y13 HF encoder -> {out_path} ({len(enc_sd)} tensors), full -> {full_path} ---", flush=True)
++    return dict(last=last, history=hist, full_path=full_path, resumed_from=resumed_from)
++
++
++def _radial_logit(inp: torch.Tensor) -> torch.Tensor:
++    """기준 R: 보이는 불량률을 반경 12구간별로 구해 후보 점수로 (웨이퍼 경계·반경·보이는 불량률만 씀)."""
++    B = inp.shape[0]
++    yy, xx = torch.meshgrid(torch.arange(S, device=inp.device), torch.arange(S, device=inp.device), indexing="ij")
++    rr = ((yy - 47.5) ** 2 + (xx - 47.5) ** 2).sqrt()
++    rb = (rr / (rr.max() + 1e-6) * 12).long().clamp_max(11).flatten()  # [9216]
++    v = (inp[:, 0] > 0.5).flatten(1).float(); f = (inp[:, 0] > 1.5).flatten(1).float()
++    nv = torch.zeros(B, 12, device=inp.device).index_add_(1, rb, v)
++    nf = torch.zeros(B, 12, device=inp.device).index_add_(1, rb, f)
++    rate = (nf + 0.5) / (nv + 1.0)
++    return rate[:, rb].log().view(B, S, S)
++
++
++def _dist_logit(inp: torch.Tensor, tau: float) -> torch.Tensor:
++    """기준 D: 보이는 불량 픽셀까지의 유클리드 거리 d, 점수 −d/tau (보이는 불량 없으면 균등)."""
++    from scipy.ndimage import distance_transform_edt
++    f = (inp[:, 0] > 1.5).cpu().numpy()
++    d = np.zeros(f.shape, np.float32)
++    for i in range(len(f)):
++        if f[i].any():
++            d[i] = distance_transform_edt(~f[i])
++    return -torch.as_tensor(d, device=inp.device) / tau
++
++
++@torch.no_grad()
++def diag_val(model: HFModel, ds: WM811K, chips: ChipIndex, device, seed: int = 20261225, B: int = 256) -> dict:
++    """val 웨이퍼의 클래스별 상대 손실 (진단용, 숨김은 고정 seed). 같은 마스크·후보에서 단순 기준 R, D(tau 2/4/8) 도 채점 (02 C3)."""
++    model.eval()
++    set_seed(seed)
++    idx_all = np.sort(ds.val)
++    names = ["y13", "R_radial", "D_tau2", "D_tau4", "D_tau8"]
++    rel_all = {k: [] for k in names}
++    keep_all = []
++    for s0 in range(0, len(idx_all), B):
++        idx = idx_all[s0 : s0 + B]
++        inp, tgt, cand, keep, _, _ = make_hf_batch(ds.fetch(idx, device), chips.cid(idx))
++        with torch.amp.autocast("cuda", dtype=torch.float16, enabled=device.type == "cuda"):
++            logit = model(to_input(inp))
++        logits = {"y13": logit.float(), "R_radial": _radial_logit(inp)}
++        for t in (2, 4, 8):
++            logits[f"D_tau{t}"] = _dist_logit(inp, float(t))
++        for k in names:
++            _, rel = hf_nll(logits[k], tgt, cand)
++            rel_all[k].append(rel.cpu().numpy())
++        keep_all.append(keep.cpu().numpy())
++    keep = np.concatenate(keep_all)
++    rel = {k: np.concatenate(v) for k, v in rel_all.items()}
++    y = ds.labels[idx_all]
++    out = {}
++    for c, name in list(enumerate(CLASSES)) + [(-1, "all")]:
++        sel = (y == c) if c >= 0 else np.ones(len(y), bool)
++        k = sel & keep
++        out[name] = dict(n=int(sel.sum()), n_kept=int(k.sum()),
++                         **{f"rel_{m}": (float(rel[m][k].mean()) if k.any() else None) for m in names})
++    return out
++
++
++def main():
++    p = argparse.ArgumentParser()
++    p.add_argument("--cache", required=True)
++    p.add_argument("--dies", required=True)
++    p.add_argument("--ssl_subset", required=True)
++    p.add_argument("--enc_path", required=True)
++    p.add_argument("--out", required=True, help="SSL 요약 JSON")
++    p.add_argument("--arch", default="resnet18")
++    p.add_argument("--seed", type=int, default=0)
++    p.add_argument("--batch_size", type=int, default=128)
++    p.add_argument("--ssl_epochs", type=int, default=50)
++    p.add_argument("--ssl_lr", type=float, default=1e-3)
++    p.add_argument("--no_resume", action="store_true")
++    args = p.parse_args()
++
++    if os.path.exists(args.enc_path):
++        sys.exit(f"--enc_path already exists: {args.enc_path}")
++    for f in (args.ssl_subset, args.dies):
++        if not os.path.exists(f):
++            sys.exit(f"missing input: {f}")
++    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
++    if device.type == "cuda":
++        torch.backends.cuda.matmul.allow_tf32 = True
++        torch.backends.cudnn.allow_tf32 = True
++        torch.backends.cudnn.benchmark = True
++    ds = WM811K(args.cache, size=96, split_seed=0)
++    sub = np.load(args.ssl_subset)
++    chips = ChipIndex(np.load(args.dies), device)
++    t0 = time.time()
++    res = pretrain_hf(ds, sub, chips, args, device, args.enc_path)
++    model = HFModel(args.arch).to(device)
++    model.load_state_dict(torch.load(res["full_path"], map_location=device, weights_only=True))
++    diag = diag_val(model, ds, chips, device)
++    summary = dict(method="y13_hidden_fail", enc_path=args.enc_path, full_path=res["full_path"], ssl_subset=args.ssl_subset,
++                   seed=args.seed, batch_size=args.batch_size, ssl_epochs=args.ssl_epochs, ssl_lr=args.ssl_lr,
++                   r=[R_LO, R_HI], min_hidden_chips=MIN_HID, ssl_last=res["last"], ssl_history=res["history"], resumed_from=res["resumed_from"],
++                   val_rel_by_class=diag, elapsed_min=round((time.time() - t0) / 60, 2))
++    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
++    with open(args.out, "w", encoding="utf-8") as fh:
++        json.dump(summary, fh, indent=2)
++    print(f"=== saved {args.out} ===", flush=True)
++
++
++if __name__ == "__main__":
++    main()

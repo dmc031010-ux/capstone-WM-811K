@@ -1,0 +1,9 @@
+[ver3-FT:resnet18_y13_HF_e_lab0] loaded C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed0/y13_hf_lab0_e50.pt (missing=2, unexpected=0)
+=== [ver3-FT:resnet18_y13_HF_e_lab0] backbone=resnet18 preset=None ep=90 B=256 lr=0.001 wd=0.0003 pow=0.0 aug=rotate_only head=flat dtype=float16 ===
+  ep=15/90 loss=0.0706 val_macro=0.7664 best=0.7883@5 S_F1=0.2810 S->n=23 n->S=216
+  ep=30/90 loss=0.0427 val_macro=0.8027 best=0.8027@30 S_F1=0.4211 S->n=39 n->S=57
+  ep=45/90 loss=0.0311 val_macro=0.7727 best=0.8107@37 S_F1=0.3354 S->n=26 n->S=133
+  ep=60/90 loss=0.0206 val_macro=0.7843 best=0.8148@55 S_F1=0.3746 S->n=26 n->S=131
+  ep=75/90 loss=0.0213 val_macro=0.7316 best=0.8148@55 S_F1=0.1064 S->n=5 n->S=1399
+  ep=90/90 loss=0.0133 val_macro=0.7666 best=0.8263@88 S_F1=0.3438 S->n=19 n->S=199
+[saved] C:/Users/annan/OneDrive/바탕 화면/umm/runs/y13/y13_HF_e_lab0_s0_eval.json
