@@ -1,0 +1,1881 @@
+{
+  "runner": "m6v_ft_only",
+  "tag": "K4_wc_lab0",
+  "ft_recipe": "exact_ver3_simclr_ft",
+  "frac": 0.05,
+  "seed": 1,
+  "label_seed": 0,
+  "n_labeled": 6919,
+  "ft_epochs": 90,
+  "schedule": "warmcos",
+  "no_test": true,
+  "enc_ckpt": "C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed1/k13_4_lab0_e50.pt",
+  "total_sec": 831.1,
+  "ft": {
+    "name": "resnet18_K4_wc_lab0",
+    "backbone": "resnet18",
+    "preset": null,
+    "enc_ckpt": "C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed1/k13_4_lab0_e50.pt",
+    "params": 11174857,
+    "ft_sec": 822.9,
+    "ms_per_wafer": 0.22446,
+    "schedule": "warmcos",
+    "no_test": true,
+    "best_epoch": 69,
+    "val": {
+      "all": {
+        "macro_f1": 0.8583154336877954,
+        "weighted_f1": 0.9686300794009279,
+        "acc": 0.9674472390864411,
+        "per_class_f1": {
+          "Center": 0.9002,
+          "Donut": 0.8889,
+          "Edge-Loc": 0.7906,
+          "Edge-Ring": 0.9658,
+          "Loc": 0.7672,
+          "Random": 0.8757,
+          "Scratch": 0.6621,
+          "Near-full": 0.8889,
+          "none": 0.9854
+        },
+        "confusion": [
+          [
+            397,
+            3,
+            2,
+            1,
+            8,
+            0,
+            0,
+            0,
+            18
+          ],
+          [
+            0,
+            52,
+            0,
+            0,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            438,
+            17,
+            19,
+            2,
+            2,
+            0,
+            40
+          ],
+          [
+            1,
+            0,
+            14,
+            947,
+            0,
+            0,
+            0,
+            0,
+            6
+          ],
+          [
+            8,
+            5,
+            16,
+            0,
+            290,
+            0,
+            12,
+            0,
+            28
+          ],
+          [
+            2,
+            1,
+            2,
+            2,
+            2,
+            74,
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            7,
+            0,
+            96,
+            0,
+            15
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            12,
+            0
+          ],
+          [
+            43,
+            0,
+            116,
+            26,
+            69,
+            3,
+            60,
+            0,
+            14426
+          ]
+        ]
+      },
+      "small_lt1200": {
+        "n": 12673,
+        "macro_f1": 0.8318904722054766,
+        "scratch_f1": 0.5629,
+        "s_to_none": 9,
+        "none_to_s": 45
+      },
+      "large_ge1200": {
+        "n": 4622,
+        "macro_f1": 0.8767907735204561,
+        "scratch_f1": 0.7967,
+        "s_to_none": 6,
+        "none_to_s": 15
+      }
+    },
+    "val_tuned": {
+      "all": {
+        "macro_f1": 0.8712620467672587,
+        "weighted_f1": 0.9732326621882661,
+        "acc": 0.9731136166522116,
+        "per_class_f1": {
+          "Center": 0.904,
+          "Donut": 0.8908,
+          "Edge-Loc": 0.8171,
+          "Edge-Ring": 0.975,
+          "Loc": 0.7784,
+          "Random": 0.8772,
+          "Scratch": 0.7216,
+          "Near-full": 0.8889,
+          "none": 0.9884
+        },
+        "confusion": [
+          [
+            391,
+            3,
+            2,
+            0,
+            8,
+            0,
+            0,
+            0,
+            25
+          ],
+          [
+            0,
+            53,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            420,
+            11,
+            20,
+            3,
+            1,
+            0,
+            63
+          ],
+          [
+            1,
+            0,
+            15,
+            937,
+            0,
+            0,
+            0,
+            0,
+            15
+          ],
+          [
+            8,
+            5,
+            13,
+            0,
+            281,
+            1,
+            8,
+            0,
+            43
+          ],
+          [
+            2,
+            1,
+            2,
+            0,
+            3,
+            75,
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            7,
+            0,
+            92,
+            0,
+            19
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            12,
+            0
+          ],
+          [
+            32,
+            1,
+            56,
+            6,
+            43,
+            2,
+            34,
+            0,
+            14569
+          ]
+        ]
+      },
+      "small_lt1200": {
+        "n": 12673,
+        "macro_f1": 0.8482023178677571,
+        "scratch_f1": 0.6338,
+        "s_to_none": 11,
+        "none_to_s": 27
+      },
+      "large_ge1200": {
+        "n": 4622,
+        "macro_f1": 0.8851667820870419,
+        "scratch_f1": 0.8319,
+        "s_to_none": 8,
+        "none_to_s": 7
+      }
+    },
+    "scales": [
+      0.85,
+      4.0,
+      0.55,
+      0.25,
+      1.0,
+      2.3,
+      0.25,
+      1.0,
+      3.0
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "val_macro_f1": 0.3174599764321353,
+        "val_per_class_f1": {
+          "Center": 0.0815,
+          "Donut": 0.4404,
+          "Edge-Loc": 0.2846,
+          "Edge-Ring": 0.6743,
+          "Loc": 0.2676,
+          "Random": 0.1189,
+          "Scratch": 0.0424,
+          "Near-full": 0.25,
+          "none": 0.6975
+        },
+        "lr_end": 0.00028000000000000003
+      },
+      {
+        "epoch": 2,
+        "val_macro_f1": 0.5021789431785562,
+        "val_per_class_f1": {
+          "Center": 0.2314,
+          "Donut": 0.5514,
+          "Edge-Loc": 0.2835,
+          "Edge-Ring": 0.9354,
+          "Loc": 0.3005,
+          "Random": 0.7105,
+          "Scratch": 0.1549,
+          "Near-full": 0.6087,
+          "none": 0.7433
+        },
+        "lr_end": 0.00046000000000000007
+      },
+      {
+        "epoch": 3,
+        "val_macro_f1": 0.49116082518627585,
+        "val_per_class_f1": {
+          "Center": 0.389,
+          "Donut": 0.6835,
+          "Edge-Loc": 0.233,
+          "Edge-Ring": 0.9022,
+          "Loc": 0.1943,
+          "Random": 0.6255,
+          "Scratch": 0.0828,
+          "Near-full": 0.6842,
+          "none": 0.6259
+        },
+        "lr_end": 0.00064
+      },
+      {
+        "epoch": 4,
+        "val_macro_f1": 0.703782847734003,
+        "val_per_class_f1": {
+          "Center": 0.6599,
+          "Donut": 0.8244,
+          "Edge-Loc": 0.5235,
+          "Edge-Ring": 0.9377,
+          "Loc": 0.468,
+          "Random": 0.8421,
+          "Scratch": 0.3094,
+          "Near-full": 0.8387,
+          "none": 0.9303
+        },
+        "lr_end": 0.0008200000000000001
+      },
+      {
+        "epoch": 5,
+        "val_macro_f1": 0.787389545122387,
+        "val_per_class_f1": {
+          "Center": 0.8707,
+          "Donut": 0.8387,
+          "Edge-Loc": 0.6702,
+          "Edge-Ring": 0.9445,
+          "Loc": 0.6538,
+          "Random": 0.8229,
+          "Scratch": 0.4673,
+          "Near-full": 0.8462,
+          "none": 0.9721
+        },
+        "lr_end": 0.001
+      },
+      {
+        "epoch": 6,
+        "val_macro_f1": 0.6333342833693991,
+        "val_per_class_f1": {
+          "Center": 0.6463,
+          "Donut": 0.7591,
+          "Edge-Loc": 0.4431,
+          "Edge-Ring": 0.9425,
+          "Loc": 0.2908,
+          "Random": 0.71,
+          "Scratch": 0.2327,
+          "Near-full": 0.8,
+          "none": 0.8755
+        },
+        "lr_end": 0.0009996756035679359
+      },
+      {
+        "epoch": 7,
+        "val_macro_f1": 0.7677833810856948,
+        "val_per_class_f1": {
+          "Center": 0.8262,
+          "Donut": 0.8689,
+          "Edge-Loc": 0.6421,
+          "Edge-Ring": 0.9447,
+          "Loc": 0.6364,
+          "Random": 0.8621,
+          "Scratch": 0.3153,
+          "Near-full": 0.8571,
+          "none": 0.9574
+        },
+        "lr_end": 0.0009987028573582495
+      },
+      {
+        "epoch": 8,
+        "val_macro_f1": 0.6800332802439328,
+        "val_per_class_f1": {
+          "Center": 0.7431,
+          "Donut": 0.8571,
+          "Edge-Loc": 0.428,
+          "Edge-Ring": 0.9172,
+          "Loc": 0.4045,
+          "Random": 0.7321,
+          "Scratch": 0.3328,
+          "Near-full": 0.8,
+          "none": 0.9054
+        },
+        "lr_end": 0.000997083090025255
+      },
+      {
+        "epoch": 9,
+        "val_macro_f1": 0.790782559091035,
+        "val_per_class_f1": {
+          "Center": 0.8517,
+          "Donut": 0.8814,
+          "Edge-Loc": 0.7102,
+          "Edge-Ring": 0.9387,
+          "Loc": 0.6254,
+          "Random": 0.8485,
+          "Scratch": 0.4468,
+          "Near-full": 0.8462,
+          "none": 0.9684
+        },
+        "lr_end": 0.0009948185139762944
+      },
+      {
+        "epoch": 10,
+        "val_macro_f1": 0.7940839785417224,
+        "val_per_class_f1": {
+          "Center": 0.8584,
+          "Donut": 0.8852,
+          "Edge-Loc": 0.6554,
+          "Edge-Ring": 0.9468,
+          "Loc": 0.6957,
+          "Random": 0.8625,
+          "Scratch": 0.3873,
+          "Near-full": 0.8889,
+          "none": 0.9665
+        },
+        "lr_end": 0.0009919122223498535
+      },
+      {
+        "epoch": 11,
+        "val_macro_f1": 0.7774447642199338,
+        "val_per_class_f1": {
+          "Center": 0.7525,
+          "Donut": 0.8618,
+          "Edge-Loc": 0.6812,
+          "Edge-Ring": 0.9513,
+          "Loc": 0.5528,
+          "Random": 0.8471,
+          "Scratch": 0.544,
+          "Near-full": 0.8462,
+          "none": 0.9601
+        },
+        "lr_end": 0.0009883681847907074
+      },
+      {
+        "epoch": 12,
+        "val_macro_f1": 0.7854507299047648,
+        "val_per_class_f1": {
+          "Center": 0.8488,
+          "Donut": 0.8618,
+          "Edge-Loc": 0.6792,
+          "Edge-Ring": 0.9458,
+          "Loc": 0.5641,
+          "Random": 0.8439,
+          "Scratch": 0.4717,
+          "Near-full": 0.8889,
+          "none": 0.9649
+        },
+        "lr_end": 0.000984191242027864
+      },
+      {
+        "epoch": 13,
+        "val_macro_f1": 0.712177383430672,
+        "val_per_class_f1": {
+          "Center": 0.7212,
+          "Donut": 0.8361,
+          "Edge-Loc": 0.6221,
+          "Edge-Ring": 0.9541,
+          "Loc": 0.4462,
+          "Random": 0.7941,
+          "Scratch": 0.3012,
+          "Near-full": 0.8,
+          "none": 0.9346
+        },
+        "lr_end": 0.0009793870992627093
+      },
+      {
+        "epoch": 14,
+        "val_macro_f1": 0.8344361683669537,
+        "val_per_class_f1": {
+          "Center": 0.9027,
+          "Donut": 0.8793,
+          "Edge-Loc": 0.7913,
+          "Edge-Ring": 0.956,
+          "Loc": 0.7059,
+          "Random": 0.8485,
+          "Scratch": 0.5528,
+          "Near-full": 0.8889,
+          "none": 0.9846
+        },
+        "lr_end": 0.0009739623183763894
+      },
+      {
+        "epoch": 15,
+        "val_macro_f1": 0.791874549437023,
+        "val_per_class_f1": {
+          "Center": 0.866,
+          "Donut": 0.8644,
+          "Edge-Loc": 0.6662,
+          "Edge-Ring": 0.9646,
+          "Loc": 0.6738,
+          "Random": 0.8588,
+          "Scratch": 0.4088,
+          "Near-full": 0.8571,
+          "none": 0.9672
+        },
+        "lr_end": 0.0009679243089670689
+      },
+      {
+        "epoch": 16,
+        "val_macro_f1": 0.768949423606312,
+        "val_per_class_f1": {
+          "Center": 0.776,
+          "Donut": 0.8739,
+          "Edge-Loc": 0.6201,
+          "Edge-Ring": 0.9354,
+          "Loc": 0.6066,
+          "Random": 0.8555,
+          "Scratch": 0.4976,
+          "Near-full": 0.8,
+          "none": 0.9554
+        },
+        "lr_end": 0.0009612813182293134
+      },
+      {
+        "epoch": 17,
+        "val_macro_f1": 0.6200917675307763,
+        "val_per_class_f1": {
+          "Center": 0.6362,
+          "Donut": 0.7833,
+          "Edge-Loc": 0.4825,
+          "Edge-Ring": 0.9379,
+          "Loc": 0.4125,
+          "Random": 0.5804,
+          "Scratch": 0.2718,
+          "Near-full": 0.5714,
+          "none": 0.9048
+        },
+        "lr_end": 0.0009540424196894112
+      },
+      {
+        "epoch": 18,
+        "val_macro_f1": 0.8093001685743931,
+        "val_per_class_f1": {
+          "Center": 0.8871,
+          "Donut": 0.8376,
+          "Edge-Loc": 0.732,
+          "Edge-Ring": 0.9385,
+          "Loc": 0.7102,
+          "Random": 0.8205,
+          "Scratch": 0.5354,
+          "Near-full": 0.8462,
+          "none": 0.9763
+        },
+        "lr_end": 0.0009462175008120294
+      },
+      {
+        "epoch": 19,
+        "val_macro_f1": 0.7386500262289197,
+        "val_per_class_f1": {
+          "Center": 0.7525,
+          "Donut": 0.8167,
+          "Edge-Loc": 0.6402,
+          "Edge-Ring": 0.9532,
+          "Loc": 0.5364,
+          "Random": 0.88,
+          "Scratch": 0.3077,
+          "Near-full": 0.8148,
+          "none": 0.9463
+        },
+        "lr_end": 0.0009378172494951259
+      },
+      {
+        "epoch": 20,
+        "val_macro_f1": 0.7263350159893606,
+        "val_per_class_f1": {
+          "Center": 0.7294,
+          "Donut": 0.8034,
+          "Edge-Loc": 0.5561,
+          "Edge-Ring": 0.9381,
+          "Loc": 0.5518,
+          "Random": 0.8333,
+          "Scratch": 0.4316,
+          "Near-full": 0.75,
+          "none": 0.9433
+        },
+        "lr_end": 0.0009288531394715668
+      },
+      {
+        "epoch": 21,
+        "val_macro_f1": 0.8259556135784524,
+        "val_per_class_f1": {
+          "Center": 0.8872,
+          "Donut": 0.9,
+          "Edge-Loc": 0.7263,
+          "Edge-Ring": 0.9496,
+          "Loc": 0.713,
+          "Random": 0.8462,
+          "Scratch": 0.5753,
+          "Near-full": 0.8571,
+          "none": 0.979
+        },
+        "lr_end": 0.0009193374146373865
+      },
+      {
+        "epoch": 22,
+        "val_macro_f1": 0.7918771794684196,
+        "val_per_class_f1": {
+          "Center": 0.8799,
+          "Donut": 0.8571,
+          "Edge-Loc": 0.6624,
+          "Edge-Ring": 0.9405,
+          "Loc": 0.6615,
+          "Random": 0.8383,
+          "Scratch": 0.4633,
+          "Near-full": 0.8571,
+          "none": 0.9667
+        },
+        "lr_end": 0.0009092830723281
+      },
+      {
+        "epoch": 23,
+        "val_macro_f1": 0.8337037629283596,
+        "val_per_class_f1": {
+          "Center": 0.8945,
+          "Donut": 0.8739,
+          "Edge-Loc": 0.7677,
+          "Edge-Ring": 0.9595,
+          "Loc": 0.7072,
+          "Random": 0.8408,
+          "Scratch": 0.649,
+          "Near-full": 0.8276,
+          "none": 0.9831
+        },
+        "lr_end": 0.0008987038455659047
+      },
+      {
+        "epoch": 24,
+        "val_macro_f1": 0.7860011185271585,
+        "val_per_class_f1": {
+          "Center": 0.846,
+          "Donut": 0.876,
+          "Edge-Loc": 0.6816,
+          "Edge-Ring": 0.9583,
+          "Loc": 0.6023,
+          "Random": 0.8191,
+          "Scratch": 0.4783,
+          "Near-full": 0.8462,
+          "none": 0.9662
+        },
+        "lr_end": 0.000887614184302024
+      },
+      {
+        "epoch": 25,
+        "val_macro_f1": 0.6925921918376303,
+        "val_per_class_f1": {
+          "Center": 0.7647,
+          "Donut": 0.813,
+          "Edge-Loc": 0.4876,
+          "Edge-Ring": 0.9275,
+          "Loc": 0.4565,
+          "Random": 0.8085,
+          "Scratch": 0.3564,
+          "Near-full": 0.6957,
+          "none": 0.9235
+        },
+        "lr_end": 0.0008760292356798131
+      },
+      {
+        "epoch": 26,
+        "val_macro_f1": 0.8385431514308688,
+        "val_per_class_f1": {
+          "Center": 0.8859,
+          "Donut": 0.9,
+          "Edge-Loc": 0.7847,
+          "Edge-Ring": 0.9562,
+          "Loc": 0.7285,
+          "Random": 0.8553,
+          "Scratch": 0.6258,
+          "Near-full": 0.8276,
+          "none": 0.9828
+        },
+        "lr_end": 0.0008639648233455823
+      },
+      {
+        "epoch": 27,
+        "val_macro_f1": 0.8262362928298267,
+        "val_per_class_f1": {
+          "Center": 0.882,
+          "Donut": 0.8547,
+          "Edge-Loc": 0.7593,
+          "Edge-Ring": 0.9506,
+          "Loc": 0.7265,
+          "Random": 0.8757,
+          "Scratch": 0.5497,
+          "Near-full": 0.8571,
+          "none": 0.9804
+        },
+        "lr_end": 0.0008514374258353998
+      },
+      {
+        "epoch": 28,
+        "val_macro_f1": 0.8287501757767689,
+        "val_per_class_f1": {
+          "Center": 0.8574,
+          "Donut": 0.8814,
+          "Edge-Loc": 0.7695,
+          "Edge-Ring": 0.9686,
+          "Loc": 0.7044,
+          "Random": 0.8415,
+          "Scratch": 0.6092,
+          "Near-full": 0.8462,
+          "none": 0.9806
+        },
+        "lr_end": 0.0008384641540673934
+      },
+      {
+        "epoch": 29,
+        "val_macro_f1": 0.7969818971834584,
+        "val_per_class_f1": {
+          "Center": 0.8449,
+          "Donut": 0.8618,
+          "Edge-Loc": 0.6763,
+          "Edge-Ring": 0.9448,
+          "Loc": 0.6874,
+          "Random": 0.838,
+          "Scratch": 0.5333,
+          "Near-full": 0.8148,
+          "none": 0.9715
+        },
+        "lr_end": 0.0008250627279702943
+      },
+      {
+        "epoch": 30,
+        "val_macro_f1": 0.8033509673131027,
+        "val_per_class_f1": {
+          "Center": 0.8862,
+          "Donut": 0.8621,
+          "Edge-Loc": 0.6833,
+          "Edge-Ring": 0.9466,
+          "Loc": 0.6938,
+          "Random": 0.8554,
+          "Scratch": 0.5285,
+          "Near-full": 0.8,
+          "none": 0.9743
+        },
+        "lr_end": 0.0008112514522801468
+      },
+      {
+        "epoch": 31,
+        "val_macro_f1": 0.8065985454403597,
+        "val_per_class_f1": {
+          "Center": 0.8586,
+          "Donut": 0.8644,
+          "Edge-Loc": 0.7045,
+          "Edge-Ring": 0.9609,
+          "Loc": 0.678,
+          "Random": 0.8506,
+          "Scratch": 0.5521,
+          "Near-full": 0.8148,
+          "none": 0.9755
+        },
+        "lr_end": 0.00079704919153824
+      },
+      {
+        "epoch": 32,
+        "val_macro_f1": 0.8388115927757673,
+        "val_per_class_f1": {
+          "Center": 0.8952,
+          "Donut": 0.887,
+          "Edge-Loc": 0.7534,
+          "Edge-Ring": 0.9611,
+          "Loc": 0.7559,
+          "Random": 0.8354,
+          "Scratch": 0.6216,
+          "Near-full": 0.8571,
+          "none": 0.9826
+        },
+        "lr_end": 0.0007824753443244135
+      },
+      {
+        "epoch": 33,
+        "val_macro_f1": 0.8372506465236166,
+        "val_per_class_f1": {
+          "Center": 0.8828,
+          "Donut": 0.8793,
+          "Edge-Loc": 0.758,
+          "Edge-Ring": 0.9378,
+          "Loc": 0.7405,
+          "Random": 0.8521,
+          "Scratch": 0.6159,
+          "Near-full": 0.8889,
+          "none": 0.98
+        },
+        "lr_end": 0.0007675498167609309
+      },
+      {
+        "epoch": 34,
+        "val_macro_f1": 0.8287606783248901,
+        "val_per_class_f1": {
+          "Center": 0.9006,
+          "Donut": 0.8547,
+          "Edge-Loc": 0.7617,
+          "Edge-Ring": 0.9559,
+          "Loc": 0.7261,
+          "Random": 0.8421,
+          "Scratch": 0.6344,
+          "Near-full": 0.8,
+          "none": 0.9834
+        },
+        "lr_end": 0.0007522929953231111
+      },
+      {
+        "epoch": 35,
+        "val_macro_f1": 0.824118849554226,
+        "val_per_class_f1": {
+          "Center": 0.853,
+          "Donut": 0.8595,
+          "Edge-Loc": 0.7293,
+          "Edge-Ring": 0.9631,
+          "Loc": 0.7202,
+          "Random": 0.8571,
+          "Scratch": 0.5682,
+          "Near-full": 0.8889,
+          "none": 0.9777
+        },
+        "lr_end": 0.0007367257189938558
+      },
+      {
+        "epoch": 36,
+        "val_macro_f1": 0.7914040066638545,
+        "val_per_class_f1": {
+          "Center": 0.7927,
+          "Donut": 0.8387,
+          "Edge-Loc": 0.745,
+          "Edge-Ring": 0.9578,
+          "Loc": 0.652,
+          "Random": 0.8671,
+          "Scratch": 0.4975,
+          "Near-full": 0.8,
+          "none": 0.9719
+        },
+        "lr_end": 0.0007208692508001043
+      },
+      {
+        "epoch": 37,
+        "val_macro_f1": 0.8196110830267589,
+        "val_per_class_f1": {
+          "Center": 0.8909,
+          "Donut": 0.8667,
+          "Edge-Loc": 0.6993,
+          "Edge-Ring": 0.9501,
+          "Loc": 0.7227,
+          "Random": 0.8085,
+          "Scratch": 0.573,
+          "Near-full": 0.8889,
+          "none": 0.9764
+        },
+        "lr_end": 0.0007047452487700975
+      },
+      {
+        "epoch": 38,
+        "val_macro_f1": 0.8474041340414455,
+        "val_per_class_f1": {
+          "Center": 0.8862,
+          "Donut": 0.8966,
+          "Edge-Loc": 0.7843,
+          "Edge-Ring": 0.9685,
+          "Loc": 0.7469,
+          "Random": 0.8409,
+          "Scratch": 0.6295,
+          "Near-full": 0.8889,
+          "none": 0.9849
+        },
+        "lr_end": 0.0006883757363511159
+      },
+      {
+        "epoch": 39,
+        "val_macro_f1": 0.8387475526409394,
+        "val_per_class_f1": {
+          "Center": 0.8877,
+          "Donut": 0.8644,
+          "Edge-Loc": 0.7869,
+          "Edge-Ring": 0.9502,
+          "Loc": 0.7332,
+          "Random": 0.8457,
+          "Scratch": 0.609,
+          "Near-full": 0.8889,
+          "none": 0.9828
+        },
+        "lr_end": 0.0006717830723281001
+      },
+      {
+        "epoch": 40,
+        "val_macro_f1": 0.769397519489563,
+        "val_per_class_f1": {
+          "Center": 0.8215,
+          "Donut": 0.8361,
+          "Edge-Loc": 0.5754,
+          "Edge-Ring": 0.9642,
+          "Loc": 0.6172,
+          "Random": 0.8539,
+          "Scratch": 0.5,
+          "Near-full": 0.8,
+          "none": 0.9563
+        },
+        "lr_end": 0.0006549899202842395
+      },
+      {
+        "epoch": 41,
+        "val_macro_f1": 0.7938102883644108,
+        "val_per_class_f1": {
+          "Center": 0.8123,
+          "Donut": 0.8644,
+          "Edge-Loc": 0.7435,
+          "Edge-Ring": 0.953,
+          "Loc": 0.6698,
+          "Random": 0.8492,
+          "Scratch": 0.5291,
+          "Near-full": 0.75,
+          "none": 0.973
+        },
+        "lr_end": 0.0006380192176452439
+      },
+      {
+        "epoch": 42,
+        "val_macro_f1": 0.7947036032315012,
+        "val_per_class_f1": {
+          "Center": 0.8218,
+          "Donut": 0.8376,
+          "Edge-Loc": 0.7103,
+          "Edge-Ring": 0.9536,
+          "Loc": 0.6465,
+          "Random": 0.8462,
+          "Scratch": 0.5202,
+          "Near-full": 0.8462,
+          "none": 0.97
+        },
+        "lr_end": 0.0006208941443495799
+      },
+      {
+        "epoch": 43,
+        "val_macro_f1": 0.8311305547102859,
+        "val_per_class_f1": {
+          "Center": 0.8891,
+          "Donut": 0.8689,
+          "Edge-Loc": 0.7506,
+          "Edge-Ring": 0.959,
+          "Loc": 0.7287,
+          "Random": 0.8686,
+          "Scratch": 0.5882,
+          "Near-full": 0.8462,
+          "none": 0.9809
+        },
+        "lr_end": 0.0006036380911874619
+      },
+      {
+        "epoch": 44,
+        "val_macro_f1": 0.8009773006175167,
+        "val_per_class_f1": {
+          "Center": 0.8767,
+          "Donut": 0.8448,
+          "Edge-Loc": 0.7243,
+          "Edge-Ring": 0.9545,
+          "Loc": 0.6892,
+          "Random": 0.8623,
+          "Scratch": 0.4375,
+          "Near-full": 0.8462,
+          "none": 0.9733
+        },
+        "lr_end": 0.0005862746278518466
+      },
+      {
+        "epoch": 45,
+        "val_macro_f1": 0.7971973209951426,
+        "val_per_class_f1": {
+          "Center": 0.8765,
+          "Donut": 0.8361,
+          "Edge-Loc": 0.6808,
+          "Edge-Ring": 0.9371,
+          "Loc": 0.6983,
+          "Random": 0.8398,
+          "Scratch": 0.5831,
+          "Near-full": 0.75,
+          "none": 0.9732
+        },
+        "lr_end": 0.0005688274707450685
+      },
+      {
+        "epoch": 46,
+        "val_macro_f1": 0.8430554871755511,
+        "val_per_class_f1": {
+          "Center": 0.8959,
+          "Donut": 0.8908,
+          "Edge-Loc": 0.7419,
+          "Edge-Ring": 0.9596,
+          "Loc": 0.7697,
+          "Random": 0.8696,
+          "Scratch": 0.6203,
+          "Near-full": 0.8571,
+          "none": 0.9827
+        },
+        "lr_end": 0.0005513204505850857
+      },
+      {
+        "epoch": 47,
+        "val_macro_f1": 0.8320964279333637,
+        "val_per_class_f1": {
+          "Center": 0.8943,
+          "Donut": 0.9,
+          "Edge-Loc": 0.7574,
+          "Edge-Ring": 0.9603,
+          "Loc": 0.7364,
+          "Random": 0.8415,
+          "Scratch": 0.6164,
+          "Near-full": 0.8,
+          "none": 0.9826
+        },
+        "lr_end": 0.0005337774798555866
+      },
+      {
+        "epoch": 48,
+        "val_macro_f1": 0.8010724966207454,
+        "val_per_class_f1": {
+          "Center": 0.8352,
+          "Donut": 0.8525,
+          "Edge-Loc": 0.7124,
+          "Edge-Ring": 0.9593,
+          "Loc": 0.6697,
+          "Random": 0.8439,
+          "Scratch": 0.5634,
+          "Near-full": 0.8,
+          "none": 0.9732
+        },
+        "lr_end": 0.0005162225201444134
+      },
+      {
+        "epoch": 49,
+        "val_macro_f1": 0.832987301357909,
+        "val_per_class_f1": {
+          "Center": 0.8541,
+          "Donut": 0.8689,
+          "Edge-Loc": 0.7638,
+          "Edge-Ring": 0.9615,
+          "Loc": 0.7536,
+          "Random": 0.8506,
+          "Scratch": 0.5755,
+          "Near-full": 0.8889,
+          "none": 0.98
+        },
+        "lr_end": 0.0004986795494149142
+      },
+      {
+        "epoch": 50,
+        "val_macro_f1": 0.8362524671733971,
+        "val_per_class_f1": {
+          "Center": 0.8894,
+          "Donut": 0.8739,
+          "Edge-Loc": 0.7801,
+          "Edge-Ring": 0.9384,
+          "Loc": 0.7334,
+          "Random": 0.8655,
+          "Scratch": 0.6177,
+          "Near-full": 0.8462,
+          "none": 0.9816
+        },
+        "lr_end": 0.00048117252925493153
+      },
+      {
+        "epoch": 51,
+        "val_macro_f1": 0.8269374426021965,
+        "val_per_class_f1": {
+          "Center": 0.8837,
+          "Donut": 0.8739,
+          "Edge-Loc": 0.7225,
+          "Edge-Ring": 0.954,
+          "Loc": 0.7017,
+          "Random": 0.8743,
+          "Scratch": 0.5667,
+          "Near-full": 0.8889,
+          "none": 0.9767
+        },
+        "lr_end": 0.0004637253721481535
+      },
+      {
+        "epoch": 52,
+        "val_macro_f1": 0.8259191420500182,
+        "val_per_class_f1": {
+          "Center": 0.858,
+          "Donut": 0.8889,
+          "Edge-Loc": 0.7462,
+          "Edge-Ring": 0.963,
+          "Loc": 0.6734,
+          "Random": 0.8537,
+          "Scratch": 0.5848,
+          "Near-full": 0.8889,
+          "none": 0.9763
+        },
+        "lr_end": 0.0004463619088125382
+      },
+      {
+        "epoch": 53,
+        "val_macro_f1": 0.833013131135775,
+        "val_per_class_f1": {
+          "Center": 0.882,
+          "Donut": 0.8621,
+          "Edge-Loc": 0.7252,
+          "Edge-Ring": 0.9601,
+          "Loc": 0.7117,
+          "Random": 0.8471,
+          "Scratch": 0.6408,
+          "Near-full": 0.8889,
+          "none": 0.9794
+        },
+        "lr_end": 0.0004291058556504202
+      },
+      {
+        "epoch": 54,
+        "val_macro_f1": 0.8334196334213745,
+        "val_per_class_f1": {
+          "Center": 0.8906,
+          "Donut": 0.8667,
+          "Edge-Loc": 0.7558,
+          "Edge-Ring": 0.9606,
+          "Loc": 0.7396,
+          "Random": 0.8398,
+          "Scratch": 0.6196,
+          "Near-full": 0.8462,
+          "none": 0.9819
+        },
+        "lr_end": 0.00041198078235475617
+      },
+      {
+        "epoch": 55,
+        "val_macro_f1": 0.8284917873912465,
+        "val_per_class_f1": {
+          "Center": 0.8647,
+          "Donut": 0.8319,
+          "Edge-Loc": 0.7567,
+          "Edge-Ring": 0.9597,
+          "Loc": 0.7316,
+          "Random": 0.8721,
+          "Scratch": 0.6135,
+          "Near-full": 0.8462,
+          "none": 0.9801
+        },
+        "lr_end": 0.00039501007971576063
+      },
+      {
+        "epoch": 56,
+        "val_macro_f1": 0.8430077217221527,
+        "val_per_class_f1": {
+          "Center": 0.8998,
+          "Donut": 0.8621,
+          "Edge-Loc": 0.7686,
+          "Edge-Ring": 0.9601,
+          "Loc": 0.7503,
+          "Random": 0.8639,
+          "Scratch": 0.6106,
+          "Near-full": 0.8889,
+          "none": 0.9828
+        },
+        "lr_end": 0.0003782169276719
+      },
+      {
+        "epoch": 57,
+        "val_macro_f1": 0.8431048381539967,
+        "val_per_class_f1": {
+          "Center": 0.8879,
+          "Donut": 0.8522,
+          "Edge-Loc": 0.7648,
+          "Edge-Ring": 0.9628,
+          "Loc": 0.7661,
+          "Random": 0.8757,
+          "Scratch": 0.649,
+          "Near-full": 0.8462,
+          "none": 0.9833
+        },
+        "lr_end": 0.00036162426364888414
+      },
+      {
+        "epoch": 58,
+        "val_macro_f1": 0.8200573191564061,
+        "val_per_class_f1": {
+          "Center": 0.8738,
+          "Donut": 0.8793,
+          "Edge-Loc": 0.7295,
+          "Edge-Ring": 0.9279,
+          "Loc": 0.7015,
+          "Random": 0.8605,
+          "Scratch": 0.5858,
+          "Near-full": 0.8462,
+          "none": 0.9761
+        },
+        "lr_end": 0.00034525475122990264
+      },
+      {
+        "epoch": 59,
+        "val_macro_f1": 0.8270604099652298,
+        "val_per_class_f1": {
+          "Center": 0.8739,
+          "Donut": 0.8595,
+          "Edge-Loc": 0.7664,
+          "Edge-Ring": 0.9663,
+          "Loc": 0.712,
+          "Random": 0.8555,
+          "Scratch": 0.5836,
+          "Near-full": 0.8462,
+          "none": 0.9802
+        },
+        "lr_end": 0.0003291307491998959
+      },
+      {
+        "epoch": 60,
+        "val_macro_f1": 0.8404310361463314,
+        "val_per_class_f1": {
+          "Center": 0.8971,
+          "Donut": 0.8793,
+          "Edge-Loc": 0.78,
+          "Edge-Ring": 0.9712,
+          "Loc": 0.7542,
+          "Random": 0.869,
+          "Scratch": 0.5833,
+          "Near-full": 0.8462,
+          "none": 0.9836
+        },
+        "lr_end": 0.00031327428100614435
+      },
+      {
+        "epoch": 61,
+        "val_macro_f1": 0.8496914626321181,
+        "val_per_class_f1": {
+          "Center": 0.9072,
+          "Donut": 0.8966,
+          "Edge-Loc": 0.7855,
+          "Edge-Ring": 0.962,
+          "Loc": 0.7614,
+          "Random": 0.8639,
+          "Scratch": 0.6397,
+          "Near-full": 0.8462,
+          "none": 0.9847
+        },
+        "lr_end": 0.00029770700467688895
+      },
+      {
+        "epoch": 62,
+        "val_macro_f1": 0.8447607954455129,
+        "val_per_class_f1": {
+          "Center": 0.8975,
+          "Donut": 0.8696,
+          "Edge-Loc": 0.7687,
+          "Edge-Ring": 0.9567,
+          "Loc": 0.7809,
+          "Random": 0.8571,
+          "Scratch": 0.6424,
+          "Near-full": 0.8462,
+          "none": 0.9839
+        },
+        "lr_end": 0.00028245018323906927
+      },
+      {
+        "epoch": 63,
+        "val_macro_f1": 0.8348581282099619,
+        "val_per_class_f1": {
+          "Center": 0.8896,
+          "Donut": 0.8739,
+          "Edge-Loc": 0.7486,
+          "Edge-Ring": 0.9562,
+          "Loc": 0.7529,
+          "Random": 0.8655,
+          "Scratch": 0.6,
+          "Near-full": 0.8462,
+          "none": 0.9808
+        },
+        "lr_end": 0.00026752465567558647
+      },
+      {
+        "epoch": 64,
+        "val_macro_f1": 0.8487050987895126,
+        "val_per_class_f1": {
+          "Center": 0.8921,
+          "Donut": 0.8889,
+          "Edge-Loc": 0.7825,
+          "Edge-Ring": 0.9596,
+          "Loc": 0.7725,
+          "Random": 0.8588,
+          "Scratch": 0.6531,
+          "Near-full": 0.8462,
+          "none": 0.9847
+        },
+        "lr_end": 0.00025295080846176004
+      },
+      {
+        "epoch": 65,
+        "val_macro_f1": 0.8492482710628635,
+        "val_per_class_f1": {
+          "Center": 0.9016,
+          "Donut": 0.8718,
+          "Edge-Loc": 0.7771,
+          "Edge-Ring": 0.9588,
+          "Loc": 0.7836,
+          "Random": 0.8706,
+          "Scratch": 0.6492,
+          "Near-full": 0.8462,
+          "none": 0.9845
+        },
+        "lr_end": 0.00023874854771985328
+      },
+      {
+        "epoch": 66,
+        "val_macro_f1": 0.8467096672985867,
+        "val_per_class_f1": {
+          "Center": 0.8934,
+          "Donut": 0.8644,
+          "Edge-Loc": 0.7716,
+          "Edge-Ring": 0.963,
+          "Loc": 0.7604,
+          "Random": 0.8706,
+          "Scratch": 0.6667,
+          "Near-full": 0.8462,
+          "none": 0.9842
+        },
+        "lr_end": 0.00022493727202970592
+      },
+      {
+        "epoch": 67,
+        "val_macro_f1": 0.830101225368685,
+        "val_per_class_f1": {
+          "Center": 0.8794,
+          "Donut": 0.8814,
+          "Edge-Loc": 0.7354,
+          "Edge-Ring": 0.9539,
+          "Loc": 0.7094,
+          "Random": 0.8706,
+          "Scratch": 0.6159,
+          "Near-full": 0.8462,
+          "none": 0.9789
+        },
+        "lr_end": 0.0002115358459326069
+      },
+      {
+        "epoch": 68,
+        "val_macro_f1": 0.8478705968688374,
+        "val_per_class_f1": {
+          "Center": 0.8901,
+          "Donut": 0.8814,
+          "Edge-Loc": 0.7734,
+          "Edge-Ring": 0.9654,
+          "Loc": 0.7686,
+          "Random": 0.8721,
+          "Scratch": 0.649,
+          "Near-full": 0.8462,
+          "none": 0.9846
+        },
+        "lr_end": 0.00019856257416460022
+      },
+      {
+        "epoch": 69,
+        "val_macro_f1": 0.8583154336877954,
+        "val_per_class_f1": {
+          "Center": 0.9002,
+          "Donut": 0.8889,
+          "Edge-Loc": 0.7906,
+          "Edge-Ring": 0.9658,
+          "Loc": 0.7672,
+          "Random": 0.8757,
+          "Scratch": 0.6621,
+          "Near-full": 0.8889,
+          "none": 0.9854
+        },
+        "lr_end": 0.00018603517665441766
+      },
+      {
+        "epoch": 70,
+        "val_macro_f1": 0.8420373510141328,
+        "val_per_class_f1": {
+          "Center": 0.8889,
+          "Donut": 0.8496,
+          "Edge-Loc": 0.7723,
+          "Edge-Ring": 0.9585,
+          "Loc": 0.757,
+          "Random": 0.8772,
+          "Scratch": 0.6447,
+          "Near-full": 0.8462,
+          "none": 0.9839
+        },
+        "lr_end": 0.000173970764320187
+      },
+      {
+        "epoch": 71,
+        "val_macro_f1": 0.8472379172273887,
+        "val_per_class_f1": {
+          "Center": 0.8939,
+          "Donut": 0.8718,
+          "Edge-Loc": 0.7926,
+          "Edge-Ring": 0.9671,
+          "Loc": 0.7618,
+          "Random": 0.8736,
+          "Scratch": 0.6323,
+          "Near-full": 0.8462,
+          "none": 0.986
+        },
+        "lr_end": 0.00016238581569797607
+      },
+      {
+        "epoch": 72,
+        "val_macro_f1": 0.8456577543375592,
+        "val_per_class_f1": {
+          "Center": 0.8924,
+          "Donut": 0.8833,
+          "Edge-Loc": 0.7792,
+          "Edge-Ring": 0.9625,
+          "Loc": 0.7557,
+          "Random": 0.8721,
+          "Scratch": 0.6348,
+          "Near-full": 0.8462,
+          "none": 0.9848
+        },
+        "lr_end": 0.00015129615443409549
+      },
+      {
+        "epoch": 73,
+        "val_macro_f1": 0.8421627065731349,
+        "val_per_class_f1": {
+          "Center": 0.8942,
+          "Donut": 0.8739,
+          "Edge-Loc": 0.7612,
+          "Edge-Ring": 0.9595,
+          "Loc": 0.7715,
+          "Random": 0.8706,
+          "Scratch": 0.6189,
+          "Near-full": 0.8462,
+          "none": 0.9835
+        },
+        "lr_end": 0.00014071692767190003
+      },
+      {
+        "epoch": 74,
+        "val_macro_f1": 0.8453059772165376,
+        "val_per_class_f1": {
+          "Center": 0.894,
+          "Donut": 0.887,
+          "Edge-Loc": 0.7732,
+          "Edge-Ring": 0.9634,
+          "Loc": 0.7574,
+          "Random": 0.8589,
+          "Scratch": 0.6438,
+          "Near-full": 0.8462,
+          "none": 0.984
+        },
+        "lr_end": 0.00013066258536261353
+      },
+      {
+        "epoch": 75,
+        "val_macro_f1": 0.8489542199166371,
+        "val_per_class_f1": {
+          "Center": 0.8953,
+          "Donut": 0.8814,
+          "Edge-Loc": 0.7751,
+          "Edge-Ring": 0.9619,
+          "Loc": 0.7703,
+          "Random": 0.8721,
+          "Scratch": 0.6529,
+          "Near-full": 0.8462,
+          "none": 0.9854
+        },
+        "lr_end": 0.00012114686052843335
+      },
+      {
+        "epoch": 76,
+        "val_macro_f1": 0.8446153027978841,
+        "val_per_class_f1": {
+          "Center": 0.8914,
+          "Donut": 0.8696,
+          "Edge-Loc": 0.7774,
+          "Edge-Ring": 0.9629,
+          "Loc": 0.7583,
+          "Random": 0.881,
+          "Scratch": 0.6302,
+          "Near-full": 0.8462,
+          "none": 0.9847
+        },
+        "lr_end": 0.00011218275050487403
+      },
+      {
+        "epoch": 77,
+        "val_macro_f1": 0.8367045024274447,
+        "val_per_class_f1": {
+          "Center": 0.8943,
+          "Donut": 0.8696,
+          "Edge-Loc": 0.7663,
+          "Edge-Ring": 0.9581,
+          "Loc": 0.761,
+          "Random": 0.8588,
+          "Scratch": 0.6384,
+          "Near-full": 0.8,
+          "none": 0.9839
+        },
+        "lr_end": 0.0001037824991879706
+      },
+      {
+        "epoch": 78,
+        "val_macro_f1": 0.8449354661316427,
+        "val_per_class_f1": {
+          "Center": 0.8947,
+          "Donut": 0.8739,
+          "Edge-Loc": 0.775,
+          "Edge-Ring": 0.9549,
+          "Loc": 0.7547,
+          "Random": 0.8764,
+          "Scratch": 0.6445,
+          "Near-full": 0.8462,
+          "none": 0.9841
+        },
+        "lr_end": 9.59575803105888e-05
+      },
+      {
+        "epoch": 79,
+        "val_macro_f1": 0.8444535585120398,
+        "val_per_class_f1": {
+          "Center": 0.8929,
+          "Donut": 0.8739,
+          "Edge-Loc": 0.7672,
+          "Edge-Ring": 0.9585,
+          "Loc": 0.7548,
+          "Random": 0.8715,
+          "Scratch": 0.6512,
+          "Near-full": 0.8462,
+          "none": 0.9839
+        },
+        "lr_end": 8.871868177068656e-05
+      },
+      {
+        "epoch": 80,
+        "val_macro_f1": 0.8410714607911275,
+        "val_per_class_f1": {
+          "Center": 0.8924,
+          "Donut": 0.8571,
+          "Edge-Loc": 0.7688,
+          "Edge-Ring": 0.9653,
+          "Loc": 0.7507,
+          "Random": 0.8786,
+          "Scratch": 0.6266,
+          "Near-full": 0.8462,
+          "none": 0.9839
+        },
+        "lr_end": 8.207569103293105e-05
+      },
+      {
+        "epoch": 81,
+        "val_macro_f1": 0.8495056505219888,
+        "val_per_class_f1": {
+          "Center": 0.9005,
+          "Donut": 0.8621,
+          "Edge-Loc": 0.7985,
+          "Edge-Ring": 0.9648,
+          "Loc": 0.773,
+          "Random": 0.8824,
+          "Scratch": 0.6316,
+          "Near-full": 0.8462,
+          "none": 0.9865
+        },
+        "lr_end": 7.603768162361076e-05
+      },
+      {
+        "epoch": 82,
+        "val_macro_f1": 0.844002988925878,
+        "val_per_class_f1": {
+          "Center": 0.8907,
+          "Donut": 0.8596,
+          "Edge-Loc": 0.7799,
+          "Edge-Ring": 0.9668,
+          "Loc": 0.7534,
+          "Random": 0.8721,
+          "Scratch": 0.6424,
+          "Near-full": 0.8462,
+          "none": 0.985
+        },
+        "lr_end": 7.061290073729066e-05
+      },
+      {
+        "epoch": 83,
+        "val_macro_f1": 0.8482241458075285,
+        "val_per_class_f1": {
+          "Center": 0.8906,
+          "Donut": 0.8739,
+          "Edge-Loc": 0.7801,
+          "Edge-Ring": 0.9624,
+          "Loc": 0.7609,
+          "Random": 0.88,
+          "Scratch": 0.6555,
+          "Near-full": 0.8462,
+          "none": 0.9844
+        },
+        "lr_end": 6.580875797213597e-05
+      },
+      {
+        "epoch": 84,
+        "val_macro_f1": 0.8508983191985917,
+        "val_per_class_f1": {
+          "Center": 0.8944,
+          "Donut": 0.8793,
+          "Edge-Loc": 0.7934,
+          "Edge-Ring": 0.9615,
+          "Loc": 0.7626,
+          "Random": 0.8824,
+          "Scratch": 0.6531,
+          "Near-full": 0.8462,
+          "none": 0.9853
+        },
+        "lr_end": 6.163181520929261e-05
+      },
+      {
+        "epoch": 85,
+        "val_macro_f1": 0.8486721703640289,
+        "val_per_class_f1": {
+          "Center": 0.8929,
+          "Donut": 0.8718,
+          "Edge-Loc": 0.7862,
+          "Edge-Ring": 0.9625,
+          "Loc": 0.7568,
+          "Random": 0.8837,
+          "Scratch": 0.6529,
+          "Near-full": 0.8462,
+          "none": 0.9851
+        },
+        "lr_end": 5.808777765014665e-05
+      },
+      {
+        "epoch": 86,
+        "val_macro_f1": 0.8453914747099447,
+        "val_per_class_f1": {
+          "Center": 0.8934,
+          "Donut": 0.8571,
+          "Edge-Loc": 0.7858,
+          "Edge-Ring": 0.963,
+          "Loc": 0.7653,
+          "Random": 0.8772,
+          "Scratch": 0.6358,
+          "Near-full": 0.8462,
+          "none": 0.9848
+        },
+        "lr_end": 5.518148602370567e-05
+      },
+      {
+        "epoch": 87,
+        "val_macro_f1": 0.8504807387905894,
+        "val_per_class_f1": {
+          "Center": 0.899,
+          "Donut": 0.8833,
+          "Edge-Loc": 0.7891,
+          "Edge-Ring": 0.962,
+          "Loc": 0.7583,
+          "Random": 0.8764,
+          "Scratch": 0.6553,
+          "Near-full": 0.8462,
+          "none": 0.9847
+        },
+        "lr_end": 5.2916909974745044e-05
+      },
+      {
+        "epoch": 88,
+        "val_macro_f1": 0.8539676306920411,
+        "val_per_class_f1": {
+          "Center": 0.9,
+          "Donut": 0.8644,
+          "Edge-Loc": 0.796,
+          "Edge-Ring": 0.9664,
+          "Loc": 0.7634,
+          "Random": 0.8902,
+          "Scratch": 0.6737,
+          "Near-full": 0.8462,
+          "none": 0.9855
+        },
+        "lr_end": 5.129714264175069e-05
+      },
+      {
+        "epoch": 89,
+        "val_macro_f1": 0.8474519704643759,
+        "val_per_class_f1": {
+          "Center": 0.8969,
+          "Donut": 0.8644,
+          "Edge-Loc": 0.7846,
+          "Edge-Ring": 0.9629,
+          "Loc": 0.7711,
+          "Random": 0.8721,
+          "Scratch": 0.6441,
+          "Near-full": 0.8462,
+          "none": 0.9848
+        },
+        "lr_end": 5.0324396432064125e-05
+      },
+      {
+        "epoch": 90,
+        "val_macro_f1": 0.8449728651683448,
+        "val_per_class_f1": {
+          "Center": 0.8962,
+          "Donut": 0.8644,
+          "Edge-Loc": 0.7744,
+          "Edge-Ring": 0.9643,
+          "Loc": 0.7513,
+          "Random": 0.88,
+          "Scratch": 0.6441,
+          "Near-full": 0.8462,
+          "none": 0.984
+        },
+        "lr_end": 5e-05
+      }
+    ],
+    "last_path": "C:\\Users\\annan\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\umm\\runs\\y16\\ver3ft_resnet18_K4_wc_lab0_s1_last.pt",
+    "last_epoch": 90,
+    "last_val": {
+      "all": {
+        "macro_f1": 0.8449728651683448,
+        "weighted_f1": 0.9661931598735872,
+        "acc": 0.9646718704827985,
+        "per_class_f1": {
+          "Center": 0.8962,
+          "Donut": 0.8644,
+          "Edge-Loc": 0.7744,
+          "Edge-Ring": 0.9643,
+          "Loc": 0.7513,
+          "Random": 0.88,
+          "Scratch": 0.6441,
+          "Near-full": 0.8462,
+          "none": 0.984
+        },
+        "confusion": [
+          [
+            397,
+            3,
+            2,
+            1,
+            8,
+            1,
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            51,
+            0,
+            0,
+            3,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            441,
+            17,
+            17,
+            3,
+            2,
+            0,
+            38
+          ],
+          [
+            1,
+            0,
+            15,
+            946,
+            0,
+            0,
+            0,
+            0,
+            6
+          ],
+          [
+            10,
+            5,
+            18,
+            0,
+            284,
+            0,
+            11,
+            0,
+            31
+          ],
+          [
+            2,
+            1,
+            2,
+            1,
+            2,
+            77,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            9,
+            0,
+            95,
+            0,
+            14
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            11,
+            0
+          ],
+          [
+            45,
+            2,
+            140,
+            29,
+            74,
+            4,
+            67,
+            0,
+            14382
+          ]
+        ]
+      },
+      "small_lt1200": {
+        "n": 12673,
+        "macro_f1": 0.8217129417611359,
+        "scratch_f1": 0.5349,
+        "s_to_none": 8,
+        "none_to_s": 52
+      },
+      "large_ge1200": {
+        "n": 4622,
+        "macro_f1": 0.8375670896412241,
+        "scratch_f1": 0.7967,
+        "s_to_none": 6,
+        "none_to_s": 15
+      }
+    },
+    "val_probs_path": "C:\\Users\\annan\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\umm\\runs\\y16\\ver3ft_resnet18_K4_wc_lab0_s1_valprobs.npz"
+  }
+}

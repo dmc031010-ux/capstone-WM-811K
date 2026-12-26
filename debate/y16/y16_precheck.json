@@ -1,0 +1,117 @@
+{
+  "const_equals_orig": {
+    "n_loss_orig": 56,
+    "n_loss_new": 56,
+    "orig_stopped_before_test": true,
+    "new_stopped": false,
+    "first30_max_abs_diff": 0.0,
+    "all_steps_max_abs_diff": 0.0,
+    "best_weights_max_abs_diff": 0.0,
+    "loss_first3": [
+      2.335254192352295,
+      2.074824094772339,
+      1.942291021347046
+    ],
+    "ok": true
+  },
+  "lr": {
+    "steps_per_epoch": 28,
+    "y11_source_lines_found": true,
+    "rows": [
+      {
+        "epoch": 1,
+        "step": 0,
+        "new": 0.1,
+        "y11": 0.1
+      },
+      {
+        "epoch": 1,
+        "step": 27,
+        "new": 0.2735714285714286,
+        "y11": 0.2735714285714286
+      },
+      {
+        "epoch": 5,
+        "step": 112,
+        "new": 0.8200000000000001,
+        "y11": 0.8200000000000001
+      },
+      {
+        "epoch": 5,
+        "step": 139,
+        "new": 0.9935714285714285,
+        "y11": 0.9935714285714285
+      },
+      {
+        "epoch": 45,
+        "step": 1232,
+        "new": 0.5862746278518466,
+        "y11": 0.5862746278518466
+      },
+      {
+        "epoch": 45,
+        "step": 1259,
+        "new": 0.5694517562500535,
+        "y11": 0.5694517562500535
+      },
+      {
+        "epoch": 90,
+        "step": 2492,
+        "new": 0.05032439643206412,
+        "y11": 0.05032439643206412
+      },
+      {
+        "epoch": 90,
+        "step": 2519,
+        "new": 0.050000413818004553,
+        "y11": 0.050000413818004553
+      }
+    ],
+    "optimizer_lr_first_step": {
+      "1": 0.0001,
+      "5": 0.0008200000000000001,
+      "45": 0.0005862746278518466,
+      "90": 5.0324396432064125e-05
+    },
+    "max_abs_diff": 0.0,
+    "ok": true
+  },
+  "warmcos_2ep": {
+    "n_steps": 56,
+    "finite": true,
+    "loss_first": 2.335254192352295,
+    "loss_last": 0.5656483173370361,
+    "history_lr_end": [
+      0.00028000000000000003,
+      0.00046000000000000007
+    ],
+    "val_macro": [
+      0.355431388371776,
+      0.5087994878218867
+    ],
+    "files_exist": [
+      true,
+      true
+    ],
+    "probs_shapes": [
+      [
+        17295,
+        9
+      ],
+      [
+        17295,
+        9
+      ]
+    ],
+    "no_test_fields": true,
+    "ok": true
+  },
+  "worktree_status": {
+    "lines": [
+      " M scripts/eval_ver3_ft.py",
+      "?? scripts/m6v_ft_only.py"
+    ],
+    "ok": true
+  },
+  "all_ok": true
+}

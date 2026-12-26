@@ -1,0 +1,220 @@
+diff --git a/scripts/eval_ver3_ft.py b/scripts/eval_ver3_ft.py
+index 12637a6..3bad9ad 100644
+--- a/scripts/eval_ver3_ft.py
++++ b/scripts/eval_ver3_ft.py
+@@ -38,6 +38,20 @@ from wafer.data import NUM_CLASSES, WM811K
+ from wafer.engine import BalancedSampler, set_seed
+ 
+ 
++def make_warmcos_lambda(steps: int, epochs: int, warmup_epochs: int = 5):
++    """y16: wafer/selfsup.py::finetune 의 warmup + cosine (y11) 과 같은 식. step 단위, warmup 0.1→1, 이후 cosine 으로 0.05 까지 한 번."""
++    total_steps = steps * epochs
++    warmup_steps = warmup_epochs * steps
++
++    def _lr_lambda(k):
++        if k < warmup_steps:
++            return 0.1 + 0.9 * (k / max(1, warmup_steps))
++        progress = (k - warmup_steps) / max(1, total_steps - warmup_steps)
++        return 0.05 + 0.95 * 0.5 * (1.0 + math.cos(math.pi * min(1.0, progress)))
++
++    return _lr_lambda
++
++
+ def run_ver3_ft_one(
+     name: str,
+     backbone: str,
+@@ -54,7 +68,11 @@ def run_ver3_ft_one(
+     lr: float = 1e-3,
+     wd: float = 3e-4,
+     seed: int = 0,
++    schedule: str = "const",
++    no_test: bool = False,
++    save_extra: bool = False,
+ ):
++    assert schedule in ("const", "warmcos")
+     set_seed(seed)
+     if backbone == "resnet18":
+         model = _build_resnet18_encoder(num_classes=NUM_CLASSES).to(device)
+@@ -81,12 +99,14 @@ def run_ver3_ft_one(
+     use_amp = device.type == "cuda"
+     amp_dtype = _select_amp_dtype(device) if backbone != "resnet18" else torch.float16
+     scaler = torch.amp.GradScaler(enabled=(use_amp and amp_dtype == torch.float16))
++    sched = torch.optim.lr_scheduler.LambdaLR(opt, make_warmcos_lambda(steps, epochs)) if schedule == "warmcos" else None
+     sampler = BalancedSampler(y_lab, seed, power=0.0)
+ 
+     os.makedirs(out_dir, exist_ok=True)
+     best_path = os.path.join(out_dir, f"ver3ft_{name}_s{seed}_best.pt")
+     best_val_f1 = -1.0
+     best_ep = 0
++    history = []
+     t0 = time.time()
+ 
+     print(
+@@ -116,10 +136,16 @@ def run_ver3_ft_one(
+             else:
+                 loss.backward()
+                 opt.step()
++            if sched is not None:
++                sched.step()
+             tot += float(loss.item())
+ 
+         val_probs = predict_probs(model, ds, ds.val, device)
+         val_m = compute_metrics(ds.labels[ds.val], val_probs)
++        history.append({"epoch": ep, "val_macro_f1": float(val_m["macro_f1"]),
++                        "val_per_class_f1": {k: float(v) for k, v in val_m["per_class_f1"].items()}})
++        if schedule != "const":
++            history[-1]["lr_end"] = float(opt.param_groups[0]["lr"])
+         if val_m["macro_f1"] > best_val_f1:
+             best_val_f1 = val_m["macro_f1"]
+             best_ep = ep
+@@ -134,8 +160,33 @@ def run_ver3_ft_one(
+             )
+ 
+     ft_sec = time.time() - t0
++    extra = {}
++    if save_extra:
++        # y16: 마지막 epoch 모델과 val 예측 확률 (마지막 epoch) 저장
++        last_path = os.path.join(out_dir, f"ver3ft_{name}_s{seed}_last.pt")
++        torch.save(model.state_dict(), last_path)
++        val_probs_last = val_probs
++        extra = {"last_path": last_path, "last_epoch": epochs, "last_val": _stratify(ds.labels[ds.val], val_probs_last, dies_val)}
+     model.load_state_dict(torch.load(best_path, map_location=device, weights_only=True))
+     val_probs = predict_probs(model, ds, ds.val, device)
++    if save_extra:
++        probs_path = os.path.join(out_dir, f"ver3ft_{name}_s{seed}_valprobs.npz")
++        np.savez_compressed(probs_path, val_idx=np.asarray(ds.val), best=val_probs, last=val_probs_last, best_epoch=best_ep)
++        extra["val_probs_path"] = probs_path
++    if no_test:
++        # y16: test 추론·집계를 하지 않는다
++        scales, _ = optimize_class_scales(val_probs, ds.labels[ds.val])
++        val_strat = _stratify(ds.labels[ds.val], val_probs, dies_val)
++        val_tuned_strat = _stratify(ds.labels[ds.val], val_probs, dies_val, scales=scales)
++        lat_ms = benchmark_latency_ms(model, device)
++        va = val_strat["all"]
++        print(f"[DONE ver3-FT:{name}] sec={ft_sec:.1f}s ms={lat_ms:.4f} | Val={va['macro_f1']:.4f} (S={va['per_class_f1']['Scratch']:.4f}) | no_test", flush=True)
++        return {
++            "name": name, "backbone": backbone, "preset": preset, "enc_ckpt": enc_ckpt,
++            "params": sum(p.numel() for p in model.parameters()), "ft_sec": round(ft_sec, 1), "ms_per_wafer": round(lat_ms, 5),
++            "schedule": schedule, "no_test": True, "best_epoch": best_ep, "val": val_strat, "val_tuned": val_tuned_strat,
++            "scales": [float(s) for s in scales], "history": history, **extra,
++        }
+     test_probs = predict_probs(model, ds, ds.test, device)
+     scales, _ = optimize_class_scales(val_probs, ds.labels[ds.val])
+     val_strat = _stratify(ds.labels[ds.val], val_probs, dies_val)
+@@ -168,6 +219,7 @@ def run_ver3_ft_one(
+         "test_argmax": test_strat,
+         "test_tuned": test_tuned_strat,
+         "scales": [float(s) for s in scales],
++        "history": history,
+     }
+ 
+ 
+diff --git a/scripts/m6v_ft_only.py b/scripts/m6v_ft_only.py
+new file mode 100644
+index 0000000..65da17d
+--- /dev/null
++++ b/scripts/m6v_ft_only.py
+@@ -0,0 +1,103 @@
++"""M6 verification: FT-only runner on an existing encoder via run_ver3_ft_one (no SSL, no frozen probe/geometry).
++
++Used for the common-FT baselines S_e / K4_e (debate/m6-verify 03 C1).
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import os
++import sys
++import time
++
++import numpy as np
++import torch
++
++REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++if REPO_ROOT not in sys.path:
++    sys.path.insert(0, REPO_ROOT)
++
++from scripts.eval_ver3_ft import run_ver3_ft_one
++from scripts.run_spwnet_v2_ssl import _resolve_dies_path
++from wafer.data import WM811K
++
++
++def main():
++    p = argparse.ArgumentParser()
++    p.add_argument("--cache", required=True)
++    p.add_argument("--dies", default=None)
++    p.add_argument("--enc_path", required=True)
++    p.add_argument("--frac", type=float, default=0.05)
++    p.add_argument("--seed", type=int, required=True, help="FT seed")
++    p.add_argument("--label_seed", type=int, required=True)
++    p.add_argument("--ft_epochs", type=int, default=90)
++    p.add_argument("--tag", required=True)
++    p.add_argument("--out", required=True)
++    p.add_argument("--schedule", choices=["const", "warmcos"], default="const", help="y16: FT 학습률 스케줄")
++    p.add_argument("--no_test", action="store_true", help="y16: test 추론·집계 생략")
++    p.add_argument("--save_extra", action="store_true", help="y16: 마지막 epoch 모델·val 예측 확률 (best, 마지막) 저장")
++    args = p.parse_args()
++
++    if not os.path.exists(args.enc_path):
++        sys.exit(f"--enc_path not found: {args.enc_path}")
++    if os.path.exists(args.out):
++        sys.exit(f"--out already exists: {args.out}")
++
++    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
++    if device.type == "cuda":
++        torch.backends.cuda.matmul.allow_tf32 = True
++        torch.backends.cudnn.allow_tf32 = True
++        torch.backends.cudnn.benchmark = True
++
++    ds = WM811K(args.cache, size=96, split_seed=0)
++    lab_idx = ds.labeled_subset(args.frac, args.label_seed)
++    dies_path = _resolve_dies_path(args.cache, args.dies)
++    dies_all = np.load(dies_path)[:, 2] if dies_path else None
++    dies_val = dies_all[ds.val] if dies_all is not None else None
++    dies_test = dies_all[ds.test] if (dies_all is not None and not args.no_test) else None  # y16 02 C5: no_test 면 test 인덱스 안 씀
++
++    out_dir = os.path.dirname(os.path.abspath(args.out))
++    os.makedirs(out_dir, exist_ok=True)
++    t0 = time.time()
++    ft_res = run_ver3_ft_one(
++        name=f"resnet18_{args.tag}",
++        backbone="resnet18",
++        preset=None,
++        enc_ckpt=args.enc_path,
++        ds=ds,
++        lab_idx=lab_idx,
++        dies_val=dies_val,
++        dies_test=dies_test,
++        device=device,
++        out_dir=out_dir,
++        epochs=args.ft_epochs,
++        batch_size=256,
++        lr=1e-3,
++        wd=3e-4,
++        seed=args.seed,
++        schedule=args.schedule,
++        no_test=args.no_test,
++        save_extra=args.save_extra,
++    )
++    summary = {
++        "runner": "m6v_ft_only",
++        "tag": args.tag,
++        "ft_recipe": "exact_ver3_simclr_ft",
++        "frac": args.frac,
++        "seed": args.seed,
++        "label_seed": args.label_seed,
++        "n_labeled": int(len(lab_idx)),
++        "ft_epochs": args.ft_epochs,
++        "schedule": args.schedule,
++        "no_test": args.no_test,
++        "enc_ckpt": args.enc_path,
++        "total_sec": round(time.time() - t0, 1),
++        "ft": ft_res,
++    }
++    with open(args.out, "w", encoding="utf-8") as fh:
++        json.dump(summary, fh, indent=2)
++    print(f"[saved] {args.out}", flush=True)
++
++
++if __name__ == "__main__":
++    main()

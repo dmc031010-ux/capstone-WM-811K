@@ -1,0 +1,9 @@
+[ver3-FT:resnet18_S_wc_lab0] loaded C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed1/simclr_random_cut_e50.pt (missing=2, unexpected=0)
+=== [ver3-FT:resnet18_S_wc_lab0] backbone=resnet18 preset=None ep=90 B=256 lr=0.001 wd=0.0003 pow=0.0 aug=rotate_only head=flat dtype=float16 ===
+  ep=15/90 loss=0.0752 val_macro=0.7847 best=0.7989@10 S_F1=0.4636 S->n=20 n->S=89
+  ep=30/90 loss=0.0347 val_macro=0.8008 best=0.8176@26 S_F1=0.5000 S->n=31 n->S=60
+  ep=45/90 loss=0.0216 val_macro=0.8061 best=0.8218@35 S_F1=0.5105 S->n=22 n->S=71
+  ep=60/90 loss=0.0112 val_macro=0.8326 best=0.8370@57 S_F1=0.5489 S->n=26 n->S=54
+  ep=75/90 loss=0.0068 val_macro=0.8386 best=0.8408@71 S_F1=0.5693 S->n=24 n->S=43
+  ep=90/90 loss=0.0058 val_macro=0.8272 best=0.8409@81 S_F1=0.5547 S->n=25 n->S=46
+[saved] C:/Users/annan/OneDrive/바탕 화면/umm/runs/y16/S_wc_lab0_s1_eval.json
