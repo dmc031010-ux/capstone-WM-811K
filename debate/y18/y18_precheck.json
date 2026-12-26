@@ -1,0 +1,157 @@
+{
+ "sig finite": {
+  "ok": true,
+  "shape": [
+   24214,
+   7
+  ],
+  "n_lab": 6919,
+  "n_val": 17295
+ },
+ "hand m1 대각 2칩 + 외딴 1칩": {
+  "ok": true,
+  "got": [
+   1.098612,
+   0.693147,
+   1.098612,
+   -1.909543,
+   0.666667,
+   1.404041,
+   3.218876
+  ],
+  "max_abs_diff": 0.0
+ },
+ "hand m2 불량 없음": {
+  "ok": true,
+  "got": [
+   0.0,
+   0.0,
+   0.0,
+   -2.890372,
+   0.0,
+   0.0,
+   2.772589
+  ],
+  "max_abs_diff": 0.0
+ },
+ "hand m3 모서리 밖 + 4칩 선 + 외딴 2칩": {
+  "ok": true,
+  "got": [
+   1.609438,
+   0.693147,
+   1.609438,
+   -1.58045,
+   0.666667,
+   1.529152,
+   3.465736
+  ],
+  "max_abs_diff": 0.0
+ },
+ "down_grid restores 7x5": {
+  "ok": true
+ },
+ "sig idx = lab + val": {
+  "ok": true,
+  "n": 24214
+ },
+ "order: 30 wafers recomputed one by one": {
+  "ok": true,
+  "max_abs_diff": 0.0
+ },
+ "val part == sig.py sig.npy": {
+  "ok": true,
+  "max_abs_diff": 0.0
+ },
+ "dies_vs_grid_valid": {
+  "ok": true,
+  "n_small": 1995,
+  "n_equal": 1995,
+  "rel_diff_median": 0.0,
+  "rel_diff_max": 0.0,
+  "n_big_gt96": 126
+ },
+ "feature ranges (lab+val)": {
+  "ok": true,
+  "min": [
+   0.6931,
+   0.0,
+   0.6931,
+   -4.9689,
+   0.017,
+   0.0839,
+   6.1399
+  ],
+  "max": [
+   7.5771,
+   6.4862,
+   4.5747,
+   -0.0013,
+   1.0,
+   32.3952,
+   9.9679
+  ]
+ },
+ "off == umm_y16 (56 step loss, best weights)": {
+  "ok": true,
+  "n": 56,
+  "first30_max": 0.0,
+  "all_max": 0.0,
+  "weights_max": 0.0,
+  "loss_first3": [
+   2.335254192352295,
+   2.32234525680542,
+   2.3197999000549316
+  ]
+ },
+ "on: first forward logits == off": {
+  "ok": true,
+  "loss0_on": 2.335254192352295,
+  "loss0_off": 2.335254192352295,
+  "loss1_on": 2.3214197158813477,
+  "loss1_off": 2.32234525680542
+ },
+ "on: RNG state at sampler == off": {
+  "ok": true
+ },
+ "on: MLP params 9x... ": {
+  "ok": true,
+  "sig": {
+   "k": 7,
+   "hidden": 32,
+   "init_seed": 1000,
+   "mlp_params": 553
+  }
+ },
+ "2 epoch trial (A, benchmark)": {
+  "ok": true,
+  "loss_first": 2.3352444171905518,
+  "loss_last": 0.5530007481575012,
+  "val_macro": [
+   0.36695778411606433,
+   0.5067614629189001
+  ],
+  "lr_end": [
+   0.00028000000000000003,
+   0.00046000000000000007
+  ]
+ },
+ "B table (7 cols, 0,1,2,4,5 zeroed)": {
+  "ok": true,
+  "mean36": [
+   -2.30613909441468,
+   6.777747899034722
+  ],
+  "std36": [
+   0.6071070504305749,
+   0.5113615530691459
+  ]
+ },
+ "umm_y18 status": {
+  "ok": true,
+  "lines": [
+   " M scripts/eval_ver3_ft.py",
+   "?? scripts/m6v_ft_only.py"
+  ]
+ },
+ "all_ok": true
+}

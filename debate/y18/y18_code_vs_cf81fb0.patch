@@ -1,0 +1,346 @@
+diff --git a/scripts/eval_ver3_ft.py b/scripts/eval_ver3_ft.py
+index 12637a6..6db0bc6 100644
+--- a/scripts/eval_ver3_ft.py
++++ b/scripts/eval_ver3_ft.py
+@@ -38,6 +38,20 @@ from wafer.data import NUM_CLASSES, WM811K
+ from wafer.engine import BalancedSampler, set_seed
+ 
+ 
++def make_warmcos_lambda(steps: int, epochs: int, warmup_epochs: int = 5):
++    """y16: wafer/selfsup.py::finetune 의 warmup + cosine (y11) 과 같은 식. step 단위, warmup 0.1→1, 이후 cosine 으로 0.05 까지 한 번."""
++    total_steps = steps * epochs
++    warmup_steps = warmup_epochs * steps
++
++    def _lr_lambda(k):
++        if k < warmup_steps:
++            return 0.1 + 0.9 * (k / max(1, warmup_steps))
++        progress = (k - warmup_steps) / max(1, total_steps - warmup_steps)
++        return 0.05 + 0.95 * 0.5 * (1.0 + math.cos(math.pi * min(1.0, progress)))
++
++    return _lr_lambda
++
++
+ def run_ver3_ft_one(
+     name: str,
+     backbone: str,
+@@ -54,7 +68,15 @@ def run_ver3_ft_one(
+     lr: float = 1e-3,
+     wd: float = 3e-4,
+     seed: int = 0,
++    schedule: str = "const",
++    no_test: bool = False,
++    save_extra: bool = False,
++    sig: dict | None = None,
+ ):
++    """y18: sig = {"table": float32 [len(ds.labels), k] (정규화된 웨이퍼 숫자, 라벨 5%·val 행만 유효), "valid": bool [len(ds.labels)],
++    "hidden": 32, "init_seed": int}. None 이면 y16 과 같은 경로. 켜면 logits = 기존 fc(512) + MLP(숫자 → hidden → 9, ReLU), 마지막 층 0 시작."""
++    assert schedule in ("const", "warmcos")
++    assert sig is None or (no_test and backbone == "resnet18"), "y18: sig 는 --no_test, resnet18 에서만"
+     set_seed(seed)
+     if backbone == "resnet18":
+         model = _build_resnet18_encoder(num_classes=NUM_CLASSES).to(device)
+@@ -75,18 +97,53 @@ def run_ver3_ft_one(
+             missing, unexpected = model.load_state_dict(bb_sd, strict=False)
+             print(f"[ver3-FT:{name}] loaded {enc_ckpt} (missing={len(missing)}, unexpected={len(unexpected)})", flush=True)
+ 
++    sig_mlp = sig_t = None
++    if sig is not None:
++        # y18: MLP 초기화가 전역 난수 순서를 바꾸지 않도록 난수를 분기해서 만든다. manual_seed 는 CUDA 난수도 바꾸므로 CPU·모든 CUDA 장치 상태를 저장·복원
++        valid = np.asarray(sig["valid"], dtype=bool)
++        assert valid[lab_idx].all() and valid[np.asarray(ds.val)].all(), "sig table must cover lab_idx and val"
++        tab = np.asarray(sig["table"], dtype=np.float32)
++        assert np.isfinite(tab[valid]).all()
++        with torch.random.fork_rng(devices=list(range(torch.cuda.device_count()))):
++            torch.manual_seed(int(sig["init_seed"]))
++            sig_mlp = torch.nn.Sequential(torch.nn.Linear(tab.shape[1], int(sig["hidden"])), torch.nn.ReLU(),
++                                          torch.nn.Linear(int(sig["hidden"]), NUM_CLASSES))
++        torch.nn.init.zeros_(sig_mlp[2].weight); torch.nn.init.zeros_(sig_mlp[2].bias)
++        sig_mlp = sig_mlp.to(device)
++        sig_t = torch.from_numpy(np.where(valid[:, None], tab, 0.0).astype(np.float32)).to(device)
++        print(f"[ver3-FT:{name}] sig MLP on: k={tab.shape[1]} hidden={sig['hidden']} init_seed={sig['init_seed']}", flush=True)
++
++    def _sig_logits(idx_np):
++        return sig_mlp(sig_t[torch.as_tensor(np.asarray(idx_np), device=device, dtype=torch.long)])
++
++    def _predict(idx):
++        if sig_mlp is None:
++            return predict_probs(model, ds, idx, device)
++        model.eval(); sig_mlp.eval(); out = []
++        with torch.no_grad():
++            for i in range(0, len(idx), 1024):
++                b = idx[i:i + 1024]
++                xb = wmodels.to_input(ds.fetch(b, device))
++                with torch.amp.autocast("cuda", dtype=torch.float16, enabled=device.type == "cuda"):
++                    lg = model(xb).float()
++                out.append(F.softmax(lg + _sig_logits(b), dim=1).cpu().numpy())
++        return np.concatenate(out, axis=0)
++
+     y_lab = ds.labels[lab_idx]
+     steps = math.ceil(len(lab_idx) / batch_size)
+-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
++    opt = torch.optim.AdamW(model.parameters() if sig_mlp is None else list(model.parameters()) + list(sig_mlp.parameters()),
++                            lr=lr, weight_decay=wd)
+     use_amp = device.type == "cuda"
+     amp_dtype = _select_amp_dtype(device) if backbone != "resnet18" else torch.float16
+     scaler = torch.amp.GradScaler(enabled=(use_amp and amp_dtype == torch.float16))
++    sched = torch.optim.lr_scheduler.LambdaLR(opt, make_warmcos_lambda(steps, epochs)) if schedule == "warmcos" else None
+     sampler = BalancedSampler(y_lab, seed, power=0.0)
+ 
+     os.makedirs(out_dir, exist_ok=True)
+     best_path = os.path.join(out_dir, f"ver3ft_{name}_s{seed}_best.pt")
+     best_val_f1 = -1.0
+     best_ep = 0
++    history = []
+     t0 = time.time()
+ 
+     print(
+@@ -96,6 +153,8 @@ def run_ver3_ft_one(
+     )
+     for ep in range(1, epochs + 1):
+         model.train()
++        if sig_mlp is not None:
++            sig_mlp.train()
+         tot = 0.0
+         for _ in range(steps):
+             li = lab_idx[sampler(batch_size)]
+@@ -106,6 +165,8 @@ def run_ver3_ft_one(
+             opt.zero_grad(set_to_none=True)
+             with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=use_amp):
+                 logits = model(xin).float()
++            if sig_mlp is not None:
++                logits = logits + _sig_logits(li)  # y18: float32, autocast 밖
+             loss = F.cross_entropy(logits, yl)
+             if not torch.isfinite(loss):
+                 raise RuntimeError(f"[ver3-FT:{name}] non-finite loss at ep={ep}: {loss.item()}")
+@@ -116,14 +177,22 @@ def run_ver3_ft_one(
+             else:
+                 loss.backward()
+                 opt.step()
++            if sched is not None:
++                sched.step()
+             tot += float(loss.item())
+ 
+-        val_probs = predict_probs(model, ds, ds.val, device)
++        val_probs = _predict(ds.val)
+         val_m = compute_metrics(ds.labels[ds.val], val_probs)
++        history.append({"epoch": ep, "val_macro_f1": float(val_m["macro_f1"]),
++                        "val_per_class_f1": {k: float(v) for k, v in val_m["per_class_f1"].items()}})
++        if schedule != "const":
++            history[-1]["lr_end"] = float(opt.param_groups[0]["lr"])
+         if val_m["macro_f1"] > best_val_f1:
+             best_val_f1 = val_m["macro_f1"]
+             best_ep = ep
+             torch.save(model.state_dict(), best_path)
++            if sig_mlp is not None:
++                torch.save(sig_mlp.state_dict(), best_path.replace("_best.pt", "_best_sigmlp.pt"))
+         if ep % 15 == 0 or ep == epochs:
+             cm = val_m["confusion"]
+             print(
+@@ -134,8 +203,39 @@ def run_ver3_ft_one(
+             )
+ 
+     ft_sec = time.time() - t0
++    extra = {}
++    if save_extra:
++        # y16: 마지막 epoch 모델과 val 예측 확률 (마지막 epoch) 저장
++        last_path = os.path.join(out_dir, f"ver3ft_{name}_s{seed}_last.pt")
++        torch.save(model.state_dict(), last_path)
++        val_probs_last = val_probs
++        extra = {"last_path": last_path, "last_epoch": epochs, "last_val": _stratify(ds.labels[ds.val], val_probs_last, dies_val)}
++        if sig_mlp is not None:
++            torch.save(sig_mlp.state_dict(), last_path.replace("_last.pt", "_last_sigmlp.pt"))
+     model.load_state_dict(torch.load(best_path, map_location=device, weights_only=True))
+-    val_probs = predict_probs(model, ds, ds.val, device)
++    if sig_mlp is not None:
++        sig_mlp.load_state_dict(torch.load(best_path.replace("_best.pt", "_best_sigmlp.pt"), map_location=device, weights_only=True))
++        extra["sig"] = {"k": int(sig_t.shape[1]), "hidden": int(sig["hidden"]), "init_seed": int(sig["init_seed"]),
++                        "mlp_params": sum(p.numel() for p in sig_mlp.parameters())}
++    val_probs = _predict(ds.val)
++    if save_extra:
++        probs_path = os.path.join(out_dir, f"ver3ft_{name}_s{seed}_valprobs.npz")
++        np.savez_compressed(probs_path, val_idx=np.asarray(ds.val), best=val_probs, last=val_probs_last, best_epoch=best_ep)
++        extra["val_probs_path"] = probs_path
++    if no_test:
++        # y16: test 추론·집계를 하지 않는다
++        scales, _ = optimize_class_scales(val_probs, ds.labels[ds.val])
++        val_strat = _stratify(ds.labels[ds.val], val_probs, dies_val)
++        val_tuned_strat = _stratify(ds.labels[ds.val], val_probs, dies_val, scales=scales)
++        lat_ms = benchmark_latency_ms(model, device)
++        va = val_strat["all"]
++        print(f"[DONE ver3-FT:{name}] sec={ft_sec:.1f}s ms={lat_ms:.4f} | Val={va['macro_f1']:.4f} (S={va['per_class_f1']['Scratch']:.4f}) | no_test", flush=True)
++        return {
++            "name": name, "backbone": backbone, "preset": preset, "enc_ckpt": enc_ckpt,
++            "params": sum(p.numel() for p in model.parameters()), "ft_sec": round(ft_sec, 1), "ms_per_wafer": round(lat_ms, 5),
++            "schedule": schedule, "no_test": True, "best_epoch": best_ep, "val": val_strat, "val_tuned": val_tuned_strat,
++            "scales": [float(s) for s in scales], "history": history, **extra,
++        }
+     test_probs = predict_probs(model, ds, ds.test, device)
+     scales, _ = optimize_class_scales(val_probs, ds.labels[ds.val])
+     val_strat = _stratify(ds.labels[ds.val], val_probs, dies_val)
+@@ -168,6 +268,7 @@ def run_ver3_ft_one(
+         "test_argmax": test_strat,
+         "test_tuned": test_tuned_strat,
+         "scales": [float(s) for s in scales],
++        "history": history,
+     }
+ 
+ 
+diff --git a/scripts/m6v_ft_only.py b/scripts/m6v_ft_only.py
+new file mode 100644
+index 0000000..d137779
+--- /dev/null
++++ b/scripts/m6v_ft_only.py
+@@ -0,0 +1,153 @@
++"""M6 verification: FT-only runner on an existing encoder via run_ver3_ft_one (no SSL, no frozen probe/geometry).
++
++Used for the common-FT baselines S_e / K4_e (debate/m6-verify 03 C1).
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import os
++import sys
++import time
++
++import numpy as np
++import torch
++
++REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++if REPO_ROOT not in sys.path:
++    sys.path.insert(0, REPO_ROOT)
++
++from scripts.eval_ver3_ft import run_ver3_ft_one
++from scripts.run_spwnet_v2_ssl import _resolve_dies_path
++from wafer.data import WM811K
++
++
++def build_sig(path, cols_str, hidden, ds, lab_idx, seed, zero_cols_str=None):
++    """y18: 웨이퍼 숫자 npz → 정규화 표. 숫자는 라벨 5%·val 에서만 계산됨. 평균·표준편차는 라벨 5% 행만으로 (ddof=0).
++    zero_cols_str (02 C3): 정규화 뒤 0 으로 고정할 열 번호 (B 대조군을 7입력으로 두어 MLP 초기화를 A 와 맞춤)."""
++    import hashlib
++    z = np.load(path)
++    cols = [int(c) for c in cols_str.split(",")]
++    idx, Fr = np.asarray(z["idx"], dtype=np.int64), np.asarray(z["F"], dtype=np.float64)[:, cols]
++    if len(np.unique(idx)) != len(idx):
++        raise ValueError("--sig_feats idx has duplicates")
++    pos = np.full(len(ds.labels), -1, dtype=np.int64); pos[idx] = np.arange(len(idx))
++    need = np.concatenate([lab_idx, np.asarray(ds.val)])
++    if (pos[need] < 0).any():
++        raise ValueError(f"--sig_feats does not cover lab_idx/val: {int((pos[need] < 0).sum())} missing")
++    if not np.isfinite(Fr).all():
++        raise ValueError("--sig_feats has non-finite values")
++    L = Fr[pos[lab_idx]]
++    mu, sd = L.mean(0), L.std(0)
++    if (sd <= 0).any():
++        raise ValueError(f"--sig_feats zero std on labeled rows: cols {np.asarray(cols)[sd <= 0].tolist()}")
++    valid = pos >= 0
++    table = np.zeros((len(ds.labels), len(cols)), dtype=np.float32)
++    table[valid] = ((Fr[pos[valid]] - mu) / sd).astype(np.float32)
++    zero = [int(c) for c in zero_cols_str.split(",")] if zero_cols_str else []
++    if any(c not in cols for c in zero):
++        raise ValueError(f"--sig_zero_cols must be a subset of --sig_cols: {zero}")
++    for c in zero:
++        table[:, cols.index(c)] = 0.0
++    sig = {"table": table, "valid": valid, "hidden": int(hidden), "init_seed": 1000 + int(seed)}
++    meta = {"sig_feats": path, "sig_sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(), "sig_cols": cols, "sig_zero_cols": zero,
++            "sig_hidden": int(hidden), "sig_mean": mu.tolist(), "sig_std": sd.tolist(), "sig_init_seed": 1000 + int(seed)}
++    return sig, meta
++
++
++def main():
++    p = argparse.ArgumentParser()
++    p.add_argument("--cache", required=True)
++    p.add_argument("--dies", default=None)
++    p.add_argument("--enc_path", required=True)
++    p.add_argument("--frac", type=float, default=0.05)
++    p.add_argument("--seed", type=int, required=True, help="FT seed")
++    p.add_argument("--label_seed", type=int, required=True)
++    p.add_argument("--ft_epochs", type=int, default=90)
++    p.add_argument("--tag", required=True)
++    p.add_argument("--out", required=True)
++    p.add_argument("--schedule", choices=["const", "warmcos"], default="const", help="y16: FT 학습률 스케줄")
++    p.add_argument("--no_test", action="store_true", help="y16: test 추론·집계 생략")
++    p.add_argument("--save_extra", action="store_true", help="y16: 마지막 epoch 모델·val 예측 확률 (best, 마지막) 저장")
++    p.add_argument("--sig_feats", default=None, help="y18: 웨이퍼 숫자 npz (idx, F). 기본 None = 꺼짐 (y16 과 같은 경로)")
++    p.add_argument("--sig_cols", default=None, help="y18: 쓸 열 번호, 예 0,1,2,3,4,5,6 (A) / 3,6 (B)")
++    p.add_argument("--sig_hidden", type=int, default=32)
++    p.add_argument("--sig_zero_cols", default=None, help="y18 (02 C3): 정규화 뒤 0 으로 고정할 열, B = 0,1,2,4,5")
++    args = p.parse_args()
++    if (args.sig_feats is None) != (args.sig_cols is None):
++        sys.exit("--sig_feats and --sig_cols must be given together")
++
++    if not os.path.exists(args.enc_path):
++        sys.exit(f"--enc_path not found: {args.enc_path}")
++    if os.path.exists(args.out):
++        sys.exit(f"--out already exists: {args.out}")
++
++    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
++    if device.type == "cuda":
++        torch.backends.cuda.matmul.allow_tf32 = True
++        torch.backends.cudnn.allow_tf32 = True
++        torch.backends.cudnn.benchmark = True
++
++    ds = WM811K(args.cache, size=96, split_seed=0)
++    lab_idx = ds.labeled_subset(args.frac, args.label_seed)
++    dies_path = _resolve_dies_path(args.cache, args.dies)
++    dies_all = np.load(dies_path)[:, 2] if dies_path else None
++    dies_val = dies_all[ds.val] if dies_all is not None else None
++    dies_test = dies_all[ds.test] if (dies_all is not None and not args.no_test) else None  # y16 02 C5: no_test 면 test 인덱스 안 씀
++
++    sig = sig_meta = None
++    if args.sig_feats is not None:
++        if not args.no_test:
++            sys.exit("--sig_feats requires --no_test")
++        try:
++            sig, sig_meta = build_sig(args.sig_feats, args.sig_cols, args.sig_hidden, ds, lab_idx, args.seed, args.sig_zero_cols)
++        except ValueError as e:
++            sys.exit(str(e))
++
++    out_dir = os.path.dirname(os.path.abspath(args.out))
++    os.makedirs(out_dir, exist_ok=True)
++    t0 = time.time()
++    ft_res = run_ver3_ft_one(
++        name=f"resnet18_{args.tag}",
++        backbone="resnet18",
++        preset=None,
++        enc_ckpt=args.enc_path,
++        ds=ds,
++        lab_idx=lab_idx,
++        dies_val=dies_val,
++        dies_test=dies_test,
++        device=device,
++        out_dir=out_dir,
++        epochs=args.ft_epochs,
++        batch_size=256,
++        lr=1e-3,
++        wd=3e-4,
++        seed=args.seed,
++        schedule=args.schedule,
++        no_test=args.no_test,
++        save_extra=args.save_extra,
++        sig=sig,
++    )
++    summary = {
++        "runner": "m6v_ft_only",
++        "tag": args.tag,
++        "ft_recipe": "exact_ver3_simclr_ft",
++        "frac": args.frac,
++        "seed": args.seed,
++        "label_seed": args.label_seed,
++        "n_labeled": int(len(lab_idx)),
++        "ft_epochs": args.ft_epochs,
++        "schedule": args.schedule,
++        "no_test": args.no_test,
++        "enc_ckpt": args.enc_path,
++        "total_sec": round(time.time() - t0, 1),
++        "sig": sig_meta,
++        "ft": ft_res,
++    }
++    with open(args.out, "w", encoding="utf-8") as fh:
++        json.dump(summary, fh, indent=2)
++    print(f"[saved] {args.out}", flush=True)
++
++
++if __name__ == "__main__":
++    main()

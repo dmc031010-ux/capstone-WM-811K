@@ -1,0 +1,10 @@
+[ver3-FT:resnet18_y18A_wc_lab0] loaded C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed1/k13_4_lab0_e50.pt (missing=2, unexpected=0)
+[ver3-FT:resnet18_y18A_wc_lab0] sig MLP on: k=7 hidden=32 init_seed=1001
+=== [ver3-FT:resnet18_y18A_wc_lab0] backbone=resnet18 preset=None ep=90 B=256 lr=0.001 wd=0.0003 pow=0.0 aug=rotate_only head=flat dtype=float16 ===
+  ep=15/90 loss=0.0694 val_macro=0.7914 best=0.8184@14 S_F1=0.3977 S->n=9 n->S=274
+  ep=30/90 loss=0.0332 val_macro=0.8373 best=0.8373@30 S_F1=0.6023 S->n=9 n->S=97
+  ep=45/90 loss=0.0161 val_macro=0.8045 best=0.8475@38 S_F1=0.5665 S->n=9 n->S=108
+  ep=60/90 loss=0.0117 val_macro=0.8418 best=0.8480@49 S_F1=0.6469 S->n=11 n->S=65
+  ep=75/90 loss=0.0081 val_macro=0.8472 best=0.8590@74 S_F1=0.7029 S->n=13 n->S=44
+  ep=90/90 loss=0.0082 val_macro=0.8459 best=0.8620@84 S_F1=0.6738 S->n=12 n->S=52
+[saved] C:/Users/annan/OneDrive/바탕 화면/umm/runs/y18/A_wc_lab0_s1_eval.json
