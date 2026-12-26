@@ -1,0 +1,104 @@
+=== Phase 1 SSL: k13.4 (Synth Injection + Hard-Negative Clean Distractors) -> C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed2/y14_diesep_lab0_e50.pt ===
+--- die_sep ON: weight=0.5 z=C:/Users/annan/wafer_cache/ver3/clean_bg/z_seed2_subset.npz z>3 in subset=21877/100000 ---
+    die_sep loss=0.2100 used=78088 excluded_z=21870
+[k13.4 synth_hn] ep 01/50 loss=0.6468 (a1=0.2643, a2=0.2775) 133.6s
+    die_sep loss=0.1556 used=78094 excluded_z=21868
+[k13.4 synth_hn] ep 02/50 loss=0.3647 (a1=0.1418, a2=0.1451) 131.2s
+    die_sep loss=0.1465 used=78091 excluded_z=21870
+[k13.4 synth_hn] ep 03/50 loss=0.3108 (a1=0.1162, a2=0.1214) 130.9s
+    die_sep loss=0.1416 used=78085 excluded_z=21870
+[k13.4 synth_hn] ep 04/50 loss=0.2850 (a1=0.1036, a2=0.1107) 131.1s
+    die_sep loss=0.1386 used=78088 excluded_z=21871
+[k13.4 synth_hn] ep 05/50 loss=0.2720 (a1=0.0983, a2=0.1044) 130.6s
+    die_sep loss=0.1362 used=78087 excluded_z=21871
+[k13.4 synth_hn] ep 06/50 loss=0.2592 (a1=0.0928, a2=0.0983) 130.6s
+    die_sep loss=0.1347 used=78093 excluded_z=21871
+[k13.4 synth_hn] ep 07/50 loss=0.2494 (a1=0.0881, a2=0.0940) 129.8s
+    die_sep loss=0.1327 used=78088 excluded_z=21870
+[k13.4 synth_hn] ep 08/50 loss=0.2416 (a1=0.0847, a2=0.0905) 130.3s
+    die_sep loss=0.1327 used=78096 excluded_z=21865
+[k13.4 synth_hn] ep 09/50 loss=0.2349 (a1=0.0812, a2=0.0873) 129.4s
+    die_sep loss=0.1299 used=78092 excluded_z=21872
+[k13.4 synth_hn] ep 10/50 loss=0.2245 (a1=0.0763, a2=0.0833) 130.0s
+    die_sep loss=0.1291 used=78089 excluded_z=21872
+[k13.4 synth_hn] ep 11/50 loss=0.2209 (a1=0.0748, a2=0.0816) 129.5s
+    die_sep loss=0.1277 used=78087 excluded_z=21869
+[k13.4 synth_hn] ep 12/50 loss=0.2172 (a1=0.0726, a2=0.0807) 130.6s
+    die_sep loss=0.1273 used=78091 excluded_z=21869
+[k13.4 synth_hn] ep 13/50 loss=0.2108 (a1=0.0696, a2=0.0776) 129.3s
+    die_sep loss=0.1260 used=78087 excluded_z=21873
+[k13.4 synth_hn] ep 14/50 loss=0.2040 (a1=0.0665, a2=0.0746) 129.5s
+    die_sep loss=0.1248 used=78092 excluded_z=21868
+[k13.4 synth_hn] ep 15/50 loss=0.2014 (a1=0.0656, a2=0.0734) 129.7s
+    die_sep loss=0.1256 used=78089 excluded_z=21870
+[k13.4 synth_hn] ep 16/50 loss=0.2001 (a1=0.0644, a2=0.0729) 129.0s
+    die_sep loss=0.1250 used=78091 excluded_z=21870
+[k13.4 synth_hn] ep 17/50 loss=0.1957 (a1=0.0616, a2=0.0717) 129.1s
+    die_sep loss=0.1242 used=78097 excluded_z=21868
+[k13.4 synth_hn] ep 18/50 loss=0.1948 (a1=0.0620, a2=0.0707) 129.6s
+    die_sep loss=0.1220 used=78095 excluded_z=21870
+[k13.4 synth_hn] ep 19/50 loss=0.1894 (a1=0.0593, a2=0.0691) 129.4s
+    die_sep loss=0.1220 used=78091 excluded_z=21870
+[k13.4 synth_hn] ep 20/50 loss=0.1868 (a1=0.0583, a2=0.0675) 129.2s
+    die_sep loss=0.1213 used=78095 excluded_z=21866
+[k13.4 synth_hn] ep 21/50 loss=0.1823 (a1=0.0556, a2=0.0660) 130.8s
+    die_sep loss=0.1221 used=78090 excluded_z=21869
+[k13.4 synth_hn] ep 22/50 loss=0.1830 (a1=0.0565, a2=0.0654) 129.8s
+    die_sep loss=0.1217 used=78091 excluded_z=21872
+[k13.4 synth_hn] ep 23/50 loss=0.1789 (a1=0.0538, a2=0.0642) 129.7s
+    die_sep loss=0.1205 used=78091 excluded_z=21871
+[k13.4 synth_hn] ep 24/50 loss=0.1757 (a1=0.0517, a2=0.0638) 129.2s
+    die_sep loss=0.1202 used=78090 excluded_z=21872
+[k13.4 synth_hn] ep 25/50 loss=0.1742 (a1=0.0517, a2=0.0625) 129.9s
+    die_sep loss=0.1201 used=78097 excluded_z=21867
+[k13.4 synth_hn] ep 26/50 loss=0.1724 (a1=0.0511, a2=0.0612) 129.1s
+    die_sep loss=0.1188 used=78091 excluded_z=21871
+[k13.4 synth_hn] ep 27/50 loss=0.1682 (a1=0.0482, a2=0.0607) 129.2s
+    die_sep loss=0.1183 used=78087 excluded_z=21872
+[k13.4 synth_hn] ep 28/50 loss=0.1654 (a1=0.0473, a2=0.0589) 130.1s
+    die_sep loss=0.1182 used=78088 excluded_z=21873
+[k13.4 synth_hn] ep 29/50 loss=0.1667 (a1=0.0474, a2=0.0602) 129.4s
+    die_sep loss=0.1189 used=78096 excluded_z=21869
+[k13.4 synth_hn] ep 30/50 loss=0.1670 (a1=0.0483, a2=0.0592) 129.8s
+    die_sep loss=0.1173 used=78093 excluded_z=21871
+[k13.4 synth_hn] ep 31/50 loss=0.1624 (a1=0.0458, a2=0.0579) 130.0s
+    die_sep loss=0.1173 used=78087 excluded_z=21868
+[k13.4 synth_hn] ep 32/50 loss=0.1600 (a1=0.0445, a2=0.0569) 130.0s
+    die_sep loss=0.1165 used=78086 excluded_z=21873
+[k13.4 synth_hn] ep 33/50 loss=0.1574 (a1=0.0431, a2=0.0560) 129.3s
+    die_sep loss=0.1165 used=78085 excluded_z=21870
+[k13.4 synth_hn] ep 34/50 loss=0.1588 (a1=0.0448, a2=0.0558) 129.2s
+    die_sep loss=0.1163 used=78087 excluded_z=21872
+[k13.4 synth_hn] ep 35/50 loss=0.1560 (a1=0.0422, a2=0.0556) 130.1s
+    die_sep loss=0.1160 used=78086 excluded_z=21874
+[k13.4 synth_hn] ep 36/50 loss=0.1543 (a1=0.0409, a2=0.0553) 129.1s
+    die_sep loss=0.1155 used=78090 excluded_z=21872
+[k13.4 synth_hn] ep 37/50 loss=0.1524 (a1=0.0406, a2=0.0540) 130.0s
+    die_sep loss=0.1149 used=78089 excluded_z=21870
+[k13.4 synth_hn] ep 38/50 loss=0.1511 (a1=0.0398, a2=0.0539) 129.4s
+    die_sep loss=0.1153 used=78093 excluded_z=21870
+[k13.4 synth_hn] ep 39/50 loss=0.1505 (a1=0.0394, a2=0.0535) 129.4s
+    die_sep loss=0.1147 used=78087 excluded_z=21870
+[k13.4 synth_hn] ep 40/50 loss=0.1483 (a1=0.0382, a2=0.0527) 129.4s
+    die_sep loss=0.1149 used=78090 excluded_z=21870
+[k13.4 synth_hn] ep 41/50 loss=0.1495 (a1=0.0392, a2=0.0528) 129.5s
+    die_sep loss=0.1155 used=78089 excluded_z=21871
+[k13.4 synth_hn] ep 42/50 loss=0.1510 (a1=0.0398, a2=0.0534) 128.7s
+    die_sep loss=0.1151 used=78097 excluded_z=21864
+[k13.4 synth_hn] ep 43/50 loss=0.1486 (a1=0.0383, a2=0.0527) 130.0s
+    die_sep loss=0.1143 used=78093 excluded_z=21870
+[k13.4 synth_hn] ep 44/50 loss=0.1470 (a1=0.0377, a2=0.0522) 128.7s
+    die_sep loss=0.1146 used=78092 excluded_z=21871
+[k13.4 synth_hn] ep 45/50 loss=0.1472 (a1=0.0375, a2=0.0524) 129.2s
+    die_sep loss=0.1141 used=78086 excluded_z=21872
+[k13.4 synth_hn] ep 46/50 loss=0.1457 (a1=0.0369, a2=0.0517) 129.1s
+    die_sep loss=0.1144 used=78093 excluded_z=21869
+[k13.4 synth_hn] ep 47/50 loss=0.1453 (a1=0.0367, a2=0.0514) 130.2s
+    die_sep loss=0.1146 used=78091 excluded_z=21868
+[k13.4 synth_hn] ep 48/50 loss=0.1443 (a1=0.0357, a2=0.0513) 129.1s
+    die_sep loss=0.1138 used=78094 excluded_z=21871
+[k13.4 synth_hn] ep 49/50 loss=0.1457 (a1=0.0367, a2=0.0522) 129.2s
+    die_sep loss=0.1146 used=78086 excluded_z=21870
+[k13.4 synth_hn] ep 50/50 loss=0.1462 (a1=0.0374, a2=0.0515) 129.4s
+--- saved k13.4 encoder -> C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed2/y14_diesep_lab0_e50.pt (120 tensors) ---
+=== ssl_only: saved C:/Users/annan/OneDrive/바탕 화면/umm/runs/y17/y14_diesep_lab0_s2_full_eval.json ===

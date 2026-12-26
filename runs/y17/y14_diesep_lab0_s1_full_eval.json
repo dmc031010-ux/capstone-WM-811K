@@ -1,0 +1,24 @@
+{
+  "mode": "synth_hn",
+  "ssl_only": true,
+  "die_sep": true,
+  "die_sep_z": "C:/Users/annan/wafer_cache/ver3/clean_bg/z_seed1_subset.npz",
+  "die_sep_weight": 0.5,
+  "label_seed": 0,
+  "ssl_subset": "C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed1/ssl_subset_random.npy",
+  "enc_path": "C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed1/y14_diesep_lab0_e50.pt",
+  "tag": "k13.4",
+  "seed": 1,
+  "ssl_epochs": 50,
+  "ssl_stats": {
+    "epoch": 50,
+    "loss": 0.1501,
+    "aux1": 0.0385,
+    "aux2": 0.0535,
+    "sec": 134.1,
+    "die_sep_loss": 0.1163,
+    "die_sep_used": 77895,
+    "die_sep_excluded_z": 22068
+  },
+  "elapsed_min": 108.34
+}
