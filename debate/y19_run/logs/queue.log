@@ -1,0 +1,41 @@
+[12-27 03:35:01] queue up
+[12-27 03:35:01] busy: 39228	"C:\Users\HoMe\miniconda3\python.exe" F:\umm_export\capstone-WM-811K\scripts\run_simclr_rzp_ablation.py --backbone resnet18_l3 --aug_mode full --cache F:\
+[12-27 03:55:25] idle begins
+[12-27 03:55:56] busy: 29236	"C:\Users\HoMe\miniconda3\python.exe" F:\umm_export\capstone-WM-811K\scripts\run_hybrid_ssl.py --mode h1 --backbone wmr131k --cache F:\umm_export\umm_mode
+[12-27 04:51:33] idle begins
+[12-27 04:52:03] busy: 8196	"C:\Users\HoMe\miniconda3\python.exe" F:\umm_export\capstone-WM-811K\scripts\run_hybrid_ssl.py --mode h1 --backbone wmr131k --cache F:\umm_export\umm_model
+[12-27 05:48:42] busy: 45272	"C:\Users\HoMe\miniconda3\python.exe" F:\umm_export\capstone-WM-811K\scripts\run_hybrid_ssl.py --mode h1 --backbone wmr131k --cache F:\umm_export\umm_mode
+[12-27 06:41:44] idle begins
+[12-27 06:42:15] busy: 42284	"C:\Users\HoMe\miniconda3\python.exe" F:\umm_export\capstone-WM-811K\scripts\run_simclr_rzp_ablation.py --backbone resnet18_l3 --aug_mode origin_safe --ca
+[12-27 07:21:00] busy: 45540	"C:\Users\HoMe\miniconda3\python.exe" F:\umm_export\capstone-WM-811K\scripts\run_simclr_rzp_ablation.py --backbone resnet18_l3 --aug_mode origin_safe --ca
+[12-27 08:00:16] idle begins
+[12-27 08:00:47] busy: 44752	"C:\Users\HoMe\miniconda3\python.exe" F:\umm_export\capstone-WM-811K\scripts\run_simclr_rzp_ablation.py --backbone resnet18_l3_zpool_b128 --aug_mode origi
+[12-27 08:42:06] idle begins
+[12-27 08:42:36] busy: 29992	"C:\Users\HoMe\miniconda3\python.exe" F:\umm_export\capstone-WM-811K\scripts\run_simclr_rzp_ablation.py --backbone resnet18_l3_zpool_b128 --aug_mode origi
+[12-27 09:23:55] idle begins
+[12-27 09:39:15] idle begins
+[12-27 09:40:16] start mem_k16
+[12-27 09:41:16] end mem_k16 rc=0
+[12-27 09:41:16] {'k': 16, 'step_s': 1.3101957440376282, 'alloc_mb': 2612.79248046875, 'reserved_mb': 11982.0, 'max_points': 68417, 'epoch_s': 111.74056267738342, 'hours_per_seed': 2.7935140669345855, 'finite': True}
+[12-27 09:41:17] idle begins
+[12-27 09:42:18] start mem_k8
+[12-27 09:42:35] end mem_k8 rc=0
+[12-27 09:42:35] {'k': 8, 'step_s': 0.20871001482009888, 'alloc_mb': 1349.65576171875, 'reserved_mb': 3938.0, 'max_points': 68417, 'epoch_s': 9.100175142288208, 'hours_per_seed': 0.2275043785572052, 'finite': True}
+[12-27 09:42:35] k=8
+[12-27 09:42:35] start smoke
+[12-27 09:43:02] end smoke rc=0
+[12-27 09:43:03] idle begins
+[12-27 09:44:04] start PC_s0
+[12-27 09:57:29] end PC_s0 rc=0
+[12-27 09:57:29] seed 0 best=0.7877
+[12-27 09:57:29] idle begins
+[12-27 09:58:31] start PC_s1
+[12-27 10:11:51] end PC_s1 rc=0
+[12-27 10:11:51] seed 1 best=0.7795
+[12-27 10:11:51] idle begins
+[12-27 10:12:53] start PC_s2
+[12-27 10:31:48] end PC_s2 rc=0
+[12-27 10:31:48] seed 2 best=0.7661
+[12-27 10:31:48] start verdict
+[12-27 10:31:49] end verdict rc=0
+[12-27 10:31:49] DONE
