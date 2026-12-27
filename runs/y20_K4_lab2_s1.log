@@ -1,0 +1,9 @@
+[ver3-FT:resnet18_K4_wc_lab2] loaded C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed1/k13_4_lab0_e50.pt (missing=2, unexpected=0)
+=== [ver3-FT:resnet18_K4_wc_lab2] backbone=resnet18 preset=None ep=90 B=256 lr=0.001 wd=0.0003 pow=0.0 aug=rotate_only head=flat dtype=float16 ===
+  ep=15/90 loss=0.0648 val_macro=0.7733 best=0.8322@14 S_F1=0.3823 S->n=3 n->S=326
+  ep=30/90 loss=0.0330 val_macro=0.7800 best=0.8341@19 S_F1=0.5553 S->n=6 n->S=132
+  ep=45/90 loss=0.0227 val_macro=0.8213 best=0.8420@43 S_F1=0.6689 S->n=9 n->S=61
+  ep=60/90 loss=0.0186 val_macro=0.8497 best=0.8563@59 S_F1=0.7076 S->n=12 n->S=38
+  ep=75/90 loss=0.0129 val_macro=0.8429 best=0.8563@59 S_F1=0.7138 S->n=13 n->S=36
+  ep=90/90 loss=0.0085 val_macro=0.8422 best=0.8563@59 S_F1=0.7076 S->n=14 n->S=41
+[saved] C:/Users/annan/OneDrive/바탕 화면/umm/runs/y20/K4_wc_lab2_s1_eval.json
