@@ -1,0 +1,458 @@
+{
+ "code m6v_ft_only.py": {
+  "ok": true
+ },
+ "code eval_ver3_ft.py": {
+  "ok": true
+ },
+ "code shrink_aug.py": {
+  "ok": true
+ },
+ "encoder K4 s0": {
+  "ok": true,
+  "sha": "cd0b6ce6f086"
+ },
+ "encoder K4 s1": {
+  "ok": true,
+  "sha": "5588e8d6ce8d"
+ },
+ "encoder K4 s2": {
+  "ok": true,
+  "sha": "03804ad95a66"
+ },
+ "label subset 0": {
+  "ok": true,
+  "sha": "f0f88ca19b2f"
+ },
+ "label subset 1": {
+  "ok": true,
+  "sha": "16e1693da310"
+ },
+ "label subset 2": {
+  "ok": true,
+  "sha": "2afd667cdad7"
+ },
+ "outputs absent": {
+  "ok": true
+ },
+ "A batch composition": {
+  "ok": true,
+  "per_batch": {
+   "Center": 21.5,
+   "Donut": 7.8,
+   "Edge-Loc": 23.6,
+   "Edge-Ring": 32.2,
+   "Loc": 19.7,
+   "Random": 9.9,
+   "Scratch": 11.4,
+   "Near-full": 4.0,
+   "none": 126.0
+  }
+ },
+ "B data lab0 s0": {
+  "ok": true,
+  "bad": {
+   "valid": 0,
+   "outside": 0,
+   "more": 0,
+   "tiny": 0
+  },
+  "n_shrink": 550,
+  "too_small": {
+   "Center": 13,
+   "Edge-Loc": 1,
+   "Loc": 4,
+   "Scratch": 4
+  },
+  "unchanged_variants": 1,
+  "overlap_val_test": 0
+ },
+ "B data lab0 s1": {
+  "ok": true,
+  "bad": {
+   "valid": 0,
+   "outside": 0,
+   "more": 0,
+   "tiny": 0
+  },
+  "n_shrink": 550,
+  "too_small": {
+   "Center": 13,
+   "Edge-Loc": 1,
+   "Loc": 4,
+   "Scratch": 4
+  },
+  "unchanged_variants": 1,
+  "overlap_val_test": 0
+ },
+ "B data lab0 s2": {
+  "ok": true,
+  "bad": {
+   "valid": 0,
+   "outside": 0,
+   "more": 0,
+   "tiny": 0
+  },
+  "n_shrink": 550,
+  "too_small": {
+   "Center": 13,
+   "Edge-Loc": 1,
+   "Loc": 4,
+   "Scratch": 4
+  },
+  "unchanged_variants": 1,
+  "overlap_val_test": 0
+ },
+ "B data lab1 s0": {
+  "ok": true,
+  "bad": {
+   "valid": 0,
+   "outside": 0,
+   "more": 0,
+   "tiny": 0
+  },
+  "n_shrink": 553,
+  "too_small": {
+   "Center": 7,
+   "Edge-Loc": 1,
+   "Loc": 6,
+   "Scratch": 5
+  },
+  "unchanged_variants": 1,
+  "overlap_val_test": 0
+ },
+ "B data lab1 s1": {
+  "ok": true,
+  "bad": {
+   "valid": 0,
+   "outside": 0,
+   "more": 0,
+   "tiny": 0
+  },
+  "n_shrink": 553,
+  "too_small": {
+   "Center": 7,
+   "Edge-Loc": 1,
+   "Loc": 6,
+   "Scratch": 5
+  },
+  "unchanged_variants": 1,
+  "overlap_val_test": 0
+ },
+ "B data lab1 s2": {
+  "ok": true,
+  "bad": {
+   "valid": 0,
+   "outside": 0,
+   "more": 0,
+   "tiny": 0
+  },
+  "n_shrink": 553,
+  "too_small": {
+   "Center": 7,
+   "Edge-Loc": 1,
+   "Loc": 6,
+   "Scratch": 5
+  },
+  "unchanged_variants": 0,
+  "overlap_val_test": 0
+ },
+ "B data lab2 s0": {
+  "ok": true,
+  "bad": {
+   "valid": 0,
+   "outside": 0,
+   "more": 0,
+   "tiny": 0
+  },
+  "n_shrink": 552,
+  "too_small": {
+   "Center": 13,
+   "Edge-Loc": 0,
+   "Loc": 6,
+   "Scratch": 1
+  },
+  "unchanged_variants": 1,
+  "overlap_val_test": 0
+ },
+ "B data lab2 s1": {
+  "ok": true,
+  "bad": {
+   "valid": 0,
+   "outside": 0,
+   "more": 0,
+   "tiny": 0
+  },
+  "n_shrink": 552,
+  "too_small": {
+   "Center": 13,
+   "Edge-Loc": 0,
+   "Loc": 6,
+   "Scratch": 1
+  },
+  "unchanged_variants": 4,
+  "overlap_val_test": 0
+ },
+ "B data lab2 s2": {
+  "ok": true,
+  "bad": {
+   "valid": 0,
+   "outside": 0,
+   "more": 0,
+   "tiny": 0
+  },
+  "n_shrink": 552,
+  "too_small": {
+   "Center": 13,
+   "Edge-Loc": 0,
+   "Loc": 6,
+   "Scratch": 1
+  },
+  "unchanged_variants": 0,
+  "overlap_val_test": 0
+ },
+ "largest component size (10/25/50/75/90%)": {
+  "ok": true,
+  "lab0 Center": {
+   "orig": [
+    15.0,
+    26.0,
+    41.0,
+    64.5,
+    117.2000000000001
+   ],
+   "shrunk": [
+    10.0,
+    16.0,
+    26.0,
+    41.0,
+    68.0
+   ]
+  },
+  "lab0 Edge-Loc": {
+   "orig": [
+    17.0,
+    22.0,
+    41.0,
+    75.0,
+    186.20000000000013
+   ],
+   "shrunk": [
+    10.0,
+    14.0,
+    24.0,
+    45.0,
+    113.0
+   ]
+  },
+  "lab0 Loc": {
+   "orig": [
+    13.9,
+    18.0,
+    29.0,
+    62.25,
+    120.70000000000023
+   ],
+   "shrunk": [
+    8.0,
+    12.0,
+    19.0,
+    37.0,
+    82.0
+   ]
+  },
+  "lab0 Scratch": {
+   "orig": [
+    12.0,
+    13.0,
+    18.5,
+    31.0,
+    57.7
+   ],
+   "shrunk": [
+    8.0,
+    8.0,
+    10.0,
+    21.25,
+    37.700000000000045
+   ]
+  },
+  "lab1 Center": {
+   "orig": [
+    16.0,
+    27.0,
+    44.0,
+    67.0,
+    107.39999999999989
+   ],
+   "shrunk": [
+    10.0,
+    16.0,
+    28.0,
+    42.0,
+    66.0
+   ]
+  },
+  "lab1 Edge-Loc": {
+   "orig": [
+    17.0,
+    24.0,
+    36.0,
+    70.0,
+    142.60000000000002
+   ],
+   "shrunk": [
+    10.0,
+    14.0,
+    23.0,
+    43.0,
+    82.0
+   ]
+  },
+  "lab1 Loc": {
+   "orig": [
+    14.700000000000001,
+    21.25,
+    38.0,
+    65.0,
+    137.0
+   ],
+   "shrunk": [
+    9.0,
+    13.0,
+    24.0,
+    42.0,
+    73.0
+   ]
+  },
+  "lab1 Scratch": {
+   "orig": [
+    13.0,
+    15.0,
+    19.0,
+    33.0,
+    54.60000000000001
+   ],
+   "shrunk": [
+    8.0,
+    10.0,
+    12.0,
+    20.0,
+    35.0
+   ]
+  },
+  "lab2 Center": {
+   "orig": [
+    16.8,
+    27.0,
+    40.0,
+    69.0,
+    123.00000000000026
+   ],
+   "shrunk": [
+    11.0,
+    16.0,
+    25.0,
+    42.0,
+    73.0
+   ]
+  },
+  "lab2 Edge-Loc": {
+   "orig": [
+    17.0,
+    24.0,
+    36.5,
+    71.25,
+    166.10000000000008
+   ],
+   "shrunk": [
+    11.0,
+    15.0,
+    23.0,
+    43.0,
+    93.0
+   ]
+  },
+  "lab2 Loc": {
+   "orig": [
+    15.0,
+    23.0,
+    36.0,
+    68.75,
+    154.0
+   ],
+   "shrunk": [
+    10.0,
+    14.0,
+    22.0,
+    41.0,
+    85.0
+   ]
+  },
+  "lab2 Scratch": {
+   "orig": [
+    12.0,
+    14.0,
+    20.0,
+    35.5,
+    70.8
+   ],
+   "shrunk": [
+    8.0,
+    9.0,
+    13.0,
+    24.0,
+    44.89999999999998
+   ]
+  }
+ },
+ "off == umm_y16 (56 steps, deterministic)": {
+  "ok": true,
+  "first3": [
+   2.335254192352295,
+   2.32234525680542,
+   2.3197999000549316
+  ]
+ },
+ "A, B same order and rotation RNG": {
+  "ok": true
+ },
+ "2 epoch trial A": {
+  "ok": true,
+  "loss_first": 2.0076043605804443,
+  "loss_last": 0.5762909650802612,
+  "shrink": null
+ },
+ "2 epoch trial B": {
+  "ok": true,
+  "loss_first": 2.0049548149108887,
+  "loss_last": 0.6330137848854065,
+  "shrink": {
+   "targets": [
+    "Center",
+    "Edge-Loc",
+    "Loc",
+    "Scratch"
+   ],
+   "n_var": 16,
+   "p_use": 0.5,
+   "k": [
+    0.35,
+    0.8
+   ],
+   "min_keep": 8,
+   "min_comp": 10,
+   "elong": 3.0,
+   "n_shrinkable": 550,
+   "n_too_small": {
+    "Center": 13,
+    "Edge-Loc": 1,
+    "Loc": 4,
+    "Scratch": 4
+   },
+   "n_used": 2060,
+   "n_drawn": 14336
+  }
+ },
+ "all_ok": true
+}

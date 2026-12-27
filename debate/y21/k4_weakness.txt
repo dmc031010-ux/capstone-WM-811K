@@ -1,0 +1,55 @@
+macro 0.8423
+
+클래스 | val수 | P | R | F1 (S) | macro 손실 몫 | 9회 모두 틀림 / 1회 이상 틀림 | 틀릴 때 확신(평균 최대확률)
+Scratch   | 119 | 0.595 | 0.774 | 0.672 (0.591) | 23% | 6 / 51 | 0.89
+Loc       | 359 | 0.736 | 0.756 | 0.746 (0.726) | 18% | 28 / 167 | 0.86
+Edge-Loc  | 519 | 0.728 | 0.836 | 0.778 (0.791) | 16% | 20 / 179 | 0.85
+Donut     | 56 | 0.807 | 0.887 | 0.843 (0.766) | 11% | 1 / 16 | 0.85
+Near-full | 15 | 0.925 | 0.785 | 0.845 (0.841) | 11% | 2 / 6 | 0.92
+Random    | 87 | 0.878 | 0.824 | 0.849 (0.855) | 11% | 5 / 27 | 0.83
+Center    | 429 | 0.864 | 0.922 | 0.892 (0.894) | 8% | 10 / 69 | 0.86
+Edge-Ring | 968 | 0.963 | 0.978 | 0.970 (0.968) | 2% | 2 / 47 | 0.84
+none      | 14743 | 0.991 | 0.980 | 0.986 (0.986) | 1% | 75 / 738 | 0.84
+
+가장 많은 혼동 (9회 평균 장수, 실제 -> 예측, 실제 클래스 중 비율, 예측 클래스 중 비율)
+none -> Edge-Loc: 121장, 0.8%, 20.2%
+none -> Loc: 51장, 0.3%, 13.9%
+none -> Scratch: 48장, 0.3%, 30.8%
+none -> Center: 46장, 0.3%, 10.1%
+Edge-Loc -> none: 39장, 7.6%, 0.3%
+Loc -> none: 38장, 10.6%, 0.3%
+Edge-Loc -> Loc: 22장, 4.3%, 6.1%
+Loc -> Edge-Loc: 22장, 6.1%, 3.7%
+none -> Edge-Ring: 20장, 0.1%, 2.1%
+Center -> none: 20장, 4.6%, 0.1%
+Scratch -> none: 18장, 15.1%, 0.1%
+Edge-Loc -> Edge-Ring: 15장, 3.0%, 1.6%
+Edge-Ring -> Edge-Loc: 13장, 1.4%, 2.2%
+Loc -> Scratch: 12장, 3.4%, 7.9%
+Loc -> Center: 10장, 2.8%, 2.2%
+Center -> Loc: 8장, 2.0%, 2.3%
+
+소수 클래스의 오류 행선지
+Scratch 놓침 -> {'none': np.float64(18.0), 'Loc': np.float64(6.8), 'Edge-Loc': np.float64(1.8), 'Random': np.float64(0.3)} | 오탐 <- {'none': np.float64(48.0), 'Loc': np.float64(12.3), 'Edge-Loc': np.float64(2.0), 'Donut': np.float64(0.6)}
+Loc 놓침 -> {'none': np.float64(38.0), 'Edge-Loc': np.float64(22.0), 'Scratch': np.float64(12.3), 'Center': np.float64(10.0)} | 오탐 <- {'none': np.float64(51.3), 'Edge-Loc': np.float64(22.4), 'Center': np.float64(8.4), 'Scratch': np.float64(6.8)}
+Edge-Loc 놓침 -> {'none': np.float64(39.3), 'Loc': np.float64(22.4), 'Edge-Ring': np.float64(15.3), 'Random': np.float64(3.2)} | 오탐 <- {'none': np.float64(120.7), 'Loc': np.float64(22.0), 'Edge-Ring': np.float64(13.1), 'Random': np.float64(2.8)}
+Donut 놓침 -> {'Loc': np.float64(4.6), 'Scratch': np.float64(0.6), 'Edge-Loc': np.float64(0.4), 'Random': np.float64(0.4)} | 오탐 <- {'Loc': np.float64(4.6), 'Center': np.float64(2.6), 'Random': np.float64(2.4), 'none': np.float64(2.3)}
+Random 놓침 -> {'Loc': np.float64(3.9), 'Edge-Loc': np.float64(2.8), 'none': np.float64(2.8), 'Donut': np.float64(2.4)} | 오탐 <- {'none': np.float64(3.4), 'Edge-Loc': np.float64(3.2), 'Near-full': np.float64(1.4), 'Center': np.float64(0.9)}
+Near-full 놓침 -> {'Random': np.float64(1.4), 'Center': np.float64(1.0), 'Edge-Loc': np.float64(0.6)} | 오탐 <- {'Edge-Loc': np.float64(0.7), 'Random': np.float64(0.3)}
+
+die 수별 F1 (P/R, 장수)
+<500 Center 1.00 (1.00/1.00, 1) | Donut 0.00 (0.00/0.00, 0) | Edge-Loc 0.97 (0.94/1.00, 3) | Edge-Ring 0.00 (0.00/0.00, 0) | Loc 0.00 (0.00/0.00, 0) | Random 0.00 (0.00/0.00, 0) | Scratch 0.00 (0.00/0.00, 0) | Near-full 0.00 (0.00/0.00, 0)
+500-1199 Center 0.89 (0.87/0.92, 343) | Donut 0.69 (0.63/0.78, 17) | Edge-Loc 0.76 (0.71/0.81, 359) | Edge-Ring 0.96 (0.94/0.97, 341) | Loc 0.73 (0.72/0.74, 245) | Random 0.81 (0.86/0.76, 51) | Scratch 0.60 (0.51/0.72, 61) | Near-full 0.87 (0.94/0.82, 12)
+>=1200 Center 0.89 (0.85/0.93, 85) | Donut 0.92 (0.92/0.93, 39) | Edge-Loc 0.82 (0.76/0.89, 157) | Edge-Ring 0.98 (0.97/0.98, 627) | Loc 0.78 (0.77/0.80, 114) | Random 0.90 (0.90/0.91, 36) | Scratch 0.76 (0.71/0.83, 58) | Near-full 0.72 (0.89/0.63, 3)
+
+불량률 중앙값: 9회 중 7회 이상 맞힘 / 7회 이상 틀림
+Scratch 0.090 (82) / 0.098 (15)
+Loc 0.144 (241) / 0.120 (49)
+Edge-Loc 0.163 (402) / 0.133 (47)
+Donut 0.253 (45) / 0.286 (1)
+Random 0.484 (68) / 0.295 (11)
+Near-full 0.909 (11) / 0.732 (2)
+Center 0.265 (387) / 0.147 (22)
+
+F1 흔들림: 묶음 평균 간 폭 / 같은 묶음 seed SD
+{'Center': (np.float64(0.003), np.float64(0.005)), 'Donut': (np.float64(0.094), np.float64(0.014)), 'Edge-Loc': (np.float64(0.021), np.float64(0.01)), 'Edge-Ring': (np.float64(0.008), np.float64(0.002)), 'Loc': (np.float64(0.022), np.float64(0.008)), 'Random': (np.float64(0.027), np.float64(0.032)), 'Scratch': (np.float64(0.067), np.float64(0.022)), 'Near-full': (np.float64(0.015), np.float64(0.017)), 'none': (np.float64(0.001), np.float64(0.001))}

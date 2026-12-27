@@ -1,0 +1,6 @@
+[ver3-FT:resnet18_A_lab1] loaded C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed0/k13_4_lab0_e50.pt (missing=2, unexpected=0)
+=== [ver3-FT:resnet18_A_lab1] backbone=resnet18 preset=None ep=90 B=256 lr=0.001 wd=0.0003 pow=0.5 shrink=False aug=rotate_only head=flat dtype=float16 ===
+  ep=15/90 loss=0.0927 val_macro=0.8334 best=0.8404@14 S_F1=0.6355 S->n=14 n->S=70
+  ep=30/90 loss=0.0476 val_macro=0.8475 best=0.8475@30 S_F1=0.6414 S->n=19 n->S=56
+  ep=45/90 loss=0.0291 val_macro=0.8405 best=0.8593@43 S_F1=0.6494 S->n=24 n->S=43
+  ep=60/90 loss=0.0130 val_macro=0.8481 best=0.8593@43 S_F1=0.6794 S->n=22 n->S=35

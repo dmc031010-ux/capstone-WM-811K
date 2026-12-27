@@ -1,0 +1,10 @@
+[y21] shrink {'targets': ['Center', 'Edge-Loc', 'Loc', 'Scratch'], 'n_var': 16, 'p_use': 0.5, 'k': [0.35, 0.8], 'min_keep': 8, 'min_comp': 10, 'elong': 3.0, 'n_shrinkable': 550, 'n_too_small': {'Center': 13, 'Edge-Loc': 1, 'Loc': 4, 'Scratch': 4}}
+[ver3-FT:resnet18_B_lab0] loaded C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed0/k13_4_lab0_e50.pt (missing=2, unexpected=0)
+=== [ver3-FT:resnet18_B_lab0] backbone=resnet18 preset=None ep=90 B=256 lr=0.001 wd=0.0003 pow=0.5 shrink=True aug=rotate_only head=flat dtype=float16 ===
+  ep=15/90 loss=0.1868 val_macro=0.8307 best=0.8416@10 S_F1=0.5407 S->n=13 n->S=110
+  ep=30/90 loss=0.1195 val_macro=0.8296 best=0.8416@10 S_F1=0.5861 S->n=9 n->S=98
+  ep=45/90 loss=0.0783 val_macro=0.8121 best=0.8416@10 S_F1=0.5747 S->n=10 n->S=98
+  ep=60/90 loss=0.0438 val_macro=0.8211 best=0.8416@10 S_F1=0.5986 S->n=20 n->S=63
+  ep=75/90 loss=0.0347 val_macro=0.8203 best=0.8416@10 S_F1=0.6102 S->n=18 n->S=68
+  ep=90/90 loss=0.0266 val_macro=0.8205 best=0.8416@10 S_F1=0.6061 S->n=17 n->S=70
+[saved] C:/Users/annan/OneDrive/바탕 화면/umm/runs/y21/B_lab0_s0_eval.json

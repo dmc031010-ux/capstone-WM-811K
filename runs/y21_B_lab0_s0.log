@@ -1,0 +1,8 @@
+[y21] shrink {'targets': ['Center', 'Edge-Loc', 'Loc', 'Scratch'], 'n_var': 16, 'p_use': 0.5, 'k': [0.35, 0.8], 'min_keep': 8, 'min_comp': 10, 'elong': 3.0, 'n_shrinkable': 550, 'n_too_small': {'Center': 13, 'Edge-Loc': 1, 'Loc': 4, 'Scratch': 4}}
+[ver3-FT:resnet18_B_lab0] loaded C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed0/k13_4_lab0_e50.pt (missing=2, unexpected=0)
+=== [ver3-FT:resnet18_B_lab0] backbone=resnet18 preset=None ep=90 B=256 lr=0.001 wd=0.0003 pow=0.5 shrink=True aug=rotate_only head=flat dtype=float16 ===
+  ep=15/90 loss=0.1875 val_macro=0.8425 best=0.8467@10 S_F1=0.5836 S->n=18 n->S=78
+  ep=30/90 loss=0.1188 val_macro=0.8318 best=0.8469@25 S_F1=0.5994 S->n=12 n->S=86
+  ep=45/90 loss=0.0786 val_macro=0.8231 best=0.8469@25 S_F1=0.5838 S->n=10 n->S=91
+  ep=60/90 loss=0.0448 val_macro=0.8103 best=0.8469@25 S_F1=0.6007 S->n=22 n->S=56
+  ep=75/90 loss=0.0339 val_macro=0.8291 best=0.8469@25 S_F1=0.6054 S->n=21 n->S=66

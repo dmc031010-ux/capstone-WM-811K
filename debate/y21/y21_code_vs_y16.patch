@@ -1,0 +1,206 @@
+diff --git a/C:/Users/annan/umm_y16/scripts/__pycache__/eval_frozen_and_stratified.cpython-311.pyc b/C:/Users/annan/umm_y16/scripts/__pycache__/eval_frozen_and_stratified.cpython-311.pyc
+deleted file mode 100644
+index d39fe09..0000000
+Binary files a/C:/Users/annan/umm_y16/scripts/__pycache__/eval_frozen_and_stratified.cpython-311.pyc and /dev/null differ
+diff --git a/C:/Users/annan/umm_y16/scripts/__pycache__/eval_ver3_ft.cpython-311.pyc b/C:/Users/annan/umm_y16/scripts/__pycache__/eval_ver3_ft.cpython-311.pyc
+deleted file mode 100644
+index 9f19875..0000000
+Binary files a/C:/Users/annan/umm_y16/scripts/__pycache__/eval_ver3_ft.cpython-311.pyc and /dev/null differ
+diff --git a/C:/Users/annan/umm_y16/scripts/__pycache__/run_spwnet_v2_ssl.cpython-311.pyc b/C:/Users/annan/umm_y16/scripts/__pycache__/run_spwnet_v2_ssl.cpython-311.pyc
+deleted file mode 100644
+index 83de66e..0000000
+Binary files a/C:/Users/annan/umm_y16/scripts/__pycache__/run_spwnet_v2_ssl.cpython-311.pyc and /dev/null differ
+diff --git a/C:/Users/annan/umm_y16/scripts/__pycache__/run_wafer_dino_jepa.cpython-311.pyc b/C:/Users/annan/umm_y16/scripts/__pycache__/run_wafer_dino_jepa.cpython-311.pyc
+deleted file mode 100644
+index 5f70b46..0000000
+Binary files a/C:/Users/annan/umm_y16/scripts/__pycache__/run_wafer_dino_jepa.cpython-311.pyc and /dev/null differ
+diff --git a/C:/Users/annan/umm_y16/scripts/__pycache__/run_wafer_recl.cpython-311.pyc b/C:/Users/annan/umm_y16/scripts/__pycache__/run_wafer_recl.cpython-311.pyc
+deleted file mode 100644
+index b1037f8..0000000
+Binary files a/C:/Users/annan/umm_y16/scripts/__pycache__/run_wafer_recl.cpython-311.pyc and /dev/null differ
+diff --git a/C:/Users/annan/umm_y16/scripts/eval_ver3_ft.py b/C:/Users/annan/umm_y21/scripts/eval_ver3_ft.py
+index 3bad9ad..06bd72d 100644
+--- a/C:/Users/annan/umm_y16/scripts/eval_ver3_ft.py
++++ b/C:/Users/annan/umm_y21/scripts/eval_ver3_ft.py
+@@ -71,6 +71,8 @@ def run_ver3_ft_one(
+     schedule: str = "const",
+     no_test: bool = False,
+     save_extra: bool = False,
++    sample_pow: float = 0.0,
++    shrink=None,
+ ):
+     assert schedule in ("const", "warmcos")
+     set_seed(seed)
+@@ -100,7 +102,7 @@ def run_ver3_ft_one(
+     amp_dtype = _select_amp_dtype(device) if backbone != "resnet18" else torch.float16
+     scaler = torch.amp.GradScaler(enabled=(use_amp and amp_dtype == torch.float16))
+     sched = torch.optim.lr_scheduler.LambdaLR(opt, make_warmcos_lambda(steps, epochs)) if schedule == "warmcos" else None
+-    sampler = BalancedSampler(y_lab, seed, power=0.0)
++    sampler = BalancedSampler(y_lab, seed, power=sample_pow)  # y21 A: --sample_pow
+ 
+     os.makedirs(out_dir, exist_ok=True)
+     best_path = os.path.join(out_dir, f"ver3ft_{name}_s{seed}_best.pt")
+@@ -111,17 +113,18 @@ def run_ver3_ft_one(
+ 
+     print(
+         f"=== [ver3-FT:{name}] backbone={backbone} preset={preset} ep={epochs} B={batch_size} "
+-        f"lr={lr} wd={wd} pow=0.0 aug=rotate_only head=flat dtype={str(amp_dtype).split('.')[-1]} ===",
++        f"lr={lr} wd={wd} pow={sample_pow} shrink={shrink is not None} aug=rotate_only head=flat dtype={str(amp_dtype).split('.')[-1]} ===",
+         flush=True,
+     )
+     for ep in range(1, epochs + 1):
+         model.train()
+         tot = 0.0
+         for _ in range(steps):
+-            li = lab_idx[sampler(batch_size)]
++            pos = sampler(batch_size)
++            li = lab_idx[pos]
+             yl = torch.from_numpy(ds.labels[li]).to(device).long()
+             with torch.no_grad():
+-                xl = A.weak(ds.fetch(li, device), "rotate")
++                xl = A.weak(ds.fetch(li, device) if shrink is None else shrink.fetch(ds, li, pos, device), "rotate")  # y21 B: --shrink
+                 xin = wmodels.to_input(xl)
+             opt.zero_grad(set_to_none=True)
+             with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=use_amp):
+@@ -184,7 +187,8 @@ def run_ver3_ft_one(
+         return {
+             "name": name, "backbone": backbone, "preset": preset, "enc_ckpt": enc_ckpt,
+             "params": sum(p.numel() for p in model.parameters()), "ft_sec": round(ft_sec, 1), "ms_per_wafer": round(lat_ms, 5),
+-            "schedule": schedule, "no_test": True, "best_epoch": best_ep, "val": val_strat, "val_tuned": val_tuned_strat,
++            "schedule": schedule, "sample_pow": float(sample_pow),
++            "shrink": None if shrink is None else dict(shrink.meta, n_used=shrink.n_used, n_drawn=shrink.n_drawn), "no_test": True, "best_epoch": best_ep, "val": val_strat, "val_tuned": val_tuned_strat,
+             "scales": [float(s) for s in scales], "history": history, **extra,
+         }
+     test_probs = predict_probs(model, ds, ds.test, device)
+diff --git a/C:/Users/annan/umm_y16/scripts/m6v_ft_only.py b/C:/Users/annan/umm_y21/scripts/m6v_ft_only.py
+index 65da17d..19da1d2 100644
+--- a/C:/Users/annan/umm_y16/scripts/m6v_ft_only.py
++++ b/C:/Users/annan/umm_y21/scripts/m6v_ft_only.py
+@@ -36,7 +36,11 @@ def main():
+     p.add_argument("--schedule", choices=["const", "warmcos"], default="const", help="y16: FT 학습률 스케줄")
+     p.add_argument("--no_test", action="store_true", help="y16: test 추론·집계 생략")
+     p.add_argument("--save_extra", action="store_true", help="y16: 마지막 epoch 모델·val 예측 확률 (best, 마지막) 저장")
++    p.add_argument("--sample_pow", type=float, default=0.0, help="y21 A: BalancedSampler power (0 = 균형, 0.5 = 제곱근)")
++    p.add_argument("--shrink", action="store_true", help="y21 B: 작은 결함 만들기 (scripts/shrink_aug.py)")
+     args = p.parse_args()
++    if args.shrink and not args.no_test:
++        sys.exit("--shrink 는 --no_test 와 함께만 쓴다")
+ 
+     if not os.path.exists(args.enc_path):
+         sys.exit(f"--enc_path not found: {args.enc_path}")
+@@ -56,6 +60,13 @@ def main():
+     dies_val = dies_all[ds.val] if dies_all is not None else None
+     dies_test = dies_all[ds.test] if (dies_all is not None and not args.no_test) else None  # y16 02 C5: no_test 면 test 인덱스 안 씀
+ 
++    shrink = None
++    if args.shrink:
++        from scripts.shrink_aug import ShrinkAug
++
++        shrink = ShrinkAug(ds, lab_idx, np.load(dies_path), args.label_seed, args.seed)
++        print(f"[y21] shrink {shrink.meta}", flush=True)
++
+     out_dir = os.path.dirname(os.path.abspath(args.out))
+     os.makedirs(out_dir, exist_ok=True)
+     t0 = time.time()
+@@ -78,6 +89,8 @@ def main():
+         schedule=args.schedule,
+         no_test=args.no_test,
+         save_extra=args.save_extra,
++        sample_pow=args.sample_pow,
++        shrink=shrink,
+     )
+     summary = {
+         "runner": "m6v_ft_only",
+@@ -89,6 +102,8 @@ def main():
+         "n_labeled": int(len(lab_idx)),
+         "ft_epochs": args.ft_epochs,
+         "schedule": args.schedule,
++        "sample_pow": args.sample_pow,
++        "shrink": args.shrink,
+         "no_test": args.no_test,
+         "enc_ckpt": args.enc_path,
+         "total_sec": round(time.time() - t0, 1),
+diff --git a/C:/Users/annan/umm_y21/scripts/shrink_aug.py b/C:/Users/annan/umm_y21/scripts/shrink_aug.py
+new file mode 100644
+index 0000000..7e69ee6
+--- /dev/null
++++ b/C:/Users/annan/umm_y21/scripts/shrink_aug.py
+@@ -0,0 +1,78 @@
++"""y21 B: 작은 결함 만들기. 라벨 5% 의 Center·Edge-Loc·Loc·Scratch 에서 가장 큰 불량 덩어리 (8방향) 를 줄인 버전을 미리 만들어 둔다.
++난수는 별도 numpy 생성기만 쓴다 (샘플러·torch 난수를 건드리지 않음). 격자 변환은 debate/y18/y18_sig.py::down_grid 와 같은 식.
++"""
++from __future__ import annotations
++
++import numpy as np
++import torch
++from scipy.ndimage import label as cc
++
++from wafer.data import CLASSES, pack2bit, unpack2bit
++
++TARGETS = ("Center", "Edge-Loc", "Loc", "Scratch")
++N_VAR, P_USE, K_LO, K_HI, MIN_KEEP, MIN_COMP, ELONG = 16, 0.5, 0.35, 0.80, 8, 10, 3.0
++
++
++def down_grid(x96, H, W):
++    if max(H, W) <= 96:
++        return x96[np.ix_(((np.arange(H) + .5) * 96 / H).astype(int), ((np.arange(W) + .5) * 96 / W).astype(int))]
++    return x96
++
++
++def up_grid(g, H, W):
++    if max(H, W) <= 96:
++        return g[np.ix_(((np.arange(96) + .5) * H / 96).astype(int), ((np.arange(96) + .5) * W / 96).astype(int))]
++    return g
++
++
++def largest(g):
++    """가장 큰 불량 덩어리의 좌표 [n, 2] (없으면 빈 배열)."""
++    lb, m = cc(g == 2, np.ones((3, 3)))
++    return np.argwhere(lb == 1 + np.bincount(lb.ravel())[1:].argmax()) if m else np.zeros((0, 2), int)
++
++
++def is_long(p):
++    ev = np.sqrt(np.maximum(np.linalg.eigvalsh(np.cov(p.T.astype(float))), 0))
++    return bool(ev[1] >= ELONG * ev[0])
++
++
++def shrink_once(g, p, rng):
++    """g: 격자 (0 밖, 1 정상, 2 불량), p: 가장 큰 덩어리. 줄인 새 격자를 돌려준다."""
++    n = len(p); keep = min(n, max(MIN_KEEP, int(round(rng.uniform(K_LO, K_HI) * n)))); q = p - p.mean(0)
++    if is_long(p):
++        axis = np.linalg.eigh(np.cov(p.T.astype(float)))[1][:, 1]
++        score = q @ axis * (1 if rng.random() < .5 else -1)      # 한쪽 끝부터 지움
++    else:
++        score = (q ** 2).sum(1)                                  # 중심에서 먼 칩부터 지움
++    rm = p[np.argsort(-score, kind="stable")[: n - keep]]
++    fail_out = (g == 2).sum() - n; valid_out = (g > 0).sum() - n
++    out = g.copy(); stay = rng.random(len(rm)) < (fail_out / max(valid_out, 1)); d = rm[~stay]
++    out[d[:, 0], d[:, 1]] = 1
++    return out
++
++
++class ShrinkAug:
++    def __init__(self, ds, lab_idx, shapes, label_seed: int, seed: int):
++        rng = np.random.default_rng([2100, label_seed, seed]); self.draw = np.random.default_rng([2101, label_seed, seed])
++        lab_idx = np.asarray(lab_idx); y = ds.labels[lab_idx]; self.row = np.full(len(lab_idx), -1, np.int64); V = []; self.wafer_idx = []; self.kept_original = {}
++        for c in TARGETS:
++            self.kept_original[c] = 0
++            for j in np.nonzero(y == CLASSES.index(c))[0]:
++                i = int(lab_idx[j]); H, W = (int(v) for v in shapes[i][:2]); x = unpack2bit(torch.from_numpy(ds.packed[[i]]))[0, 0].numpy().astype(np.uint8)
++                g = down_grid(x, H, W); p = largest(g)
++                if len(p) < MIN_COMP:
++                    self.kept_original[c] += 1; continue
++                if not np.array_equal(up_grid(g, H, W), x):
++                    raise RuntimeError(f"격자 왕복 불일치: wafer {i}")
++                self.row[j] = len(V); self.wafer_idx.append(i)
++                V.append(pack2bit(np.stack([up_grid(shrink_once(g, p, rng), H, W) for _ in range(N_VAR)])))
++        self.var = np.stack(V); self.wafer_idx = np.array(self.wafer_idx); self.n_used = self.n_drawn = 0
++        self.meta = dict(targets=list(TARGETS), n_var=N_VAR, p_use=P_USE, k=[K_LO, K_HI], min_keep=MIN_KEEP, min_comp=MIN_COMP, elong=ELONG,
++                         n_shrinkable=len(V), n_too_small=dict(self.kept_original))
++
++    def fetch(self, ds, li, pos, device):
++        """ds.fetch(li) 와 같되, 줄일 수 있는 웨이퍼는 확률 P_USE 로 줄인 버전을 쓴다. pos: lab_idx 안의 위치."""
++        pk = ds.packed[np.asarray(li)]; u = self.draw.random(len(li)); k = self.draw.integers(N_VAR, size=len(li)); r = self.row[pos]
++        m = (r >= 0) & (u < P_USE)
++        pk[m] = self.var[r[m], k[m]]; self.n_used += int(m.sum()); self.n_drawn += len(li)
++        return unpack2bit(torch.from_numpy(pk).to(device, non_blocking=True))
