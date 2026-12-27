@@ -1,0 +1,806 @@
+{
+ "hand m1 4x4->2x2 any fail": {
+  "ok": true,
+  "got": [
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    1
+   ]
+  ]
+ },
+ "hand m2 valid half rule": {
+  "ok": true,
+  "got": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    1
+   ]
+  ]
+ },
+ "hand m3 3x5->2x3 uneven": {
+  "ok": true,
+  "got": [
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    1,
+    1,
+    2
+   ]
+  ]
+ },
+ "data lab0 s0": {
+  "ok": true,
+  "n_target": 1896,
+  "used_rate": 0.50575,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.407,
+   "Donut": 0.0,
+   "Edge-Loc": 0.007,
+   "Edge-Ring": 0.0,
+   "Loc": 0.064,
+   "Scratch": 0.199,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "20/336",
+   "Donut": "0/192",
+   "Edge-Loc": "0/1152",
+   "Edge-Ring": "0/4256",
+   "Loc": "0/704",
+   "Scratch": "3/304",
+   "none": "0/23392"
+  }
+ },
+ "data lab0 s1": {
+  "ok": true,
+  "n_target": 1896,
+  "used_rate": 0.50145,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.446,
+   "Donut": 0.0,
+   "Edge-Loc": 0.009,
+   "Edge-Ring": 0.0,
+   "Loc": 0.069,
+   "Scratch": 0.246,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "21/336",
+   "Donut": "0/192",
+   "Edge-Loc": "0/1152",
+   "Edge-Ring": "0/4256",
+   "Loc": "0/704",
+   "Scratch": "3/304",
+   "none": "0/23392"
+  }
+ },
+ "data lab0 s2": {
+  "ok": true,
+  "n_target": 1896,
+  "used_rate": 0.4958,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.46,
+   "Donut": 0.0,
+   "Edge-Loc": 0.008,
+   "Edge-Ring": 0.0,
+   "Loc": 0.09,
+   "Scratch": 0.184,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "23/336",
+   "Donut": "0/192",
+   "Edge-Loc": "0/1152",
+   "Edge-Ring": "0/4256",
+   "Loc": "0/704",
+   "Scratch": "3/304",
+   "none": "0/23392"
+  }
+ },
+ "lab0 Center [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.254,
+   36.0,
+   515.0
+  ],
+  "coarsened": [
+   0.234,
+   102.0,
+   830.0
+  ],
+  "original_1200up": [
+   0.153,
+   125.0,
+   1389.0
+  ],
+  "n_real": 151,
+  "n_orig": 21,
+  "dies_10_90": [
+   569.0,
+   1154.0
+  ]
+ },
+ "lab0 Donut [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.259,
+   125.5,
+   845.5
+  ],
+  "coarsened": [
+   0.415,
+   244.0,
+   856.0
+  ],
+  "original_1200up": [
+   0.321,
+   406.0,
+   1334.0
+  ],
+  "n_real": 10,
+  "n_orig": 12,
+  "dies_10_90": [
+   598.0,
+   1151.0
+  ]
+ },
+ "lab0 Edge-Loc [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.177,
+   36.0,
+   741.0
+  ],
+  "coarsened": [
+   0.175,
+   39.0,
+   875.0
+  ],
+  "original_1200up": [
+   0.117,
+   48.5,
+   1484.0
+  ],
+  "n_real": 136,
+  "n_orig": 72,
+  "dies_10_90": [
+   588.0,
+   1151.0
+  ]
+ },
+ "lab0 Edge-Ring [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.192,
+   145.0,
+   1075.0
+  ],
+  "coarsened": [
+   0.235,
+   133.0,
+   859.0
+  ],
+  "original_1200up": [
+   0.126,
+   197.0,
+   2502.0
+  ],
+  "n_real": 121,
+  "n_orig": 266,
+  "dies_10_90": [
+   578.0,
+   1148.0
+  ]
+ },
+ "lab0 Loc [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.167,
+   25.5,
+   776.0
+  ],
+  "coarsened": [
+   0.135,
+   27.0,
+   859.0
+  ],
+  "original_1200up": [
+   0.067,
+   38.5,
+   1751.0
+  ],
+  "n_real": 100,
+  "n_orig": 44,
+  "dies_10_90": [
+   587.0,
+   1151.0
+  ]
+ },
+ "lab0 Scratch [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.109,
+   18.0,
+   776.0
+  ],
+  "coarsened": [
+   0.113,
+   18.0,
+   896.0
+  ],
+  "original_1200up": [
+   0.066,
+   16.0,
+   1442.0
+  ],
+  "n_real": 29,
+  "n_orig": 19,
+  "dies_10_90": [
+   587.0,
+   1154.0
+  ]
+ },
+ "lab0 none [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.111,
+   7.0,
+   592.0
+  ],
+  "coarsened": [
+   0.087,
+   6.0,
+   860.0
+  ],
+  "original_1200up": [
+   0.05,
+   5.0,
+   1414.0
+  ],
+  "n_real": 400,
+  "n_orig": 400,
+  "dies_10_90": [
+   582.0,
+   1151.0
+  ]
+ },
+ "part y22_pc_data0.json": {
+  "ok": true
+ },
+ "data lab1 s0": {
+  "ok": true,
+  "n_target": 1883,
+  "used_rate": 0.5032,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.265,
+   "Donut": 0.0,
+   "Edge-Loc": 0.011,
+   "Edge-Ring": 0.0,
+   "Loc": 0.032,
+   "Scratch": 0.288,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "2/432",
+   "Donut": "0/192",
+   "Edge-Loc": "0/928",
+   "Edge-Ring": "0/4016",
+   "Loc": "0/576",
+   "Scratch": "6/288",
+   "none": "0/23696"
+  }
+ },
+ "data lab1 s1": {
+  "ok": true,
+  "n_target": 1883,
+  "used_rate": 0.49905,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.251,
+   "Donut": 0.0,
+   "Edge-Loc": 0.015,
+   "Edge-Ring": 0.002,
+   "Loc": 0.045,
+   "Scratch": 0.312,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "2/432",
+   "Donut": "0/192",
+   "Edge-Loc": "0/928",
+   "Edge-Ring": "0/4016",
+   "Loc": "0/576",
+   "Scratch": "6/288",
+   "none": "0/23696"
+  }
+ },
+ "data lab1 s2": {
+  "ok": true,
+  "n_target": 1883,
+  "used_rate": 0.50005,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.25,
+   "Donut": 0.0,
+   "Edge-Loc": 0.016,
+   "Edge-Ring": 0.001,
+   "Loc": 0.022,
+   "Scratch": 0.314,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "2/432",
+   "Donut": "0/192",
+   "Edge-Loc": "0/928",
+   "Edge-Ring": "0/4016",
+   "Loc": "0/576",
+   "Scratch": "10/288",
+   "none": "0/23696"
+  }
+ },
+ "lab1 Center [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.26,
+   42.0,
+   515.0
+  ],
+  "coarsened": [
+   0.182,
+   46.5,
+   898.5
+  ],
+  "original_1200up": [
+   0.106,
+   64.0,
+   1389.0
+  ],
+  "n_real": 145,
+  "n_orig": 27,
+  "dies_10_90": [
+   604.0,
+   1140.0
+  ]
+ },
+ "lab1 Donut [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.265,
+   156.0,
+   845.0
+  ],
+  "coarsened": [
+   0.332,
+   226.0,
+   825.0
+  ],
+  "original_1200up": [
+   0.276,
+   319.5,
+   1455.0
+  ],
+  "n_real": 10,
+  "n_orig": 12,
+  "dies_10_90": [
+   567.0,
+   1132.0
+  ]
+ },
+ "lab1 Edge-Loc [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.18,
+   34.0,
+   776.0
+  ],
+  "coarsened": [
+   0.167,
+   35.0,
+   892.0
+  ],
+  "original_1200up": [
+   0.101,
+   40.5,
+   1453.5
+  ],
+  "n_real": 149,
+  "n_orig": 58,
+  "dies_10_90": [
+   582.0,
+   1151.0
+  ]
+ },
+ "lab1 Edge-Ring [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.196,
+   144.5,
+   1075.0
+  ],
+  "coarsened": [
+   0.227,
+   129.0,
+   860.0
+  ],
+  "original_1200up": [
+   0.123,
+   183.0,
+   2126.0
+  ],
+  "n_real": 136,
+  "n_orig": 251,
+  "dies_10_90": [
+   579.0,
+   1150.0
+  ]
+ },
+ "lab1 Loc [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.161,
+   32.0,
+   811.0
+  ],
+  "coarsened": [
+   0.151,
+   36.0,
+   871.0
+  ],
+  "original_1200up": [
+   0.094,
+   45.0,
+   1528.0
+  ],
+  "n_real": 108,
+  "n_orig": 36,
+  "dies_10_90": [
+   573.0,
+   1156.0
+  ]
+ },
+ "lab1 Scratch [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.121,
+   18.0,
+   741.0
+  ],
+  "coarsened": [
+   0.123,
+   20.0,
+   870.5
+  ],
+  "original_1200up": [
+   0.064,
+   22.5,
+   1542.5
+  ],
+  "n_real": 30,
+  "n_orig": 18,
+  "dies_10_90": [
+   579.0,
+   1173.0
+  ]
+ },
+ "lab1 none [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.111,
+   7.0,
+   682.0
+  ],
+  "coarsened": [
+   0.084,
+   5.0,
+   854.0
+  ],
+  "original_1200up": [
+   0.049,
+   5.0,
+   1414.0
+  ],
+  "n_real": 400,
+  "n_orig": 400,
+  "dies_10_90": [
+   582.0,
+   1151.0
+  ]
+ },
+ "part y22_pc_data1.json": {
+  "ok": true
+ },
+ "data lab2 s0": {
+  "ok": true,
+  "n_target": 1914,
+  "used_rate": 0.4964,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.459,
+   "Donut": 0.0,
+   "Edge-Loc": 0.002,
+   "Edge-Ring": 0.0,
+   "Loc": 0.266,
+   "Scratch": 0.077,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "29/528",
+   "Donut": "0/224",
+   "Edge-Loc": "0/1072",
+   "Edge-Ring": "0/4240",
+   "Loc": "8/672",
+   "Scratch": "0/384",
+   "none": "0/23504"
+  }
+ },
+ "data lab2 s1": {
+  "ok": true,
+  "n_target": 1914,
+  "used_rate": 0.4973,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.47,
+   "Donut": 0.0,
+   "Edge-Loc": 0.004,
+   "Edge-Ring": 0.0,
+   "Loc": 0.262,
+   "Scratch": 0.084,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "31/528",
+   "Donut": "0/224",
+   "Edge-Loc": "0/1072",
+   "Edge-Ring": "0/4240",
+   "Loc": "11/672",
+   "Scratch": "0/384",
+   "none": "0/23504"
+  }
+ },
+ "data lab2 s2": {
+  "ok": true,
+  "n_target": 1914,
+  "used_rate": 0.50115,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.436,
+   "Donut": 0.0,
+   "Edge-Loc": 0.002,
+   "Edge-Ring": 0.0,
+   "Loc": 0.316,
+   "Scratch": 0.077,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "25/528",
+   "Donut": "0/224",
+   "Edge-Loc": "0/1072",
+   "Edge-Ring": "0/4240",
+   "Loc": "13/672",
+   "Scratch": "0/384",
+   "none": "0/23504"
+  }
+ },
+ "lab2 Center [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.252,
+   38.0,
+   515.0
+  ],
+  "coarsened": [
+   0.176,
+   34.0,
+   848.0
+  ],
+  "original_1200up": [
+   0.066,
+   43.0,
+   1485.0
+  ],
+  "n_real": 139,
+  "n_orig": 33,
+  "dies_10_90": [
+   570.0,
+   1155.0
+  ]
+ },
+ "lab2 Donut [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.22,
+   104.5,
+   844.5
+  ],
+  "coarsened": [
+   0.368,
+   222.0,
+   865.5
+  ],
+  "original_1200up": [
+   0.302,
+   354.5,
+   1434.0
+  ],
+  "n_real": 8,
+  "n_orig": 14,
+  "dies_10_90": [
+   590.0,
+   1118.0
+  ]
+ },
+ "lab2 Edge-Loc [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.178,
+   33.0,
+   776.0
+  ],
+  "coarsened": [
+   0.199,
+   40.0,
+   859.0
+  ],
+  "original_1200up": [
+   0.114,
+   48.0,
+   1507.0
+  ],
+  "n_real": 141,
+  "n_orig": 67,
+  "dies_10_90": [
+   579.0,
+   1134.0
+  ]
+ },
+ "lab2 Edge-Ring [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.193,
+   144.5,
+   1075.0
+  ],
+  "coarsened": [
+   0.234,
+   132.0,
+   860.0
+  ],
+  "original_1200up": [
+   0.125,
+   193.0,
+   2126.0
+  ],
+  "n_real": 122,
+  "n_orig": 265,
+  "dies_10_90": [
+   575.0,
+   1137.0
+  ]
+ },
+ "lab2 Loc [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.184,
+   35.5,
+   776.0
+  ],
+  "coarsened": [
+   0.125,
+   23.0,
+   871.5
+  ],
+  "original_1200up": [
+   0.07,
+   30.5,
+   1742.0
+  ],
+  "n_real": 102,
+  "n_orig": 42,
+  "dies_10_90": [
+   580.0,
+   1151.0
+  ]
+ },
+ "lab2 Scratch [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.106,
+   16.0,
+   737.0
+  ],
+  "coarsened": [
+   0.141,
+   22.0,
+   875.0
+  ],
+  "original_1200up": [
+   0.053,
+   21.5,
+   2398.5
+  ],
+  "n_real": 24,
+  "n_orig": 24,
+  "dies_10_90": [
+   578.0,
+   1162.0
+  ]
+ },
+ "lab2 none [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.116,
+   7.0,
+   564.0
+  ],
+  "coarsened": [
+   0.083,
+   5.0,
+   854.0
+  ],
+  "original_1200up": [
+   0.048,
+   4.0,
+   1414.0
+  ],
+  "n_real": 400,
+  "n_orig": 400,
+  "dies_10_90": [
+   582.0,
+   1147.0
+  ]
+ },
+ "part y22_pc_data2.json": {
+  "ok": true
+ },
+ "outputs absent": {
+  "ok": true
+ },
+ "code m6v_ft_only.py": {
+  "ok": true
+ },
+ "code eval_ver3_ft.py": {
+  "ok": true
+ },
+ "code coarsen_aug.py": {
+  "ok": true
+ },
+ "off == umm_y16 (56 steps, deterministic)": {
+  "ok": true,
+  "first3": [
+   2.335254192352295,
+   2.32234525680542,
+   2.3197999000549316
+  ]
+ },
+ "on: same order and rotation RNG as umm_y16": {
+  "ok": true
+ },
+ "2 epoch trial G": {
+  "ok": true,
+  "loss_first": 2.3395633697509766,
+  "loss_last": 0.5852829813957214,
+  "n_used": 2136,
+  "n_drawn": 14336
+ },
+ "part y22_pc_gpu.json": {
+  "ok": true
+ },
+ "all_ok": true
+}

@@ -1,0 +1,284 @@
+{
+ "hand m1 4x4->2x2 any fail": {
+  "ok": true,
+  "got": [
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    1
+   ]
+  ]
+ },
+ "hand m2 valid half rule": {
+  "ok": true,
+  "got": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    1
+   ]
+  ]
+ },
+ "hand m3 3x5->2x3 uneven": {
+  "ok": true,
+  "got": [
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    1,
+    1,
+    2
+   ]
+  ]
+ },
+ "data lab0 s0": {
+  "ok": true,
+  "n_target": 1896,
+  "used_rate": 0.50575,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.407,
+   "Donut": 0.0,
+   "Edge-Loc": 0.007,
+   "Edge-Ring": 0.0,
+   "Loc": 0.064,
+   "Scratch": 0.199,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "20/336",
+   "Donut": "0/192",
+   "Edge-Loc": "0/1152",
+   "Edge-Ring": "0/4256",
+   "Loc": "0/704",
+   "Scratch": "3/304",
+   "none": "0/23392"
+  }
+ },
+ "data lab0 s1": {
+  "ok": true,
+  "n_target": 1896,
+  "used_rate": 0.50145,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.446,
+   "Donut": 0.0,
+   "Edge-Loc": 0.009,
+   "Edge-Ring": 0.0,
+   "Loc": 0.069,
+   "Scratch": 0.246,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "21/336",
+   "Donut": "0/192",
+   "Edge-Loc": "0/1152",
+   "Edge-Ring": "0/4256",
+   "Loc": "0/704",
+   "Scratch": "3/304",
+   "none": "0/23392"
+  }
+ },
+ "data lab0 s2": {
+  "ok": true,
+  "n_target": 1896,
+  "used_rate": 0.4958,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.46,
+   "Donut": 0.0,
+   "Edge-Loc": 0.008,
+   "Edge-Ring": 0.0,
+   "Loc": 0.09,
+   "Scratch": 0.184,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "23/336",
+   "Donut": "0/192",
+   "Edge-Loc": "0/1152",
+   "Edge-Ring": "0/4256",
+   "Loc": "0/704",
+   "Scratch": "3/304",
+   "none": "0/23392"
+  }
+ },
+ "lab0 Center [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.254,
+   36.0,
+   515.0
+  ],
+  "coarsened": [
+   0.234,
+   102.0,
+   830.0
+  ],
+  "original_1200up": [
+   0.153,
+   125.0,
+   1389.0
+  ],
+  "n_real": 151,
+  "n_orig": 21,
+  "dies_10_90": [
+   569.0,
+   1154.0
+  ]
+ },
+ "lab0 Donut [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.259,
+   125.5,
+   845.5
+  ],
+  "coarsened": [
+   0.415,
+   244.0,
+   856.0
+  ],
+  "original_1200up": [
+   0.321,
+   406.0,
+   1334.0
+  ],
+  "n_real": 10,
+  "n_orig": 12,
+  "dies_10_90": [
+   598.0,
+   1151.0
+  ]
+ },
+ "lab0 Edge-Loc [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.177,
+   36.0,
+   741.0
+  ],
+  "coarsened": [
+   0.175,
+   39.0,
+   875.0
+  ],
+  "original_1200up": [
+   0.117,
+   48.5,
+   1484.0
+  ],
+  "n_real": 136,
+  "n_orig": 72,
+  "dies_10_90": [
+   588.0,
+   1151.0
+  ]
+ },
+ "lab0 Edge-Ring [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.192,
+   145.0,
+   1075.0
+  ],
+  "coarsened": [
+   0.235,
+   133.0,
+   859.0
+  ],
+  "original_1200up": [
+   0.126,
+   197.0,
+   2502.0
+  ],
+  "n_real": 121,
+  "n_orig": 266,
+  "dies_10_90": [
+   578.0,
+   1148.0
+  ]
+ },
+ "lab0 Loc [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.167,
+   25.5,
+   776.0
+  ],
+  "coarsened": [
+   0.135,
+   27.0,
+   859.0
+  ],
+  "original_1200up": [
+   0.067,
+   38.5,
+   1751.0
+  ],
+  "n_real": 100,
+  "n_orig": 44,
+  "dies_10_90": [
+   587.0,
+   1151.0
+  ]
+ },
+ "lab0 Scratch [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.109,
+   18.0,
+   776.0
+  ],
+  "coarsened": [
+   0.113,
+   18.0,
+   896.0
+  ],
+  "original_1200up": [
+   0.066,
+   16.0,
+   1442.0
+  ],
+  "n_real": 29,
+  "n_orig": 19,
+  "dies_10_90": [
+   587.0,
+   1154.0
+  ]
+ },
+ "lab0 none [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.111,
+   7.0,
+   592.0
+  ],
+  "coarsened": [
+   0.087,
+   6.0,
+   860.0
+  ],
+  "original_1200up": [
+   0.05,
+   5.0,
+   1414.0
+  ],
+  "n_real": 400,
+  "n_orig": 400,
+  "dies_10_90": [
+   582.0,
+   1151.0
+  ]
+ },
+ "all_ok": true
+}

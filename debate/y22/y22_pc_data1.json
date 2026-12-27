@@ -1,0 +1,243 @@
+{
+ "data lab1 s0": {
+  "ok": true,
+  "n_target": 1883,
+  "used_rate": 0.5032,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.265,
+   "Donut": 0.0,
+   "Edge-Loc": 0.011,
+   "Edge-Ring": 0.0,
+   "Loc": 0.032,
+   "Scratch": 0.288,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "2/432",
+   "Donut": "0/192",
+   "Edge-Loc": "0/928",
+   "Edge-Ring": "0/4016",
+   "Loc": "0/576",
+   "Scratch": "6/288",
+   "none": "0/23696"
+  }
+ },
+ "data lab1 s1": {
+  "ok": true,
+  "n_target": 1883,
+  "used_rate": 0.49905,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.251,
+   "Donut": 0.0,
+   "Edge-Loc": 0.015,
+   "Edge-Ring": 0.002,
+   "Loc": 0.045,
+   "Scratch": 0.312,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "2/432",
+   "Donut": "0/192",
+   "Edge-Loc": "0/928",
+   "Edge-Ring": "0/4016",
+   "Loc": "0/576",
+   "Scratch": "6/288",
+   "none": "0/23696"
+  }
+ },
+ "data lab1 s2": {
+  "ok": true,
+  "n_target": 1883,
+  "used_rate": 0.50005,
+  "overlap_val_test": 0,
+  "rejected_rate": {
+   "Center": 0.25,
+   "Donut": 0.0,
+   "Edge-Loc": 0.016,
+   "Edge-Ring": 0.001,
+   "Loc": 0.022,
+   "Scratch": 0.314,
+   "none": 0.0
+  },
+  "fallback": {
+   "Center": "2/432",
+   "Donut": "0/192",
+   "Edge-Loc": "0/928",
+   "Edge-Ring": "0/4016",
+   "Loc": "0/576",
+   "Scratch": "10/288",
+   "none": "0/23696"
+  }
+ },
+ "lab1 Center [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.26,
+   42.0,
+   515.0
+  ],
+  "coarsened": [
+   0.182,
+   46.5,
+   898.5
+  ],
+  "original_1200up": [
+   0.106,
+   64.0,
+   1389.0
+  ],
+  "n_real": 145,
+  "n_orig": 27,
+  "dies_10_90": [
+   604.0,
+   1140.0
+  ]
+ },
+ "lab1 Donut [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.265,
+   156.0,
+   845.0
+  ],
+  "coarsened": [
+   0.332,
+   226.0,
+   825.0
+  ],
+  "original_1200up": [
+   0.276,
+   319.5,
+   1455.0
+  ],
+  "n_real": 10,
+  "n_orig": 12,
+  "dies_10_90": [
+   567.0,
+   1132.0
+  ]
+ },
+ "lab1 Edge-Loc [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.18,
+   34.0,
+   776.0
+  ],
+  "coarsened": [
+   0.167,
+   35.0,
+   892.0
+  ],
+  "original_1200up": [
+   0.101,
+   40.5,
+   1453.5
+  ],
+  "n_real": 149,
+  "n_orig": 58,
+  "dies_10_90": [
+   582.0,
+   1151.0
+  ]
+ },
+ "lab1 Edge-Ring [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.196,
+   144.5,
+   1075.0
+  ],
+  "coarsened": [
+   0.227,
+   129.0,
+   860.0
+  ],
+  "original_1200up": [
+   0.123,
+   183.0,
+   2126.0
+  ],
+  "n_real": 136,
+  "n_orig": 251,
+  "dies_10_90": [
+   579.0,
+   1150.0
+  ]
+ },
+ "lab1 Loc [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.161,
+   32.0,
+   811.0
+  ],
+  "coarsened": [
+   0.151,
+   36.0,
+   871.0
+  ],
+  "original_1200up": [
+   0.094,
+   45.0,
+   1528.0
+  ],
+  "n_real": 108,
+  "n_orig": 36,
+  "dies_10_90": [
+   573.0,
+   1156.0
+  ]
+ },
+ "lab1 Scratch [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.121,
+   18.0,
+   741.0
+  ],
+  "coarsened": [
+   0.123,
+   20.0,
+   870.5
+  ],
+  "original_1200up": [
+   0.064,
+   22.5,
+   1542.5
+  ],
+  "n_real": 30,
+  "n_orig": 18,
+  "dies_10_90": [
+   579.0,
+   1173.0
+  ]
+ },
+ "lab1 none [fail rate, comp, dies] median": {
+  "ok": true,
+  "real_500_1199": [
+   0.111,
+   7.0,
+   682.0
+  ],
+  "coarsened": [
+   0.084,
+   5.0,
+   854.0
+  ],
+  "original_1200up": [
+   0.049,
+   5.0,
+   1414.0
+  ],
+  "n_real": 400,
+  "n_orig": 400,
+  "dies_10_90": [
+   582.0,
+   1151.0
+  ]
+ },
+ "all_ok": true
+}

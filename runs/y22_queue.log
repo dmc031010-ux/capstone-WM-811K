@@ -1,0 +1,34 @@
+[12-27 04:59] 사전 검사 통과, 코드 해시·인코더·출력 확인 (작업 9개, RESUME=0)
+[12-27 04:59] G lab0 s0 시작
+[12-27 05:11] G lab0 s0 끝 exit=0
+check G lab0 s0 6919 0 0 90 lr==y16 True
+[12-27 05:11] G lab0 s1 시작
+[12-27 05:19] 이전 실행: G lab0 s1 도중 Claude Code 백그라운드 정리 (시스템 메모리 부족) 로 중단. 지시문 재개 규칙대로 G lab0 s1 부터 재개
+[12-27 05:19] 사전 검사 통과, 코드 해시·인코더·출력 확인 (작업 9개, RESUME=1)
+[12-27 05:19] G lab0 s0 이미 끝남 -> 건너뜀
+[12-27 05:19] G lab0 s1 이전 실행 끊김 -> 새 로그로 처음부터
+[12-27 05:19] G lab0 s1 시작
+[12-27 05:31] G lab0 s1 끝 exit=0
+check G lab0 s1 6919 0 1 90 lr==y16 True
+[12-27 05:31] G lab0 s2 시작
+[12-27 05:43] G lab0 s2 끝 exit=0
+check G lab0 s2 6919 0 2 90 lr==y16 True
+[12-27 05:43] G lab1 s0 시작
+[12-27 05:55] G lab1 s0 끝 exit=0
+check G lab1 s0 6919 1 0 90 lr==y16 True
+[12-27 05:55] G lab1 s1 시작
+[12-27 06:07] G lab1 s1 끝 exit=0
+check G lab1 s1 6919 1 1 90 lr==y16 True
+[12-27 06:07] G lab1 s2 시작
+[12-27 06:19] G lab1 s2 끝 exit=0
+check G lab1 s2 6919 1 2 90 lr==y16 True
+[12-27 06:19] G lab2 s0 시작
+[12-27 06:30] G lab2 s0 끝 exit=0
+check G lab2 s0 6919 2 0 90 lr==y16 True
+[12-27 06:30] G lab2 s1 시작
+[12-27 06:42] G lab2 s1 끝 exit=0
+check G lab2 s1 6919 2 1 90 lr==y16 True
+[12-27 06:42] G lab2 s2 시작
+[12-27 06:54] G lab2 s2 끝 exit=0
+check G lab2 s2 6919 2 2 90 lr==y16 True
+[12-27 06:54] y22 전부 완료

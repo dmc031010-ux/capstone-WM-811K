@@ -1,0 +1,33 @@
+{
+ "outputs absent": {
+  "ok": true
+ },
+ "code m6v_ft_only.py": {
+  "ok": true
+ },
+ "code eval_ver3_ft.py": {
+  "ok": true
+ },
+ "code coarsen_aug.py": {
+  "ok": true
+ },
+ "off == umm_y16 (56 steps, deterministic)": {
+  "ok": true,
+  "first3": [
+   2.335254192352295,
+   2.32234525680542,
+   2.3197999000549316
+  ]
+ },
+ "on: same order and rotation RNG as umm_y16": {
+  "ok": true
+ },
+ "2 epoch trial G": {
+  "ok": true,
+  "loss_first": 2.3395633697509766,
+  "loss_last": 0.5852829813957214,
+  "n_used": 2136,
+  "n_drawn": 14336
+ },
+ "all_ok": true
+}

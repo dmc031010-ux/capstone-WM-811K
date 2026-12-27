@@ -1,0 +1,10 @@
+[y22] coarsen {'exclude': ['Random', 'Near-full'], 'n_var': 16, 'p_use': 0.5, 'target_dies': [500, 1200], 'min_dies': 1200, 'min_comp': 8, 'max_try': 10, 'n_coarsenable': 1896, 'stat': {'Center': {'wafers': 21, 'made': 580, 'rejected': 267, 'fallback': 23}, 'Donut': {'wafers': 12, 'made': 192, 'rejected': 0, 'fallback': 0}, 'Edge-Loc': {'wafers': 72, 'made': 1161, 'rejected': 9, 'fallback': 0}, 'Edge-Ring': {'wafers': 266, 'made': 4256, 'rejected': 0, 'fallback': 0}, 'Loc': {'wafers': 44, 'made': 774, 'rejected': 70, 'fallback': 0}, 'Scratch': {'wafers': 19, 'made': 369, 'rejected': 68, 'fallback': 3}, 'none': {'wafers': 1462, 'made': 23392, 'rejected': 0, 'fallback': 0}}}
+[ver3-FT:resnet18_G_lab0] loaded C:/Users/annan/wafer_cache/ver3/runs/resnet18/p0.05/seed2/k13_4_lab0_e50.pt (missing=2, unexpected=0)
+=== [ver3-FT:resnet18_G_lab0] backbone=resnet18 preset=None ep=90 B=256 lr=0.001 wd=0.0003 pow=0.0 coarsen=True aug=rotate_only head=flat dtype=float16 ===
+  ep=15/90 loss=0.1158 val_macro=0.7896 best=0.7896@15 S_F1=0.5222 S->n=8 n->S=145
+  ep=30/90 loss=0.0669 val_macro=0.7911 best=0.8120@20 S_F1=0.5087 S->n=8 n->S=150
+  ep=45/90 loss=0.0425 val_macro=0.7973 best=0.8131@43 S_F1=0.4322 S->n=7 n->S=224
+  ep=60/90 loss=0.0294 val_macro=0.8068 best=0.8199@49 S_F1=0.6498 S->n=14 n->S=50
+  ep=75/90 loss=0.0165 val_macro=0.8101 best=0.8199@49 S_F1=0.6416 S->n=13 n->S=61
+  ep=90/90 loss=0.0181 val_macro=0.8170 best=0.8199@49 S_F1=0.6403 S->n=13 n->S=66
+[saved] C:/Users/annan/OneDrive/바탕 화면/umm/runs/y22/G_lab0_s2_eval.json
