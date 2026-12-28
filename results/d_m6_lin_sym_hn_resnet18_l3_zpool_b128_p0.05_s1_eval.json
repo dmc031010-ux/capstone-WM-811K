@@ -1,0 +1,791 @@
+{
+  "mode": "h1",
+  "slug": "d_m6_lin_sym_hn",
+  "desc": "NC-min + K13.10 Grain/BG/HN-Invariance",
+  "backbone": "resnet18_l3_zpool_b128",
+  "preset": "resnet18_l3_zpool_b128",
+  "ft_recipe": "exact_ver3_simclr_ft",
+  "frac": 0.05,
+  "seed": 1,
+  "enc_seed": 1,
+  "ssl_epochs": 50,
+  "ft_epochs": 90,
+  "use_h1": true,
+  "def_mode": "k13_6",
+  "hn_mode": "linear_sym",
+  "nested_hn": false,
+  "count_match_hn": false,
+  "cross_twin": false,
+  "use_grain": true,
+  "use_cmv": false,
+  "two_view_cd": false,
+  "lam_vicreg": 1.0,
+  "lam_twin": 1.0,
+  "lam_loc": 0.0,
+  "lam_cls": 0.0,
+  "bg_noise_max": 0.04,
+  "hn_prob": 0.8,
+  "enc_ckpt": "F:\\umm_export\\umm_models\\wafer_cache\\ver3\\runs\\resnet18_l3_zpool_b128\\p0.05\\seed1\\d_m6_lin_sym_hn_resnet18_l3_zpool_b128_e50.pt",
+  "ssl_stats": {
+    "loss": 0.1029,
+    "con": 0.1029,
+    "inv": 0.0159,
+    "var": 0.0057,
+    "twin": 0.0288,
+    "loc": 0.0,
+    "cls": 0.0,
+    "acc_hard": 0.9887,
+    "cls_acc": 0.0,
+    "epoch": 50,
+    "sec": 53.0
+  },
+  "frozen": {
+    "ckpt": "F:\\umm_export\\umm_models\\wafer_cache\\ver3\\runs\\resnet18_l3_zpool_b128\\p0.05\\seed1\\d_m6_lin_sym_hn_resnet18_l3_zpool_b128_e50.pt",
+    "knn_val": {
+      "macro_f1": 0.7107798081208054,
+      "scratch_f1": 0.5673076923076923,
+      "loc_f1": 0.5466237942122186,
+      "donut_f1": 0.40963855421686746,
+      "edge_loc_f1": 0.6082949308755761,
+      "s_to_none": 47,
+      "none_to_s": 16,
+      "scratch_tp": 59,
+      "n_samples": 17295,
+      "per_class_f1": {
+        "Center": 0.8396,
+        "Donut": 0.4096,
+        "Edge-Loc": 0.6083,
+        "Edge-Ring": 0.8858,
+        "Loc": 0.5466,
+        "Random": 0.7456,
+        "Scratch": 0.5673,
+        "Near-full": 0.8148,
+        "none": 0.9793
+      }
+    },
+    "knn_test": {
+      "macro_f1": 0.7300820055049665,
+      "scratch_f1": 0.6785714285714286,
+      "loc_f1": 0.5900621118012422,
+      "donut_f1": 0.3037974683544304,
+      "edge_loc_f1": 0.6137931034482759,
+      "s_to_none": 32,
+      "none_to_s": 17,
+      "scratch_tp": 76,
+      "n_samples": 17296,
+      "per_class_f1": {
+        "Center": 0.8463,
+        "Donut": 0.3038,
+        "Edge-Loc": 0.6138,
+        "Edge-Ring": 0.8831,
+        "Loc": 0.5901,
+        "Random": 0.8471,
+        "Scratch": 0.6786,
+        "Near-full": 0.8276,
+        "none": 0.9804
+      }
+    },
+    "linear_cw_inv": {
+      "val_macro_mean": 0.7048039725472194,
+      "val_macro_std": 0.0016655786441083524,
+      "test_macro_mean": 0.6930653459534932,
+      "test_macro_std": 0.001439947606817406,
+      "val_scratch_mean": 0.5095781848636554,
+      "test_scratch_mean": 0.5241159432960886,
+      "val_s_to_none_mean": 4.666666666666667,
+      "val_none_to_s_mean": 141.66666666666666,
+      "test_s_to_none_mean": 1.0,
+      "test_none_to_s_mean": 138.0,
+      "seed0_val": {
+        "macro_f1": 0.7037173703584467,
+        "scratch_f1": 0.5087281795511222,
+        "loc_f1": 0.5458823529411765,
+        "donut_f1": 0.6571428571428571,
+        "edge_loc_f1": 0.5280112044817927,
+        "s_to_none": 5,
+        "none_to_s": 143,
+        "scratch_tp": 102,
+        "n_samples": 17295,
+        "per_class_f1": {
+          "Center": 0.7343,
+          "Donut": 0.6571,
+          "Edge-Loc": 0.528,
+          "Edge-Ring": 0.8724,
+          "Loc": 0.5459,
+          "Random": 0.7594,
+          "Scratch": 0.5087,
+          "Near-full": 0.7692,
+          "none": 0.9584
+        }
+      },
+      "seed0_test": {
+        "macro_f1": 0.6949818036533603,
+        "scratch_f1": 0.5194174757281553,
+        "loc_f1": 0.5267857142857143,
+        "donut_f1": 0.6268656716417911,
+        "edge_loc_f1": 0.5374387683694891,
+        "s_to_none": 1,
+        "none_to_s": 142,
+        "scratch_tp": 107,
+        "n_samples": 17296,
+        "per_class_f1": {
+          "Center": 0.7485,
+          "Donut": 0.6269,
+          "Edge-Loc": 0.5374,
+          "Edge-Ring": 0.8802,
+          "Loc": 0.5268,
+          "Random": 0.8324,
+          "Scratch": 0.5194,
+          "Near-full": 0.625,
+          "none": 0.9582
+        }
+      }
+    },
+    "linear_unweighted": {
+      "val_macro_mean": 0.7684215525105819,
+      "val_macro_std": 0.0023426357117547433,
+      "test_macro_mean": 0.7618793181489035,
+      "test_macro_std": 0.004685109605046008,
+      "val_scratch_mean": 0.6657445827570309,
+      "test_scratch_mean": 0.6992178039178594,
+      "val_s_to_none_mean": 24.666666666666668,
+      "val_none_to_s_mean": 18.0,
+      "test_s_to_none_mean": 20.333333333333332,
+      "test_none_to_s_mean": 23.666666666666668,
+      "seed0_val": {
+        "macro_f1": 0.7669661658153146,
+        "scratch_f1": 0.6666666666666666,
+        "loc_f1": 0.5741324921135647,
+        "donut_f1": 0.5858585858585859,
+        "edge_loc_f1": 0.6710239651416122,
+        "s_to_none": 25,
+        "none_to_s": 18,
+        "scratch_tp": 80,
+        "n_samples": 17295,
+        "per_class_f1": {
+          "Center": 0.8413,
+          "Donut": 0.5859,
+          "Edge-Loc": 0.671,
+          "Edge-Ring": 0.9208,
+          "Loc": 0.5741,
+          "Random": 0.8025,
+          "Scratch": 0.6667,
+          "Near-full": 0.8571,
+          "none": 0.9833
+        }
+      },
+      "seed0_test": {
+        "macro_f1": 0.7558076730684493,
+        "scratch_f1": 0.7049180327868853,
+        "loc_f1": 0.6135338345864662,
+        "donut_f1": 0.49382716049382713,
+        "edge_loc_f1": 0.6580921757770632,
+        "s_to_none": 20,
+        "none_to_s": 23,
+        "scratch_tp": 86,
+        "n_samples": 17296,
+        "per_class_f1": {
+          "Center": 0.8551,
+          "Donut": 0.4938,
+          "Edge-Loc": 0.6581,
+          "Edge-Ring": 0.9121,
+          "Loc": 0.6135,
+          "Random": 0.8228,
+          "Scratch": 0.7049,
+          "Near-full": 0.7586,
+          "none": 0.9833
+        }
+      }
+    }
+  },
+  "geometry": {
+    "mean_pw_cos": 0.8368,
+    "z_std": 0.0355,
+    "eff_rank": 60.99,
+    "top1_var": 0.216,
+    "top5_var": 0.6512,
+    "abs_corr_pc1_fail_ratio": 0.5105,
+    "abs_corr_pc2_fail_ratio": 0.1109,
+    "cos_to_none_center": {
+      "Center": 0.5298,
+      "Donut": 0.4826,
+      "Edge-Loc": 0.7017,
+      "Edge-Ring": 0.8583,
+      "Loc": 0.6604,
+      "Random": 0.4739,
+      "Scratch": 0.6065,
+      "Near-full": 0.3432,
+      "none": 0.9436
+    },
+    "margin_own_minus_none": {
+      "Center": 0.1663,
+      "Donut": 0.1751,
+      "Edge-Loc": 0.0908,
+      "Edge-Ring": 0.0506,
+      "Loc": 0.0872,
+      "Random": 0.2538,
+      "Scratch": 0.1649,
+      "Near-full": 0.5164
+    },
+    "centroid_cos": {
+      "Donut-Loc": 0.8093,
+      "Donut-Center": 0.7217,
+      "Scratch-none": 0.7862,
+      "NearFull-none": 0.3993
+    }
+  },
+  "ver3_ft": {
+    "name": "resnet18_l3_zpool_b128_d_m6_lin_sym_hn",
+    "backbone": "resnet18_l3_zpool_b128",
+    "preset": null,
+    "enc_ckpt": "F:\\umm_export\\umm_models\\wafer_cache\\ver3\\runs\\resnet18_l3_zpool_b128\\p0.05\\seed1\\d_m6_lin_sym_hn_resnet18_l3_zpool_b128_e50.pt",
+    "params": 2827209,
+    "ft_sec": 202.1,
+    "ms_per_wafer": 0.04314,
+    "best_epoch": 58,
+    "val": {
+      "all": {
+        "macro_f1": 0.8596593865609642,
+        "weighted_f1": 0.96957495018929,
+        "acc": 0.9686614628505348,
+        "per_class_f1": {
+          "Center": 0.9076,
+          "Donut": 0.8762,
+          "Edge-Loc": 0.7781,
+          "Edge-Ring": 0.9618,
+          "Loc": 0.7411,
+          "Random": 0.9036,
+          "Scratch": 0.7331,
+          "Near-full": 0.8485,
+          "none": 0.987
+        },
+        "confusion": [
+          [
+            393,
+            1,
+            2,
+            0,
+            16,
+            0,
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            46,
+            0,
+            0,
+            8,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            440,
+            4,
+            20,
+            1,
+            2,
+            2,
+            48
+          ],
+          [
+            2,
+            0,
+            36,
+            906,
+            0,
+            0,
+            0,
+            0,
+            24
+          ],
+          [
+            10,
+            0,
+            22,
+            0,
+            282,
+            1,
+            13,
+            1,
+            30
+          ],
+          [
+            0,
+            2,
+            3,
+            0,
+            4,
+            75,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            92,
+            0,
+            24
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            14,
+            0
+          ],
+          [
+            30,
+            0,
+            109,
+            6,
+            69,
+            1,
+            23,
+            0,
+            14505
+          ]
+        ]
+      },
+      "small_lt1200": {
+        "n": 12673,
+        "macro_f1": 0.8290018704899276,
+        "scratch_f1": 0.6912,
+        "s_to_none": 12,
+        "none_to_s": 17
+      },
+      "large_ge1200": {
+        "n": 4622,
+        "macro_f1": 0.8771591410030906,
+        "scratch_f1": 0.7826,
+        "s_to_none": 12,
+        "none_to_s": 6
+      }
+    },
+    "val_tuned": {
+      "all": {
+        "macro_f1": 0.8690701054776794,
+        "weighted_f1": 0.9732400147458551,
+        "acc": 0.9729401561144839,
+        "per_class_f1": {
+          "Center": 0.9165,
+          "Donut": 0.8679,
+          "Edge-Loc": 0.812,
+          "Edge-Ring": 0.9665,
+          "Loc": 0.755,
+          "Random": 0.9091,
+          "Scratch": 0.7572,
+          "Near-full": 0.8485,
+          "none": 0.989
+        },
+        "confusion": [
+          [
+            384,
+            2,
+            2,
+            0,
+            15,
+            0,
+            0,
+            0,
+            26
+          ],
+          [
+            0,
+            46,
+            0,
+            0,
+            8,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            434,
+            4,
+            21,
+            1,
+            2,
+            2,
+            54
+          ],
+          [
+            2,
+            0,
+            25,
+            923,
+            0,
+            0,
+            0,
+            0,
+            18
+          ],
+          [
+            5,
+            0,
+            22,
+            2,
+            282,
+            1,
+            12,
+            1,
+            34
+          ],
+          [
+            0,
+            2,
+            3,
+            0,
+            4,
+            75,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            92,
+            0,
+            25
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            14,
+            0
+          ],
+          [
+            17,
+            0,
+            64,
+            13,
+            56,
+            0,
+            16,
+            0,
+            14577
+          ]
+        ]
+      },
+      "small_lt1200": {
+        "n": 12673,
+        "macro_f1": 0.8400805975306045,
+        "scratch_f1": 0.7231,
+        "s_to_none": 12,
+        "none_to_s": 12
+      },
+      "large_ge1200": {
+        "n": 4622,
+        "macro_f1": 0.8816554600531984,
+        "scratch_f1": 0.7965,
+        "s_to_none": 13,
+        "none_to_s": 4
+      }
+    },
+    "test_argmax": {
+      "all": {
+        "macro_f1": 0.8630049232985847,
+        "weighted_f1": 0.9701619835762284,
+        "acc": 0.9691836262719704,
+        "per_class_f1": {
+          "Center": 0.9029,
+          "Donut": 0.8411,
+          "Edge-Loc": 0.7906,
+          "Edge-Ring": 0.9646,
+          "Loc": 0.7602,
+          "Random": 0.8686,
+          "Scratch": 0.7774,
+          "Near-full": 0.875,
+          "none": 0.9867
+        },
+        "confusion": [
+          [
+            400,
+            3,
+            0,
+            0,
+            11,
+            1,
+            1,
+            0,
+            14
+          ],
+          [
+            1,
+            45,
+            0,
+            0,
+            8,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            436,
+            4,
+            16,
+            4,
+            3,
+            3,
+            52
+          ],
+          [
+            0,
+            0,
+            32,
+            913,
+            1,
+            1,
+            1,
+            0,
+            20
+          ],
+          [
+            8,
+            3,
+            16,
+            0,
+            298,
+            3,
+            6,
+            0,
+            26
+          ],
+          [
+            2,
+            0,
+            3,
+            0,
+            2,
+            76,
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            4,
+            0,
+            103,
+            0,
+            11
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            14,
+            0
+          ],
+          [
+            44,
+            1,
+            95,
+            8,
+            84,
+            3,
+            30,
+            0,
+            14478
+          ]
+        ]
+      },
+      "small_lt1200": {
+        "n": 12499,
+        "macro_f1": 0.8162042705064275,
+        "scratch_f1": 0.6957,
+        "s_to_none": 8,
+        "none_to_s": 20
+      },
+      "large_ge1200": {
+        "n": 4797,
+        "macro_f1": 0.8071937207548695,
+        "scratch_f1": 0.8661,
+        "s_to_none": 3,
+        "none_to_s": 10
+      }
+    },
+    "test_tuned": {
+      "all": {
+        "macro_f1": 0.8637245289795715,
+        "weighted_f1": 0.972769953634271,
+        "acc": 0.97236355226642,
+        "per_class_f1": {
+          "Center": 0.9149,
+          "Donut": 0.8411,
+          "Edge-Loc": 0.8126,
+          "Edge-Ring": 0.9661,
+          "Loc": 0.7676,
+          "Random": 0.8686,
+          "Scratch": 0.7656,
+          "Near-full": 0.8485,
+          "none": 0.9885
+        },
+        "confusion": [
+          [
+            387,
+            3,
+            0,
+            0,
+            14,
+            1,
+            1,
+            0,
+            24
+          ],
+          [
+            1,
+            45,
+            0,
+            0,
+            8,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            425,
+            8,
+            17,
+            5,
+            3,
+            3,
+            58
+          ],
+          [
+            0,
+            0,
+            21,
+            927,
+            1,
+            1,
+            0,
+            0,
+            18
+          ],
+          [
+            7,
+            3,
+            15,
+            0,
+            294,
+            3,
+            5,
+            1,
+            32
+          ],
+          [
+            2,
+            0,
+            3,
+            0,
+            2,
+            76,
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            6,
+            0,
+            98,
+            0,
+            14
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            14,
+            0
+          ],
+          [
+            19,
+            1,
+            62,
+            15,
+            64,
+            2,
+            28,
+            0,
+            14552
+          ]
+        ]
+      },
+      "small_lt1200": {
+        "n": 12499,
+        "macro_f1": 0.8178290202157984,
+        "scratch_f1": 0.6866,
+        "s_to_none": 9,
+        "none_to_s": 20
+      },
+      "large_ge1200": {
+        "n": 4797,
+        "macro_f1": 0.8101887342899512,
+        "scratch_f1": 0.8525,
+        "s_to_none": 5,
+        "none_to_s": 8
+      }
+    },
+    "scales": [
+      0.25,
+      1.0,
+      0.7,
+      4.0,
+      0.85,
+      1.0,
+      0.7,
+      1.0,
+      1.8
+    ]
+  },
+  "elapsed_min": 49.98
+}

@@ -108,6 +108,18 @@ class CurvilinearEvidenceBranch(nn.Module):
         self.proj_out = nn.Linear(c4, 8)
 
     @staticmethod
+    def _masked_mean(feat: torch.Tensor, mask_bool: torch.Tensor) -> torch.Tensor:
+        m = mask_bool.to(feat.dtype)
+        return (feat * m).sum(dim=(2, 3)) / m.sum(dim=(2, 3)).clamp_min(1.0)
+
+    def _pool_zone(self, feat: torch.Tensor, mask_bool: torch.Tensor, k: int) -> torch.Tensor:
+        v_max = self._masked_topk_mean(feat, mask_bool, k)
+        if self.zone_stat == "max_avg":
+            v_avg = self._masked_mean(feat, mask_bool)
+            return torch.cat([v_max, v_avg], dim=1)
+        return v_max
+
+    @staticmethod
     def _masked_amax(feat: torch.Tensor, mask_bool: torch.Tensor) -> torch.Tensor:
         has_any = mask_bool.flatten(2).any(dim=2)
         vals = feat.masked_fill(~mask_bool, -1e4).amax(dim=(2, 3))
@@ -188,6 +200,8 @@ class WaferTopoResBranch(nn.Module):
         use_fine_pool: bool = True,
         use_proj: bool = True,
         use_valid_mask: bool = True,
+        zone_mode: str = "3zone",
+        zone_stat: str = "max",
     ):
         super().__init__()
         self.use_attn = bool(use_attn)
@@ -195,6 +209,12 @@ class WaferTopoResBranch(nn.Module):
         self.use_fine_pool = bool(use_fine_pool)
         self.use_proj = bool(use_proj)
         self.use_valid_mask = bool(use_valid_mask)
+        if zone_mode not in ("3zone", "2zone", "soft3"):
+            raise ValueError(f"zone_mode must be '3zone', '2zone', or 'soft3', got {zone_mode!r}")
+        if zone_stat not in ("max", "max_avg"):
+            raise ValueError(f"zone_stat must be 'max' or 'max_avg', got {zone_stat!r}")
+        self.zone_mode = zone_mode
+        self.zone_stat = zone_stat
         self.pool_topk = int(pool_topk)
         if down_pool not in ("max", "avg"):
             raise ValueError(f"down_pool must be 'max' or 'avg', got {down_pool!r}")
@@ -236,20 +256,41 @@ class WaferTopoResBranch(nn.Module):
         self.s4_skip = nn.Conv2d(56, 72, 1, bias=False)
         self.s4_sb = nn.BatchNorm2d(72)
 
+        if self.use_zone_pool and self.zone_mode == "soft3":
+            self.zone_r_mu = nn.Parameter(torch.tensor([0.26, 0.58, 0.90]))
+            self.zone_r_log_sig = nn.Parameter(torch.full((3,), math.log(0.20)))
+
         if self.use_proj:
             if self.use_fine_pool:
                 self.proj_fine = nn.Linear(56, 12)
             self.proj_glob = nn.Linear(144, 18)
             if self.use_zone_pool:
-                self.proj_in = nn.Linear(72, 6)
-                self.proj_mid = nn.Linear(72, 6)
-                self.proj_out = nn.Linear(72, 6)
+                z_in_dim = 144 if self.zone_stat == "max_avg" else 72
+                if self.zone_mode == "2zone":
+                    self.proj_in = nn.Linear(z_in_dim, 9)
+                    self.proj_out = nn.Linear(z_in_dim, 9)
+                else:
+                    self.proj_in = nn.Linear(z_in_dim, 6)
+                    self.proj_mid = nn.Linear(z_in_dim, 6)
+                    self.proj_out = nn.Linear(z_in_dim, 6)
 
         if self.use_attn:
             self.attn_norm = nn.LayerNorm(56)
             self.attn_q = nn.Linear(56, 4)
             self.attn_v = nn.Linear(56, 56)
             self.proj_attn = nn.Linear(4 * 56, 16)
+
+    @staticmethod
+    def _masked_mean(feat: torch.Tensor, mask_bool: torch.Tensor) -> torch.Tensor:
+        m = mask_bool.to(feat.dtype)
+        return (feat * m).sum(dim=(2, 3)) / m.sum(dim=(2, 3)).clamp_min(1.0)
+
+    def _pool_zone(self, feat: torch.Tensor, mask_bool: torch.Tensor, k: int) -> torch.Tensor:
+        v_max = self._masked_topk_mean(feat, mask_bool, k)
+        if self.zone_stat == "max_avg":
+            v_avg = self._masked_mean(feat, mask_bool)
+            return torch.cat([v_max, v_avg], dim=1)
+        return v_max
 
     @staticmethod
     def _masked_amax(feat: torch.Tensor, mask_bool: torch.Tensor) -> torch.Tensor:
@@ -340,16 +381,48 @@ class WaferTopoResBranch(nn.Module):
         v_glob = torch.cat([g_max, g_avg], dim=1)
         parts.append(self.proj_glob(v_glob) if self.use_proj else v_glob)
         if self.use_zone_pool:
-            z_in = (r6 < 0.45) & v6_mask
-            z_mid = (r6 >= 0.45) & (r6 < 0.75) & v6_mask
-            z_out = (r6 >= 0.75) & v6_mask
-            v_in = self._masked_topk_mean(f6, z_in, k6)
-            v_mid = self._masked_topk_mean(f6, z_mid, k6)
-            v_out = self._masked_topk_mean(f6, z_out, k6)
-            if self.use_proj:
-                parts.extend([self.proj_in(v_in), self.proj_mid(v_mid), self.proj_out(v_out)])
+            if self.zone_mode == "2zone":
+                z_in = (r6 < 0.75) & v6_mask
+                z_out = (r6 >= 0.75) & v6_mask
+                v_in = self._pool_zone(f6, z_in, k6)
+                v_out = self._pool_zone(f6, z_out, k6)
+                if self.use_proj:
+                    parts.extend([self.proj_in(v_in), self.proj_out(v_out)])
+                else:
+                    parts.extend([v_in, v_out])
+            elif self.zone_mode == "soft3":
+                sig = self.zone_r_log_sig.exp().clamp(0.05, 1.0).view(3, 1, 1)
+                mu = self.zone_r_mu.clamp(0.0, 1.0).view(3, 1, 1)
+                r6_2d = r6.squeeze(0)  # (1, 6, 6)
+                logits_z = -0.5 * ((r6_2d - mu) / sig) ** 2  # (3, 6, 6)
+                w_z = torch.softmax(logits_z, dim=0)  # (3, 6, 6)
+                log_w = w_z.clamp_min(1e-4).log().to(f6.dtype)
+                v_zs = []
+                for j in range(3):
+                    wj = w_z[j].view(1, 1, f6.shape[-2], f6.shape[-1]).to(f6.dtype)
+                    lwj = log_w[j].view(1, 1, f6.shape[-2], f6.shape[-1])
+                    v_max = self._masked_topk_mean(f6 + lwj, v6_mask, k6)
+                    if self.zone_stat == "max_avg":
+                        wm = wj * v6_mask.to(f6.dtype)
+                        v_avg = (f6 * wm).sum(dim=(2, 3)) / wm.sum(dim=(2, 3)).clamp_min(1e-6)
+                        v_zs.append(torch.cat([v_max, v_avg], dim=1))
+                    else:
+                        v_zs.append(v_max)
+                if self.use_proj:
+                    parts.extend([self.proj_in(v_zs[0]), self.proj_mid(v_zs[1]), self.proj_out(v_zs[2])])
+                else:
+                    parts.extend(v_zs)
             else:
-                parts.extend([v_in, v_mid, v_out])
+                z_in = (r6 < 0.45) & v6_mask
+                z_mid = (r6 >= 0.45) & (r6 < 0.75) & v6_mask
+                z_out = (r6 >= 0.75) & v6_mask
+                v_in = self._pool_zone(f6, z_in, k6)
+                v_mid = self._pool_zone(f6, z_mid, k6)
+                v_out = self._pool_zone(f6, z_out, k6)
+                if self.use_proj:
+                    parts.extend([self.proj_in(v_in), self.proj_mid(v_mid), self.proj_out(v_out)])
+                else:
+                    parts.extend([v_in, v_mid, v_out])
         if self.use_attn:
             tok = self.attn_norm(f12.flatten(2).transpose(1, 2))
             vm = v12_mask.flatten(1)
@@ -403,6 +476,8 @@ class LearnableGeometricStem(nn.Module):
         topo_fine_pool: bool = True,
         topo_use_proj: bool = True,
         topo_valid_mask: bool = True,
+        topo_zone_mode: str = "3zone",
+        topo_zone_stat: str = "max",
     ):
         super().__init__()
         if stem_mode not in ("1d", "2d", "topo_only"):
@@ -430,6 +505,8 @@ class LearnableGeometricStem(nn.Module):
         self.topo_fine_pool = bool(topo_fine_pool)
         self.topo_use_proj = bool(topo_use_proj)
         self.topo_valid_mask = bool(topo_valid_mask)
+        self.topo_zone_mode = topo_zone_mode
+        self.topo_zone_stat = topo_zone_stat
         if self.polar_topo and self.polar_hi:
             self.polar_r = 24 if int(polar_r) == 12 else int(polar_r)
             self.polar_t = 48 if int(polar_t) == 24 else int(polar_t)
@@ -581,6 +658,8 @@ class LearnableGeometricStem(nn.Module):
                 use_fine_pool=self.topo_fine_pool,
                 use_proj=self.topo_use_proj,
                 use_valid_mask=self.topo_valid_mask,
+                zone_mode=self.topo_zone_mode,
+                zone_stat=self.topo_zone_stat,
             )
             if self.topo_fine_pool:
                 n_fine = 12 if self.topo_use_proj else 56
@@ -588,10 +667,16 @@ class LearnableGeometricStem(nn.Module):
             n_glob = 18 if self.topo_use_proj else 144
             names.extend([f"topo_glob_{i}" for i in range(n_glob)])
             if self.topo_zone_pool:
-                n_z = 6 if self.topo_use_proj else 72
-                names.extend([f"topo_inner_{i}" for i in range(n_z)])
-                names.extend([f"topo_mid_{i}" for i in range(n_z)])
-                names.extend([f"topo_outer_{i}" for i in range(n_z)])
+                z_raw = 144 if self.topo_zone_stat == "max_avg" else 72
+                if self.topo_zone_mode == "2zone":
+                    n_z = 9 if self.topo_use_proj else z_raw
+                    names.extend([f"topo_inner_{i}" for i in range(n_z)])
+                    names.extend([f"topo_outer_{i}" for i in range(n_z)])
+                else:
+                    n_z = 6 if self.topo_use_proj else z_raw
+                    names.extend([f"topo_inner_{i}" for i in range(n_z)])
+                    names.extend([f"topo_mid_{i}" for i in range(n_z)])
+                    names.extend([f"topo_outer_{i}" for i in range(n_z)])
             if self.topo_attn:
                 names.extend([f"topo_attn_{i}" for i in range(16)])
 
@@ -1128,6 +1213,8 @@ class SPWNet(nn.Module):
         topo_fine_pool: bool = True,
         topo_use_proj: bool = True,
         topo_valid_mask: bool = True,
+        topo_zone_mode: str = "3zone",
+        topo_zone_stat: str = "max",
         group_ln: bool = False,
         specialist_prune: bool = False,
         hier_head: bool = False,
@@ -1165,6 +1252,8 @@ class SPWNet(nn.Module):
             topo_fine_pool=topo_fine_pool,
             topo_use_proj=topo_use_proj,
             topo_valid_mask=topo_valid_mask,
+            topo_zone_mode=topo_zone_mode,
+            topo_zone_stat=topo_zone_stat,
         )
         k = self.stem.out_dim
         self.in_dim = k

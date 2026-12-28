@@ -673,8 +673,353 @@ class FiLMFeatures(nn.Module):
         return self.m.features(x, idx)
 
 
+class RadialZonePool2d(nn.Module):
+    """3-zone radial (r<0.45, 0.45..0.75, r>=0.75) + global masked Max/Avg pooling from WaferTopoResBranch."""
+
+    def __init__(
+        self,
+        in_ch: int,
+        out_dim: int | None = None,
+        glob_ratio: float = 0.5,
+        use_ln_gelu: bool = False,
+        contrast_shared: bool = False,
+        zone_avg: bool = False,
+        glob_topk: int = 0,
+        r_bounds: tuple[float, float] = (0.45, 0.75),
+    ):
+        super().__init__()
+        self.in_ch = int(in_ch)
+        self.out_dim = int(out_dim or in_ch)
+        self.use_ln_gelu = bool(use_ln_gelu)
+        self.contrast_shared = bool(contrast_shared)
+        self.zone_avg = bool(zone_avg)
+        self.glob_topk = int(glob_topk)
+        self.r_lo, self.r_hi = float(r_bounds[0]), float(r_bounds[1])
+
+        d_zone = max(1, int(round(self.out_dim * (1.0 - float(glob_ratio)) / 3.0)))
+        d_glob = self.out_dim - 3 * d_zone
+        glob_mult = 3 if (self.contrast_shared or self.glob_topk > 1) else 2
+        glob_in = glob_mult * self.in_ch
+        zone_in = 2 * self.in_ch if self.zone_avg else self.in_ch
+
+        if self.use_ln_gelu:
+            self.ln_glob_in = nn.LayerNorm(glob_in)
+            self.ln_z_in = nn.LayerNorm(zone_in)
+            self.proj_glob = nn.Sequential(nn.Linear(glob_in, d_glob), nn.LayerNorm(d_glob), nn.GELU())
+            if self.contrast_shared:
+                self.proj_zone = nn.Sequential(nn.Linear(zone_in, d_zone), nn.LayerNorm(d_zone), nn.GELU())
+            else:
+                self.proj_in = nn.Sequential(nn.Linear(zone_in, d_zone), nn.LayerNorm(d_zone), nn.GELU())
+                self.proj_mid = nn.Sequential(nn.Linear(zone_in, d_zone), nn.LayerNorm(d_zone), nn.GELU())
+                self.proj_out = nn.Sequential(nn.Linear(zone_in, d_zone), nn.LayerNorm(d_zone), nn.GELU())
+        else:
+            self.proj_glob = nn.Linear(glob_in, d_glob)
+            if self.contrast_shared:
+                self.proj_zone = nn.Linear(zone_in, d_zone)
+            else:
+                self.proj_in = nn.Linear(zone_in, d_zone)
+                self.proj_mid = nn.Linear(zone_in, d_zone)
+                self.proj_out = nn.Linear(zone_in, d_zone)
+
+        yy, xx = torch.meshgrid(
+            torch.linspace(-1.0, 1.0, 96),
+            torch.linspace(-1.0, 1.0, 96),
+            indexing="ij",
+        )
+        r_2d = torch.sqrt(xx * xx + yy * yy).view(1, 1, 96, 96)
+        self.register_buffer("r_2d", r_2d, persistent=False)
+
+    @staticmethod
+    def _masked_amax(feat: torch.Tensor, mask_bool: torch.Tensor) -> torch.Tensor:
+        has_any = mask_bool.flatten(2).any(dim=2)
+        vals = feat.masked_fill(~mask_bool, -1e4).amax(dim=(2, 3))
+        return torch.where(has_any, vals, torch.zeros_like(vals))
+
+    @staticmethod
+    def _masked_avg(feat: torch.Tensor, mask_bool: torch.Tensor) -> torch.Tensor:
+        mf = mask_bool.to(feat.dtype)
+        return (feat * mf).sum(dim=(2, 3)) / mf.sum(dim=(2, 3)).clamp_min(1.0)
+
+    @staticmethod
+    def _masked_topk_mean(feat: torch.Tensor, mask_bool: torch.Tensor, k: int) -> torch.Tensor:
+        flat_f = feat.flatten(2)
+        flat_m = mask_bool.flatten(2)
+        kk = min(int(k), flat_f.shape[2])
+        vals = flat_f.masked_fill(~flat_m, -1e4).topk(kk, dim=2).values
+        valid_cnt = flat_m.sum(dim=2, keepdim=True)
+        rank = torch.arange(kk, device=feat.device).view(1, 1, kk)
+        keep = (rank < valid_cnt).to(feat.dtype)
+        denom = valid_cnt.clamp(min=1, max=kk).to(feat.dtype).squeeze(2)
+        out = (vals * keep).sum(dim=2) / denom
+        return torch.where(valid_cnt.squeeze(2) > 0, out, torch.zeros_like(out))
+
+    def forward(self, feat: torch.Tensor, x_in: torch.Tensor) -> torch.Tensor:
+        H, W = feat.shape[-2], feat.shape[-1]
+        valid_in = (x_in[:, :1] > 0.25).to(feat.dtype)
+        v_mask = F.adaptive_max_pool2d(valid_in, (H, W)) > 0.5
+        r_map = F.adaptive_avg_pool2d(self.r_2d.to(device=feat.device, dtype=feat.dtype), (H, W))
+
+        g_max = self._masked_amax(feat, v_mask)
+        g_avg = self._masked_avg(feat, v_mask)
+
+        z_in = (r_map < self.r_lo) & v_mask
+        z_mid = (r_map >= self.r_lo) & (r_map < self.r_hi) & v_mask
+        z_out = (r_map >= self.r_hi) & v_mask
+
+        v_in = self._masked_amax(feat, z_in)
+        v_mid = self._masked_amax(feat, z_mid)
+        v_out = self._masked_amax(feat, z_out)
+        if self.zone_avg:
+            v_in = torch.cat([v_in, self._masked_avg(feat, z_in)], dim=1)
+            v_mid = torch.cat([v_mid, self._masked_avg(feat, z_mid)], dim=1)
+            v_out = torch.cat([v_out, self._masked_avg(feat, z_out)], dim=1)
+
+        if self.contrast_shared:
+            g_cat = torch.cat([g_max, g_avg, g_max - g_avg], dim=1)
+            v_in, v_mid, v_out = v_in - g_avg, v_mid - g_avg, v_out - g_avg
+            if self.use_ln_gelu:
+                g_cat = self.ln_glob_in(g_cat)
+                v_in, v_mid, v_out = self.ln_z_in(v_in), self.ln_z_in(v_mid), self.ln_z_in(v_out)
+            return torch.cat(
+                [self.proj_glob(g_cat), self.proj_zone(v_in), self.proj_zone(v_mid), self.proj_zone(v_out)],
+                dim=1,
+            )
+
+        if self.glob_topk > 1:
+            g_tk = self._masked_topk_mean(feat, v_mask, self.glob_topk)
+            g_cat = torch.cat([g_max, g_tk, g_avg], dim=1)
+        else:
+            g_cat = torch.cat([g_max, g_avg], dim=1)
+        if self.use_ln_gelu:
+            g_cat = self.ln_glob_in(g_cat)
+            v_in, v_mid, v_out = self.ln_z_in(v_in), self.ln_z_in(v_mid), self.ln_z_in(v_out)
+        return torch.cat(
+            [
+                self.proj_glob(g_cat),
+                self.proj_in(v_in),
+                self.proj_mid(v_mid),
+                self.proj_out(v_out),
+            ],
+            dim=1,
+        )
+
+
+class WMRBody(nn.Module):
+    """Pure 4-stage masked AvgPool lightweight ResNet body detached from RZP (96x96 -> 6x6, 72ch)."""
+
+    def __init__(self, in_ch: int = 1):
+        super().__init__()
+        # Stage 1: 96 -> 48 (in_ch -> 24)
+        self.s1_c1 = nn.Conv2d(in_ch, 24, 3, stride=2, padding=1, bias=False)
+        self.s1_b1 = nn.BatchNorm2d(24)
+        self.s1_c2 = nn.Conv2d(24, 24, 3, padding=1, bias=False)
+        self.s1_b2 = nn.BatchNorm2d(24)
+
+        # Stage 2: 48 -> 24 (24 -> 40)
+        self.s2_c1 = nn.Conv2d(24, 40, 3, padding=1, bias=False)
+        self.s2_b1 = nn.BatchNorm2d(40)
+        self.s2_c2 = nn.Conv2d(40, 40, 3, padding=1, bias=False)
+        self.s2_b2 = nn.BatchNorm2d(40)
+        self.s2_skip = nn.Conv2d(24, 40, 1, bias=False)
+        self.s2_sb = nn.BatchNorm2d(40)
+
+        # Stage 3: 24 -> 12 (40 -> 56)
+        self.s3_c1 = nn.Conv2d(40, 56, 3, padding=1, bias=False)
+        self.s3_b1 = nn.BatchNorm2d(56)
+        self.s3_c2 = nn.Conv2d(56, 56, 3, padding=1, bias=False)
+        self.s3_b2 = nn.BatchNorm2d(56)
+        self.s3_skip = nn.Conv2d(40, 56, 1, bias=False)
+        self.s3_sb = nn.BatchNorm2d(56)
+
+        # Stage 4: 12 -> 6 (56 -> 72, grouped 3x3)
+        self.s4_c1 = nn.Conv2d(56, 72, 3, padding=1, groups=2, bias=False)
+        self.s4_b1 = nn.BatchNorm2d(72)
+        self.s4_c2 = nn.Conv2d(72, 72, 3, padding=1, groups=2, bias=False)
+        self.s4_b2 = nn.BatchNorm2d(72)
+        self.s4_skip = nn.Conv2d(56, 72, 1, bias=False)
+        self.s4_sb = nn.BatchNorm2d(72)
+
+    def forward(self, x_in: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        valid = (x_in[:, :1] > 0.25).to(x_in.dtype)
+        v48 = F.max_pool2d(valid, 2)
+        h1 = F.gelu(self.s1_b1(self.s1_c1(x_in)))
+        h1 = F.gelu(self.s1_b2(self.s1_c2(h1))) * v48
+
+        res2 = self.s2_b2(self.s2_c2(F.gelu(self.s2_b1(self.s2_c1(h1)))))
+        h2 = F.avg_pool2d(F.gelu(res2 + self.s2_sb(self.s2_skip(h1))) * v48, 2)
+        v24 = F.max_pool2d(v48, 2)
+
+        res3 = self.s3_b2(self.s3_c2(F.gelu(self.s3_b1(self.s3_c1(h2)))))
+        f12 = F.avg_pool2d(F.gelu(res3 + self.s3_sb(self.s3_skip(h2))) * v24, 2)
+        v12 = F.max_pool2d(v24, 2)
+
+        res4 = self.s4_b2(self.s4_c2(F.gelu(self.s4_b1(self.s4_c1(f12)))))
+        f6 = F.avg_pool2d(F.gelu(res4 + self.s4_sb(self.s4_skip(f12))) * v12, 2)
+        v6 = F.max_pool2d(v12, 2)
+        return f6, f12, v12, v6
+
+
+class WMRNet(nn.Module):
+    """Lightweight WMRBody optionally paired with shared RadialZonePool2d (RZP)."""
+
+    def __init__(self, num_classes: int, in_ch: int = 1, use_rzp: bool = False, out_dim: int = 36):
+        super().__init__()
+        self.use_rzp = bool(use_rzp)
+        self.body = WMRBody(in_ch=in_ch)
+        if self.use_rzp:
+            self.zpool = RadialZonePool2d(72, out_dim=out_dim)
+            feat_dim = int(out_dim)
+        else:
+            self.zpool = None
+            feat_dim = 72
+        self.feat_dim = feat_dim
+        self.norm = nn.LayerNorm(feat_dim)
+        self.fc = nn.Linear(feat_dim, num_classes)
+
+    def encode_with_spatial(self, x_in: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        f6, f12, v12, v6 = self.body(x_in)
+        if self.zpool is not None:
+            feat = self.zpool(f6, x_in)
+        else:
+            v6_m = (v6 > 0.5).to(f6.dtype)
+            feat = (f6 * v6_m).sum(dim=(2, 3)) / v6_m.sum(dim=(2, 3)).clamp_min(1.0)
+        return self.norm(feat), f12, v12
+
+    def forward(self, x_in: torch.Tensor) -> torch.Tensor:
+        feat, _, _ = self.encode_with_spatial(x_in)
+        return self.fc(feat)
+
+
 def build_model(arch, num_classes, in_ch=1):
     """WBM 은 단일 채널 → 첫 conv 를 1채널로 교체 (ImageNet 사전학습 없음, WaPIRL 과 동일)."""
+    if arch == "wmr131k":
+        return WMRNet(num_classes=num_classes, in_ch=in_ch, use_rzp=False)
+    if arch == "wmr131k_rzp":
+        return WMRNet(num_classes=num_classes, in_ch=in_ch, use_rzp=True, out_dim=36)
+    if arch in ("resnet18_zpool", "resnet18_zpool_b128", "resnet18_zpool_b256"):
+        z_dim = 128 if arch.endswith("_b128") else (256 if arch.endswith("_b256") else 512)
+        m = torchvision.models.resnet18(weights=None, num_classes=num_classes)
+        m.conv1 = nn.Conv2d(in_ch, 64, 7, 2, 3, bias=False)
+        m.zpool = RadialZonePool2d(512, out_dim=z_dim)
+        m.fc = nn.Linear(z_dim, num_classes)
+
+        def _forward_impl_rz(x):
+            h = m.maxpool(m.relu(m.bn1(m.conv1(x))))
+            h = m.layer1(h)
+            h = m.layer2(h)
+            h = m.layer3(h)
+            f4 = m.layer4(h)
+            return m.fc(m.zpool(f4, x))
+
+        m._forward_impl = _forward_impl_rz
+        return m
+    if arch == "resnet18_l3":
+        m = torchvision.models.resnet18(weights=None, num_classes=num_classes)
+        m.conv1 = nn.Conv2d(in_ch, 64, 7, 2, 3, bias=False)
+        m.layer4 = nn.Identity()
+        m.fc = nn.Linear(256, num_classes)
+        return m
+    if arch == "resnet18_s16":
+        m = torchvision.models.resnet18(weights=None, num_classes=num_classes)
+        m.conv1 = nn.Conv2d(in_ch, 64, 7, 2, 3, bias=False)
+        m.layer4[0].conv1.stride = (1, 1)
+        m.layer4[0].downsample[0].stride = (1, 1)
+        return m
+    if arch in ("resnet18_l3_zpool", "resnet18_l3_zpool_b128"):
+        z_dim = 128 if arch.endswith("_b128") else 256
+        m = torchvision.models.resnet18(weights=None, num_classes=num_classes)
+        m.conv1 = nn.Conv2d(in_ch, 64, 7, 2, 3, bias=False)
+        m.layer4 = nn.Identity()
+        m.zpool = RadialZonePool2d(256, out_dim=z_dim)
+        m.fc = nn.Linear(z_dim, num_classes)
+
+        def _forward_impl_l3z(x):
+            h = m.maxpool(m.relu(m.bn1(m.conv1(x))))
+            h = m.layer1(h)
+            h = m.layer2(h)
+            f3 = m.layer3(h)
+            return m.fc(m.zpool(f3, x))
+
+        m._forward_impl = _forward_impl_l3z
+        return m
+    if arch == "resnet18_ms_zpool":
+        m = torchvision.models.resnet18(weights=None, num_classes=num_classes)
+        m.conv1 = nn.Conv2d(in_ch, 64, 7, 2, 3, bias=False)
+        m.zpool = RadialZonePool2d(256, out_dim=256)
+        m.fc = nn.Linear(256 + 512, num_classes)
+
+        def _forward_impl_msz(x):
+            h = m.maxpool(m.relu(m.bn1(m.conv1(x))))
+            h = m.layer1(h)
+            h = m.layer2(h)
+            f3 = m.layer3(h)
+            f4 = m.layer4(f3)
+            g3 = m.zpool(f3, x)
+            g4 = torch.flatten(m.avgpool(f4), 1)
+            return m.fc(torch.cat([g3, g4], dim=1))
+
+        m._forward_impl = _forward_impl_msz
+        return m
+    if arch.startswith("resnet18_s16_zpool"):
+        zpool_cfgs = {
+            "resnet18_s16_zpool": dict(out_dim=512, glob_ratio=0.50, use_ln_gelu=False, contrast_shared=False),
+            "resnet18_s16_zpool_b128": dict(out_dim=128, glob_ratio=0.50, use_ln_gelu=False, contrast_shared=False),
+            "resnet18_s16_zpool_b128_z45_65": dict(out_dim=128, glob_ratio=0.50, r_bounds=(0.45, 0.65)),
+            "resnet18_s16_zpool_b128_z45_90": dict(out_dim=128, glob_ratio=0.50, r_bounds=(0.45, 0.90)),
+            "resnet18_s16_zpool_b128_z60_80": dict(out_dim=128, glob_ratio=0.50, r_bounds=(0.60, 0.80)),
+            "resnet18_s16_zpool_b128_zavg": dict(out_dim=128, glob_ratio=0.50, use_ln_gelu=False, contrast_shared=False, zone_avg=True),
+            "resnet18_s16_zpool_b128_top3": dict(out_dim=128, glob_ratio=0.50, use_ln_gelu=False, contrast_shared=False, glob_topk=3),
+            "resnet18_s16_zpool_b192": dict(out_dim=192, glob_ratio=0.50, use_ln_gelu=False, contrast_shared=False),
+            "resnet18_s16_zpool_b256": dict(out_dim=256, glob_ratio=0.50, use_ln_gelu=False, contrast_shared=False),
+            "resnet18_s16_zpool_b128_dil2": dict(out_dim=128, glob_ratio=0.50, use_ln_gelu=False, contrast_shared=False),
+            "resnet18_s16_zpool_b64": dict(out_dim=64, glob_ratio=0.50, use_ln_gelu=False, contrast_shared=False),
+            "resnet18_s16_zpool_b36": dict(out_dim=36, glob_ratio=0.50, use_ln_gelu=False, contrast_shared=False),
+            "resnet18_s16_zpool_ln": dict(out_dim=512, glob_ratio=0.50, use_ln_gelu=True, contrast_shared=False),
+            "resnet18_s16_zpool_cshared": dict(out_dim=512, glob_ratio=0.50, use_ln_gelu=False, contrast_shared=True),
+            "resnet18_s16_zpool_r70": dict(out_dim=512, glob_ratio=0.70, use_ln_gelu=False, contrast_shared=False),
+            "resnet18_s16_zpool_r40": dict(out_dim=512, glob_ratio=0.40, use_ln_gelu=False, contrast_shared=False),
+        }
+        if arch not in zpool_cfgs:
+            raise ValueError(f"Unknown zpool arch: {arch}")
+        zcfg = zpool_cfgs[arch]
+        m = torchvision.models.resnet18(weights=None, num_classes=num_classes)
+        m.conv1 = nn.Conv2d(in_ch, 64, 7, 2, 3, bias=False)
+        m.layer4[0].conv1.stride = (1, 1)
+        m.layer4[0].downsample[0].stride = (1, 1)
+        if arch == "resnet18_s16_zpool_b128_dil2":
+            for conv in (m.layer4[0].conv2, m.layer4[1].conv1, m.layer4[1].conv2):
+                conv.dilation = (2, 2)
+                conv.padding = (2, 2)
+        m.zpool = RadialZonePool2d(512, **zcfg)
+        m.fc = nn.Linear(zcfg["out_dim"], num_classes)
+
+        def _forward_impl_s16z(x):
+            h = m.maxpool(m.relu(m.bn1(m.conv1(x))))
+            h = m.layer1(h)
+            h = m.layer2(h)
+            f3 = m.layer3(h)
+            f4 = m.layer4(f3)
+            return m.fc(m.zpool(f4, x))
+
+        m._forward_impl = _forward_impl_s16z
+        return m
+    if arch == "resnet18_ms":
+        m = torchvision.models.resnet18(weights=None, num_classes=num_classes)
+        m.conv1 = nn.Conv2d(in_ch, 64, 7, 2, 3, bias=False)
+        m.fc = nn.Linear(256 + 512, num_classes)
+
+        def _forward_impl_ms(x):
+            h = m.maxpool(m.relu(m.bn1(m.conv1(x))))
+            h = m.layer1(h)
+            h = m.layer2(h)
+            f3 = m.layer3(h)
+            f4 = m.layer4(f3)
+            g3 = torch.flatten(m.avgpool(f3), 1)
+            g4 = torch.flatten(m.avgpool(f4), 1)
+            return m.fc(torch.cat([g3, g4], dim=1))
+
+        m._forward_impl = _forward_impl_ms
+        return m
     if IMAGENET and arch.startswith("resnet") and in_ch == 1 and not INPUT_DILATE:
         m = getattr(torchvision.models, arch)(weights="IMAGENET1K_V1")
         w = m.conv1.weight.detach().sum(1, keepdim=True)

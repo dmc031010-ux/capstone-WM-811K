@@ -56,8 +56,8 @@ def run_ver3_ft_one(
     seed: int = 0,
 ):
     set_seed(seed)
-    if backbone == "resnet18":
-        model = _build_resnet18_encoder(num_classes=NUM_CLASSES).to(device)
+    if backbone.startswith(("resnet18", "wmr131k")):
+        model = _build_resnet18_encoder(num_classes=NUM_CLASSES, arch=backbone).to(device)
         if enc_ckpt is not None:
             sd = torch.load(enc_ckpt, map_location=device, weights_only=True)
             bb_sd = {k: v for k, v in sd.items() if not k.startswith("fc.")}
@@ -79,7 +79,7 @@ def run_ver3_ft_one(
     steps = math.ceil(len(lab_idx) / batch_size)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
     use_amp = device.type == "cuda"
-    amp_dtype = _select_amp_dtype(device) if backbone != "resnet18" else torch.float16
+    amp_dtype = _select_amp_dtype(device) if not backbone.startswith("resnet18") else torch.float16
     scaler = torch.amp.GradScaler(enabled=(use_amp and amp_dtype == torch.float16))
     sampler = BalancedSampler(y_lab, seed, power=0.0)
 
@@ -205,6 +205,25 @@ def main():
     s_base = os.path.join(args.cache, "ver3", "runs", "spwnet_v2", "p0.05", f"seed{enc_seed}")
     registry = {
         "resnet18_nossl": ("resnet18", None, None),
+        "resnet18_s16_nossl": ("resnet18_s16", None, None),
+        "resnet18_l3_zpool_nossl": ("resnet18_l3_zpool", None, None),
+        "resnet18_ms_zpool_nossl": ("resnet18_ms_zpool", None, None),
+        "resnet18_s16_zpool_nossl": ("resnet18_s16_zpool", None, None),
+        "resnet18_s16_zpool_b128_nossl": ("resnet18_s16_zpool_b128", None, None),
+        "resnet18_s16_zpool_b128_z45_65_nossl": ("resnet18_s16_zpool_b128_z45_65", None, None),
+        "resnet18_s16_zpool_b128_z45_90_nossl": ("resnet18_s16_zpool_b128_z45_90", None, None),
+        "resnet18_s16_zpool_b128_z60_80_nossl": ("resnet18_s16_zpool_b128_z60_80", None, None),
+        "resnet18_s16_zpool_b128_zavg_nossl": ("resnet18_s16_zpool_b128_zavg", None, None),
+        "resnet18_s16_zpool_b128_top3_nossl": ("resnet18_s16_zpool_b128_top3", None, None),
+        "resnet18_s16_zpool_b192_nossl": ("resnet18_s16_zpool_b192", None, None),
+        "resnet18_s16_zpool_b256_nossl": ("resnet18_s16_zpool_b256", None, None),
+        "resnet18_s16_zpool_b128_dil2_nossl": ("resnet18_s16_zpool_b128_dil2", None, None),
+        "resnet18_s16_zpool_b64_nossl": ("resnet18_s16_zpool_b64", None, None),
+        "resnet18_s16_zpool_b36_nossl": ("resnet18_s16_zpool_b36", None, None),
+        "resnet18_s16_zpool_ln_nossl": ("resnet18_s16_zpool_ln", None, None),
+        "resnet18_s16_zpool_cshared_nossl": ("resnet18_s16_zpool_cshared", None, None),
+        "resnet18_s16_zpool_r70_nossl": ("resnet18_s16_zpool_r70", None, None),
+        "resnet18_s16_zpool_r40_nossl": ("resnet18_s16_zpool_r40", None, None),
         "resnet18_simclr": ("resnet18", None, os.path.join(r_base, "simclr_random_cut_e50.pt")),
         "resnet18_recl_nc": ("resnet18", None, os.path.join(r_base, "recl_nc_resnet18_e50.pt")),
         "r4d_recl_nc": ("spwnet", "r4d_topo_attn", os.path.join(s_base, "spwnet_v2_r4d_topo_attn_recl_nc_e50.pt")),

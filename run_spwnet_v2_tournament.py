@@ -125,6 +125,24 @@ TOURNEY_PRESETS = {
         use_2d_lines=False, topo_s1_stride=2, topo_in_mode="1ch", topo_down_pool="avg", topo_fine_pool=False,
         n_blocks=0, hidden_dim=128, dropout=0.1, wd=3e-4, warmup_epochs=5, label_smoothing=0.0,
     ),
+    "topo_min_p1_zmaxavg": dict(
+        arch="spwnet", stem_mode="topo_only", use_gate=False, polar_topo=False, topo_res=True, topo_attn=False, group_ln=False,
+        use_2d_lines=False, topo_s1_stride=2, topo_in_mode="1ch", topo_down_pool="avg", topo_fine_pool=False,
+        topo_zone_mode="3zone", topo_zone_stat="max_avg",
+        n_blocks=0, hidden_dim=128, dropout=0.1, wd=3e-4, warmup_epochs=5, label_smoothing=0.0,
+    ),
+    "topo_min_p2_2zone": dict(
+        arch="spwnet", stem_mode="topo_only", use_gate=False, polar_topo=False, topo_res=True, topo_attn=False, group_ln=False,
+        use_2d_lines=False, topo_s1_stride=2, topo_in_mode="1ch", topo_down_pool="avg", topo_fine_pool=False,
+        topo_zone_mode="2zone", topo_zone_stat="max",
+        n_blocks=0, hidden_dim=128, dropout=0.1, wd=3e-4, warmup_epochs=5, label_smoothing=0.0,
+    ),
+    "topo_min_p3_soft3": dict(
+        arch="spwnet", stem_mode="topo_only", use_gate=False, polar_topo=False, topo_res=True, topo_attn=False, group_ln=False,
+        use_2d_lines=False, topo_s1_stride=2, topo_in_mode="1ch", topo_down_pool="avg", topo_fine_pool=False,
+        topo_zone_mode="soft3", topo_zone_stat="max",
+        n_blocks=0, hidden_dim=128, dropout=0.1, wd=3e-4, warmup_epochs=5, label_smoothing=0.0,
+    ),
     "topo_min_avg_nof12_nozone": dict(
         arch="spwnet", stem_mode="topo_only", use_gate=False, polar_topo=False, topo_res=True, topo_attn=False, group_ln=False,
         use_2d_lines=False, topo_s1_stride=2, topo_in_mode="1ch", topo_down_pool="avg", topo_fine_pool=False, topo_zone_pool=False,
@@ -223,6 +241,8 @@ def build_model_from_spec(spec: dict, args) -> nn.Module:
             topo_fine_pool=spec.get("topo_fine_pool", True),
             topo_use_proj=spec.get("topo_use_proj", True),
             topo_valid_mask=spec.get("topo_valid_mask", True),
+            topo_zone_mode=spec.get("topo_zone_mode", "3zone"),
+            topo_zone_stat=spec.get("topo_zone_stat", "max"),
             group_ln=spec.get("group_ln", False),
             specialist_prune=spec.get("specialist_prune", False),
             hier_head=spec.get("hier_head", False),

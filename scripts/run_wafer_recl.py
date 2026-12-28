@@ -51,32 +51,46 @@ from wafer.data import NUM_CLASSES, WM811K
 from wafer.engine import BalancedSampler, set_seed
 
 
-def _build_resnet18_encoder(num_classes: int | None = None) -> nn.Module:
+def _build_resnet18_encoder(num_classes: int | None = None, arch: str = "resnet18") -> nn.Module:
     wmodels.USE_SA = False
     wmodels.SOFT_STEM = False
     wmodels.POOL_MODE = None
     wmodels.INPUT_DILATE = 0
     wmodels.IMAGENET = False
-    model = wmodels.build_model("resnet18", NUM_CLASSES if num_classes is None else num_classes)
+    model = wmodels.build_model(arch, NUM_CLASSES if num_classes is None else num_classes)
     if num_classes is None:
         model.fc = nn.Identity()
     return model
 
 
-def _forward_resnet18_with_spatial(enc: nn.Module, x: torch.Tensor):
+def _forward_resnet18_with_spatial(enc: nn.Module, x: torch.Tensor, backbone: str = "resnet18"):
     h = enc.maxpool(enc.relu(enc.bn1(enc.conv1(x))))
     h = enc.layer1(h)
     f12 = enc.layer2(h)  # (B, 128, 12, 12) for 96x96 input
-    h = enc.layer3(f12)
-    h = enc.layer4(h)
-    feat = torch.flatten(enc.avgpool(h), 1)  # (B, 512)
+    f3 = enc.layer3(f12)  # (B, 256, 6, 6)
+    if backbone == "resnet18_l3":
+        feat = torch.flatten(enc.avgpool(f3), 1)  # (B, 256)
+    elif backbone.startswith("resnet18_l3_zpool"):
+        feat = enc.zpool(f3, x)  # (B, out_dim)
+    elif backbone == "resnet18_ms":
+        f4 = enc.layer4(f3)  # (B, 512, 3, 3)
+        feat = torch.cat([torch.flatten(enc.avgpool(f3), 1), torch.flatten(enc.avgpool(f4), 1)], dim=1)  # (B, 768)
+    elif backbone == "resnet18_ms_zpool":
+        f4 = enc.layer4(f3)  # (B, 512, 3, 3)
+        feat = torch.cat([enc.zpool(f3, x), torch.flatten(enc.avgpool(f4), 1)], dim=1)  # (B, 768)
+    elif backbone.startswith("resnet18_s16_zpool") or backbone.startswith("resnet18_zpool"):
+        f4 = enc.layer4(f3)  # (B, 512, 6, 6) for s16 or (B, 512, 3, 3) for standard resnet18
+        feat = enc.zpool(f4, x)  # (B, out_dim)
+    else:
+        f4 = enc.layer4(f3)
+        feat = torch.flatten(enc.avgpool(f4), 1)  # (B, 512)
     v12 = (F.max_pool2d((x > 0.25).float(), 8) > 0.5).to(f12.dtype)
     return feat, f12, v12
 
 
 def _forward_backbone_with_spatial(backbone: str, enc: nn.Module, x: torch.Tensor):
-    if backbone == "resnet18":
-        return _forward_resnet18_with_spatial(enc, x)
+    if backbone.startswith("resnet18"):
+        return _forward_resnet18_with_spatial(enc, x, backbone=backbone)
     return enc.encode_with_spatial(x)
 
 

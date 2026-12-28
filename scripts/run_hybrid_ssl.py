@@ -79,6 +79,17 @@ MODE_DEFAULTS = {
     "h2_no_h1": dict(slug="hybrid_h2_loc_only", lam_loc=1.0, lam_cls=0.0, use_h1=False, def_mode="res3", desc="Pure NC-min + 12x12 BCE+Dice Residual Loc (No H1 Grain/BG/HN/6way)"),
     "h2_res3": dict(slug="hybrid_h2_res3", lam_loc=1.0, lam_cls=0.0, use_h1=True, def_mode="res3", desc="H2 with 6-way defect generator replaced by NC-min 3-way generic residuals"),
     "h3": dict(slug="hybrid_h3_full", lam_loc=1.0, lam_cls=0.5, use_h1=True, def_mode="k13_6", desc="H2 + 7-Way Synthetic Defect Cls"),
+    "symtwin_rzp": dict(
+        slug="symtwin_rzp", lam_loc=0.0, lam_cls=0.0, use_h1=True, def_mode="k13_6",
+        hn_mode="linear_sym", hn_prob=0.80, use_cmv=False, attach_rzp=True,
+        desc="SymTwin-RZP (Symmetric Linear HN + VICReg Twin + Shared RadialZonePool2d)",
+    ),
+}
+
+RZP_BACKBONE_MAP = {
+    "wmr131k": "wmr131k_rzp",
+    "resnet18": "resnet18_s16_zpool_b128",
+    "resnet18_s16": "resnet18_s16_zpool_b128",
 }
 
 
@@ -1035,9 +1046,27 @@ class HybridSSLHeads(nn.Module):
 
 
 def _build_encoder(backbone: str, preset: str):
-    if backbone == "resnet18":
-        enc = _build_resnet18_encoder(num_classes=None)
-        return enc, 512, 128
+    if backbone.startswith(("resnet18", "wmr131k")):
+        enc = _build_resnet18_encoder(num_classes=None, arch=backbone)
+        dim_map = {
+            "resnet18": (512, 128),
+            "resnet18_zpool": (512, 128),
+            "resnet18_zpool_b128": (128, 128),
+            "resnet18_zpool_b256": (256, 128),
+            "resnet18_l3": (256, 128),
+            "resnet18_s16": (512, 128),
+            "resnet18_l3_zpool": (256, 128),
+            "resnet18_l3_zpool_b128": (128, 128),
+            "resnet18_ms": (768, 128),
+            "resnet18_ms_zpool": (768, 128),
+            "resnet18_s16_zpool": (512, 128),
+            "resnet18_s16_zpool_b128": (128, 128),
+            "resnet18_s16_zpool_b256": (256, 128),
+            "wmr131k": (72, 56),
+            "wmr131k_rzp": (36, 56),
+        }
+        feat_dim, c12 = dim_map[backbone]
+        return enc, feat_dim, c12
     spec = dict(TOURNEY_PRESETS[preset])
     spec["hier_head"] = False
     margs = types.SimpleNamespace(dropout=0.1, hidden_dim=128, n_blocks=2, polar_r=12, polar_t=24)
@@ -1237,7 +1266,7 @@ def pretrain_hybrid(
     count_match_hn = args.count_match_hn
     cross_twin = args.cross_twin
 
-    label = "resnet18" if backbone == "resnet18" else preset
+    label = backbone if backbone.startswith(("resnet18", "wmr131k")) else preset
     print(
         f"=== Hybrid SSL [{args.mode}] {label} (params={sum(p.numel() for p in enc.parameters()):,}, "
         f"dim={feat_dim}, ep={args.ssl_epochs}, B_pair={b_pair}, steps={steps}, "
@@ -1424,13 +1453,48 @@ def run_smoke_test(args, device: torch.device) -> None:
         g_norm = sum(p.grad.norm().item() for p in enc.parameters() if p.grad is not None)
         assert g_norm > 0.0, f"Zero grad in {m_name}!"
         print(f"[smoke resnet18/{m_name}] loss={st['loss']:.4f} ah={st['acc_hard']:.3f} g_norm={g_norm:.3f} OK", flush=True)
+    for r_bb, exp_dim in [("resnet18_l3", 256), ("resnet18_ms", 768), ("resnet18_s16", 512), ("resnet18_zpool_b128", 128), ("wmr131k", 72), ("wmr131k_rzp", 36)]:
+        enc, feat_dim, c12 = _build_encoder(r_bb, args.preset)
+        assert feat_dim == exp_dim
+        enc = enc.to(device)
+        heads = HybridSSLHeads(feat_dim, c12, use_loc=False, use_cls=False).to(device)
+        v_all, y_syn, m12_res, valid_twin = make_hybrid_batch(
+            x, coords, args.bg_noise_max, hn_prob=0.80, use_h1=True,
+            def_mode="k13_6", use_grain=True, use_cmv=False, two_view_cd=False, hn_mode="linear_sym",
+        )
+        loss, st = compute_hybrid_loss(
+            r_bb, enc, heads, v_all, y_syn, m12_res, valid_twin,
+            B, args.temp, 0.0, 0.0, use_amp, amp_dtype,
+            use_cmv=False, two_view_cd=False, lam_vicreg=1.0, lam_twin=1.0,
+        )
+        assert torch.isfinite(loss), f"Non-finite loss in {r_bb}: {st}"
+        loss.backward()
+        g_norm = sum(p.grad.norm().item() for p in enc.parameters() if p.grad is not None)
+        assert g_norm > 0.0, f"Zero grad in {r_bb}!"
+        ft_m = _build_resnet18_encoder(num_classes=9, arch=r_bb).to(device)
+        bb_sd = {k: v for k, v in enc.state_dict().items() if not k.startswith("fc.")}
+        miss, unexp = ft_m.load_state_dict(bb_sd, strict=False)
+        assert len(unexp) == 0 and set(miss) == {"fc.weight", "fc.bias"}
+        out_emb = enc(to_input(x))
+        assert out_emb.shape == (B, exp_dim), f"Bad emb shape {out_emb.shape}"
+        out_cls = ft_m(to_input(x))
+        assert out_cls.shape == (B, 9), f"Bad cls shape {out_cls.shape}"
+        if r_bb == "resnet18_s16":
+            with torch.no_grad():
+                h_chk = enc.layer4(enc.layer3(enc.layer2(enc.layer1(enc.maxpool(enc.relu(enc.bn1(enc.conv1(to_input(x)))))))))
+                assert h_chk.shape == (B, 512, 6, 6), f"Bad s16 layer4 shape {h_chk.shape}"
+        print(f"[smoke {r_bb:11s}/m6] params={sum(p.numel() for p in enc.parameters()):,} dim={exp_dim} loss={st['loss']:.4f} compat=OK", flush=True)
     print("=== All Hybrid SSL smoke checks PASSED ===", flush=True)
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Hybrid NC-min x K13.10 SSL + Frozen Probe + Exact ver3 FT")
-    p.add_argument("--mode", choices=["h1", "h2", "h2_no_h1", "h2_res3", "h3"], default="h1")
-    p.add_argument("--backbone", choices=["spwnet", "resnet18"], default="spwnet")
+    p.add_argument("--mode", choices=["h1", "h2", "h2_no_h1", "h2_res3", "h3", "symtwin_rzp"], default="h1")
+    p.add_argument(
+        "--backbone",
+        choices=["spwnet", "wmr131k", "wmr131k_rzp", "resnet18", "resnet18_zpool", "resnet18_zpool_b128", "resnet18_zpool_b256", "resnet18_l3", "resnet18_s16", "resnet18_l3_zpool", "resnet18_l3_zpool_b128", "resnet18_ms", "resnet18_ms_zpool", "resnet18_s16_zpool", "resnet18_s16_zpool_b128", "resnet18_s16_zpool_b256"],
+        default="spwnet",
+    )
     p.add_argument("--preset", default="topo_min_avg_nof12", choices=list(TOURNEY_PRESETS))
     p.add_argument("--cache", default=r"F:\umm_export\umm_models\wafer_cache")
     p.add_argument("--dies", default=r"F:\umm_export\umm_records\wafer_cache\wm811k_shapes_dies.npy")
@@ -1476,6 +1540,16 @@ def main() -> None:
         return
 
     cfg = MODE_DEFAULTS[args.mode]
+    if cfg.get("attach_rzp") and args.backbone in RZP_BACKBONE_MAP:
+        eff_bb = RZP_BACKBONE_MAP[args.backbone]
+        print(f"=== [SymTwin-RZP] attaching shared RadialZonePool2d: {args.backbone} -> {eff_bb} ===", flush=True)
+        args.backbone = eff_bb
+    if "hn_mode" in cfg and args.hn_mode == "k13_10":
+        args.hn_mode = cfg["hn_mode"]
+    if "hn_prob" in cfg and args.hn_prob == 0.60:
+        args.hn_prob = cfg["hn_prob"]
+    if cfg.get("use_cmv") is False:
+        args.no_cmv = True
     lam_loc = cfg["lam_loc"] if args.lam_loc is None else args.lam_loc
     lam_cls = cfg["lam_cls"] if args.lam_cls is None else args.lam_cls
     use_h1 = cfg["use_h1"]
@@ -1501,13 +1575,14 @@ def main() -> None:
     dies_val = dies_all[ds.val] if dies_all is not None else None
     dies_test = dies_all[ds.test] if dies_all is not None else None
 
-    if args.backbone == "resnet18":
+    is_std_arch = args.backbone.startswith(("resnet18", "wmr131k"))
+    if is_std_arch:
         enc_path = os.path.join(
-            args.cache, "ver3", "runs", "resnet18", "p0.05", f"seed{enc_seed}",
-            f"{slug}_resnet18_e{args.ssl_epochs}.pt",
+            args.cache, "ver3", "runs", args.backbone, "p0.05", f"seed{enc_seed}",
+            f"{slug}_{args.backbone}_e{args.ssl_epochs}.pt",
         )
-        default_out = os.path.join(REPO_ROOT, "results", f"{slug}_resnet18_p{args.frac:g}_s{args.seed}_eval.json")
-        run_name = f"resnet18_{slug}"
+        default_out = os.path.join(REPO_ROOT, "results", f"{slug}_{args.backbone}_p{args.frac:g}_s{args.seed}_eval.json")
+        run_name = f"{args.backbone}_{slug}"
     else:
         enc_path = os.path.join(
             args.cache, "ver3", "runs", "spwnet_v2", "p0.05", f"seed{enc_seed}",
@@ -1526,9 +1601,9 @@ def main() -> None:
     else:
         print(f"=== Reusing existing SSL encoder: {enc_path} ===", flush=True)
 
-    if args.backbone == "resnet18":
-        frozen = evaluate_frozen_encoder(enc_path, ds, lab_idx, device, arch="resnet18", tag=slug)
-        geometry = evaluate_encoder_geometry(enc_path, ds, device, arch="resnet18", tag=slug)
+    if is_std_arch:
+        frozen = evaluate_frozen_encoder(enc_path, ds, lab_idx, device, arch=args.backbone, tag=slug)
+        geometry = evaluate_encoder_geometry(enc_path, ds, device, arch=args.backbone, tag=slug)
     else:
         frozen, geometry = evaluate_spwnet_frozen_and_geometry(args.preset, enc_path, ds, lab_idx, device)
 
@@ -1556,7 +1631,7 @@ def main() -> None:
         "slug": slug,
         "desc": cfg["desc"],
         "backbone": args.backbone,
-        "preset": "resnet18" if args.backbone == "resnet18" else args.preset,
+        "preset": args.backbone if is_std_arch else args.preset,
         "ft_recipe": "exact_ver3_simclr_ft",
         "frac": args.frac,
         "seed": args.seed,
