@@ -168,6 +168,10 @@ def train(args):
     sched = make_scheduler(opt, total_steps=args.epochs * steps, warmup_steps=args.warmup_epochs * steps)
 
     tag = args.tag or f"refmap_{args.arm}_{args.arch}_s{args.seed}"
+    save_epochs = set()
+    if args.save_epochs:
+        save_epochs = {int(tok.strip()) for tok in args.save_epochs.split(",") if tok.strip()}
+    save_epochs.add(args.epochs)
     ckpt_path = os.path.join(args.ckpt_dir, f"{tag}_e{args.epochs}.pt")
     log_path = os.path.join(args.out_dir, f"{tag}_train_log.jsonl")
     os.makedirs(args.ckpt_dir, exist_ok=True)
@@ -218,16 +222,19 @@ def train(args):
             history.append(row)
             log_fh.write(json.dumps(row) + "\n")
             log_fh.flush()
-            if ep in (1, 2, 5, args.epochs):
+            if ep in (1, 2, 3, 5, args.epochs) or ep in save_epochs:
                 print(
                     f"  ep={ep:02d}/{args.epochs} ({row['sec']:4.1f}s) "
                     f"loss={row['loss']:.4f} mask={row['l_mask']:.4f} glob={row['l_glob']:.4f} "
                     f"pos={row['pos_frac']:.3f} peak={peak()[0]:.2f}GB",
                     flush=True,
                 )
+            if ep in save_epochs:
+                ep_p = os.path.join(args.ckpt_dir, f"{tag}_e{ep}.pt")
+                enc_sd = {k: v.detach().contiguous().cpu() for k, v in model.encoder.state_dict().items() if not k.startswith("fc.")}
+                torch.save(enc_sd, ep_p)
+                print(f"  [ckpt] saved -> {ep_p}", flush=True)
 
-    enc_sd = {k: v.detach().contiguous().cpu() for k, v in model.encoder.state_dict().items() if not k.startswith("fc.")}
-    torch.save(enc_sd, ckpt_path)
     with open(os.path.join(args.out_dir, f"{tag}_train_summary.json"), "w", encoding="utf-8") as fh:
         json.dump(
             {
@@ -258,6 +265,7 @@ def main():
     p.add_argument("--warmup_epochs", type=int, default=2)
     p.add_argument("--amp_dtype", choices=["fp16", "bf16"], default="bf16")
     p.add_argument("--channels_last", action="store_true")
+    p.add_argument("--save_epochs", default="")
     p.add_argument("--device", default="cuda")
     p.add_argument("--ram_cap_gb", type=float, default=3.5)
     p.add_argument("--smoke", action="store_true")

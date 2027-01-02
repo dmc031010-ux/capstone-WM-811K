@@ -65,7 +65,61 @@ def build(args):
     shapes = np.load(DIES)
     packed = np.load(os.path.join(CACHE, "wm811k_96_packed.npy"), mmap_mode="r")
 
-    _, val_idx, test_idx = get_splits(labels, split_seed=args.split_seed)
+    train_idx, val_idx, test_idx = get_splits(labels, split_seed=args.split_seed)
+    if args.labeled_only_ctrl:
+        rng_sub = np.random.default_rng(args.seed)
+        lab_list = []
+        for c in range(9):
+            ix = rng_sub.permutation(train_idx[labels[train_idx] == c])
+            lab_list.append(ix[:max(1, int(round(0.05 * len(ix))))])
+        lab_idx = np.concatenate(lab_list)
+        print(f"[refmap] --labeled_only_ctrl ENABLED (0 unlabeled wafers, Self-only): N_unique={len(lab_idx):,}", flush=True)
+        # Compute Self mask once per unique labeled wafer, then sample args.n_total rows with replacement
+        u_len = len(lab_idx)
+        u_masks = np.zeros((u_len, 3, 24, 24), dtype=np.uint8)
+        u_thin = np.zeros((u_len, 3), dtype=np.uint8)
+        ord_u = np.argsort(lab_idx)
+        u_packed = np.empty((u_len, 96, 24), dtype=np.uint8)
+        for st in range(0, u_len, 2048):
+            sl = ord_u[st:st + 2048]
+            u_packed[sl] = packed[lab_idx[sl]]
+        for ui in range(u_len):
+            gidx = int(lab_idx[ui])
+            wmap = V_LUT[u_packed[ui]].reshape(96, 96)
+            n_valid = max(1, int((wmap > 0).sum()))
+            xk = (wmap == 2).astype(np.float32)
+            fk = float(fr[gidx])
+            die_scale = float(shapes[gidx, 2]) / float(n_valid)
+            p_self = np.full((96, 96), fk, dtype=np.float32)
+            m_self, _, th_self, _, _ = compute_excess_cc(xk, p_self, fk, die_scale, fk, allow_rescue=False)
+            u_masks[ui, 0] = downsample_max_24(m_self)
+            u_thin[ui, 0] = int(th_self)
+        chosen = rng.choice(u_len, size=args.n_total, replace=True)
+        perm = rng.permutation(args.n_total)
+        chosen = chosen[perm]
+        packed_out = u_packed[chosen]
+        masks = u_masks[chosen]
+        thin = u_thin[chosen]
+        sel_w = lab_idx[chosen].astype(np.int32)
+        os.makedirs(args.out_dir, exist_ok=True)
+        pfx = os.path.join(args.out_dir, args.prefix)
+        np.save(f"{pfx}_packed.npy", packed_out)
+        np.save(f"{pfx}_masks.npy", masks)
+        np.save(f"{pfx}_thin.npy", thin)
+        np.save(f"{pfx}_wafer_idx.npy", sel_w)
+        pos = (u_masks[:, 0].sum(axis=(1, 2)) > 0)
+        meta = {
+            "prefix": args.prefix, "seed": args.seed, "split_seed": args.split_seed,
+            "labeled_only_ctrl": True, "N_unique": int(u_len), "N": int(args.n_total),
+            "unique_self_pos_count": int(pos.sum()), "unique_self_pos_frac": round(float(pos.mean()), 4),
+            "unique_self_thin_count": int(u_thin[:, 0].sum()), "unique_self_thin_frac": round(float(u_thin[:, 0].mean()), 4),
+            "elapsed_sec": round(time.time() - t0, 1), "peak_ram_gb": round(peak()[0], 3),
+        }
+        with open(f"{pfx}_meta.json", "w", encoding="utf-8") as fh:
+            json.dump(meta, fh, indent=2)
+        print("\n[refmap LF0] DONE!", json.dumps(meta, indent=2), flush=True)
+        return
+
     vt_lots = np.unique(lot[np.concatenate([val_idx, test_idx])])
     allowed_mask = (labels < 0) & (~np.isin(lot, vt_lots))
     allowed_idx = np.nonzero(allowed_mask)[0]
@@ -218,6 +272,7 @@ def main():
     p.add_argument("--split_seed", type=int, default=0)
     p.add_argument("--min_lot_size", type=int, default=8)
     p.add_argument("--n_total", type=int, default=100000)
+    p.add_argument("--labeled_only_ctrl", action="store_true")
     p.add_argument("--ram_cap_gb", type=float, default=3.0)
     args = p.parse_args()
     build(args)

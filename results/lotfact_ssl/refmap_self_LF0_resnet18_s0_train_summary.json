@@ -1,0 +1,22 @@
+{
+  "tag": "refmap_self_LF0_resnet18_s0",
+  "arm": "self",
+  "arch": "resnet18",
+  "seed": 0,
+  "prefix": "refmap_self_LF0_100k_s0",
+  "N": 100000,
+  "epochs": 10,
+  "batch_size": 256,
+  "ckpt_path": "F:\\umm_export\\umm_models\\wafer_cache\\lotfact_ssl\\refmap_self_LF0_resnet18_s0_e10.pt",
+  "elapsed_sec": 277.9,
+  "peak_ram_gb": 2.128,
+  "final_ep": {
+    "ep": 10,
+    "sec": 29.0,
+    "lr": 5e-05,
+    "loss": 0.0832,
+    "l_mask": 0.0552,
+    "l_glob": 0.0003,
+    "pos_frac": 0.1697
+  }
+}
