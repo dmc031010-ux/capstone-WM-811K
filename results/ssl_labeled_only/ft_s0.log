@@ -1,0 +1,11 @@
+loaded F:\umm_export\umm_models\wafer_cache\ver3\runs\wmr131k_rzp\p0.05\seed0\labonly_diegrid_similar_die_wmr131k_rzp_e50.pt missing=['fc.weight', 'fc.bias'] unexpected=[]
+
+=== [wmr131k_rzp_labonly] params=130,961 loss=ce pow=0.35 ep=60 ===
+  ep=10/60 loss=0.1566 val_macro=0.8411 S_F1=0.6815 S->n=7 n->S=63
+  ep=20/60 loss=0.0767 val_macro=0.8251 S_F1=0.5211 S->n=4 n->S=151
+  ep=30/60 loss=0.0524 val_macro=0.8564 S_F1=0.7103 S->n=9 n->S=50
+  ep=40/60 loss=0.0357 val_macro=0.8479 S_F1=0.6953 S->n=8 n->S=50
+  ep=50/60 loss=0.0271 val_macro=0.8536 S_F1=0.6777 S->n=9 n->S=60
+  ep=60/60 loss=0.0229 val_macro=0.8532 S_F1=0.6990 S->n=9 n->S=49
+-> [wmr131k_rzp_labonly] Val=0.8642 (Tuned=0.8721, S=0.7158) | Test=0.8823 (Tuned=0.8874, S=0.7254/0.7402, S->n=5, n->S=41) | <1200=0.8440 >=1200=0.8088
+hidden pool 118604 {'nossl': 0.8493, 'r1': 0.8661, 'z': 0.8587} peak RAM/commit GB 3.53 7.33

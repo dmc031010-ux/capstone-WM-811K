@@ -1,0 +1,5 @@
+import numpy as np
+D=[(a,b) for a in range(5) for b in range(-4,5) if a or b>0]; R=[x for i in range(3) for x in np.load(f"k7g_{i}.npy",allow_pickle=True)]; ok=[x for x in R if x[5] is not None and x[5][9]]; ck=[x for x in R if x[6] is not None and x[6][9]]; has=[x for x in R if x[5] is not None]
+print("products tested %d (%d wafers) | layout proposed on A %d | confirmed on B %d, covering %d wafers | mirrored control confirmed %d (%.0f%%)"%(len(R),sum(x[3] for x in R),len(has),len(ok),sum(x[3] for x in ok),len(ck),100*len(ck)/max(len(ok),1))); print("GATE A","PASS" if len(ok)>=10 and len(ck)<=.1*len(ok) else "FAIL")
+for x in sorted(ok,key=lambda x:-x[5][4]*np.log(x[5][5]))[:60]: v,n,ca,sa,cb,sb,li,z,inn,_=x[5]; print("%3dx%-3d %4d dies %6d wafers: step (%d,%+d) x %2d | B count %5d, spike %.1f, start-place lift %.1f (%.0f%% of starts in %.0f%% of dies) | mirrored count %d spike %.2f"%(*x[:4],*D[v],n,cb,sb,li,100*inn,100*z,x[6][4],x[6][5]))
+print("mirrored controls that passed:",[(x[:4],D[x[6][0]],x[6][1],int(x[6][4]),round(float(x[6][5]),1)) for x in ck])

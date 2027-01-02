@@ -1,0 +1,11 @@
+loaded F:\umm_export\umm_models\wafer_cache\ver3\runs\wmr131k_rzp\p0.05\seed0\real_unlab_die_wmr131k_rzp_e50.pt missing=['fc.weight', 'fc.bias'] unexpected=[]
+
+=== [wmr131k_rzp_real_unlab] params=130,961 loss=ce pow=0.35 ep=60 ===
+  ep=10/60 loss=0.1736 val_macro=0.8258 S_F1=0.6624 S->n=6 n->S=68
+  ep=20/60 loss=0.0800 val_macro=0.7587 S_F1=0.4236 S->n=3 n->S=231
+  ep=30/60 loss=0.0528 val_macro=0.8555 S_F1=0.7092 S->n=10 n->S=43
+  ep=40/60 loss=0.0359 val_macro=0.8466 S_F1=0.7099 S->n=12 n->S=37
+  ep=50/60 loss=0.0291 val_macro=0.8423 S_F1=0.6620 S->n=11 n->S=55
+  ep=60/60 loss=0.0255 val_macro=0.8517 S_F1=0.6884 S->n=13 n->S=46
+-> [wmr131k_rzp_real_unlab] Val=0.8626 (Tuned=0.8768, S=0.7342) | Test=0.8832 (Tuned=0.8891, S=0.7724/0.7623, S->n=13, n->S=22) | <1200=0.8407 >=1200=0.8139
+hidden pool 118604 {'nossl': 0.8493, 'r1': 0.8661, 't': 0.8556} peak RAM/commit GB 3.53 7.33

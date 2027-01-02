@@ -1,0 +1,48 @@
+s0 variant spread 6.34 | pool nearest 1.84 | 48s
+Traceback (most recent call last):
+  File "F:\umm_export\capstone-WM-811K\research_notes\2027-01-02_합쳐도_같은_이름\reach.py", line 46, in <module>
+    a=AgglomerativeClustering(K).fit_predict(V); cs=np.array([V[a==c].mean(0) for c in range(K)]); md=np.array([np.where(a==c,d2(V,cs[c:c+1])[:,0],9e9).argmin() for c in range(K)]); add(f"{K} W ward",v[md][a],v[md])
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\sklearn\cluster\_agglomerative.py", line 1117, in fit_predict
+    return super().fit_predict(X, y)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\sklearn\base.py", line 769, in fit_predict
+    self.fit(X, **kwargs)
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\sklearn\base.py", line 1403, in wrapper
+    return fit_method(estimator, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\sklearn\cluster\_agglomerative.py", line 992, in fit
+    return self._fit(X)
+           ^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\sklearn\cluster\_agglomerative.py", line 1064, in _fit
+    out = memory.cache(tree_builder)(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\joblib\memory.py", line 331, in __call__
+    return self.func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\sklearn\utils\_param_validation.py", line 191, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\sklearn\cluster\_agglomerative.py", line 313, in ward_tree
+    out = hierarchy.ward(X)
+          ^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\scipy\cluster\hierarchy.py", line 810, in ward
+    return linkage(y, method='ward', metric='euclidean')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\scipy\cluster\hierarchy.py", line 1064, in linkage
+    result = xpx.lazy_apply(cy_linkage, y, validate=lazy,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\scipy\_lib\array_api_extra\_lib\_lazy.py", line 300, in lazy_apply
+    out = wrapped(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\scipy\_lib\array_api_extra\_lib\_lazy.py", line 350, in wrapper
+    out = func(*args_list, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\scipy\cluster\hierarchy.py", line 1060, in cy_linkage
+    return _hierarchy.nn_chain(y, n, method_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "scipy/cluster/_hierarchy.pyx", line 945, in scipy.cluster._hierarchy.nn_chain
+  File "<stringsource>", line 271, in View.MemoryView.array_cwrapper
+  File "<stringsource>", line 178, in View.MemoryView.array.__cinit__
+  File "<stringsource>", line 255, in View.MemoryView._allocate_buffer
+MemoryError: unable to allocate array data.

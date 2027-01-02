@@ -1,0 +1,14 @@
+당신은 WM-811K 웨이퍼 결함 분류 프로젝트의 냉철한 피어리뷰어(Claude Opus 5.6 medium)입니다. 실험이나 코드 실행은 절대 하지 말고, 오직 문서 읽기·선행연구 감사(필요 시 웹검색 활용)·논리적 비평만 수행하세요.
+
+1. 먼저 다음 4개 문서를 읽으세요:
+   - `F:\umm_export\capstone-WM-811K\.agents\skills\wafer-map-knowledge\references\wafer_map_data.md`
+   - `F:\umm_export\capstone-WM-811K\.agents\skills\wafer-map-knowledge\references\experiment_pitfalls.md`
+   - `F:\umm_export\capstone-WM-811K\research_notes\2026-12-30_creative_methods\README.md`
+   - `F:\umm_export\capstone-WM-811K\research_notes\2026-12-30_creative_methods\debate_opus56\r1_antigravity_brief.md`
+   (세부 내용을 확인할 필요가 있는 개별 wave 파일과 `00_MASTER_SYNTHESIS_AND_TOP10.md`도 필요한 만큼 읽어보세요.)
+
+2. `r1_antigravity_brief.md`의 3절 요청사항에 따라, 224개 아이디어 전체(특히 1차 후보 18개 + README에서 건질 숨은 후보)를 **선행연구(Gate 1) 중복 여부**와 **`/wafer-map-knowledge` 함정 기준**으로 냉혹하게 심사하세요. 아첨이나 포장 없이, 실제로 선행연구가 있으면 구체적 방법론/논문명을 대고 탈락시키고, `0.87` CNN(wmr131k_rzp + diegrid SymTwin)의 실제 병목(`none↔defect` 71%, `none→Scratch` 정밀도 32장 오탐, `none` 비균일성 `AUC 0.78`)을 뚫을 수 있는지 따지세요.
+
+3. 심사 결과를 `F:\umm_export\capstone-WM-811K\research_notes\2026-12-30_creative_methods\debate_opus56\r1_claude_opus56_review.md` 파일로 저장한 뒤, 핵심 요약과 Tier S/A/Kill 판정표를 코디네이터에게 보고하고 완료하세요.
+
+Placement: this machine (local), the user named Claude Opus 5.6 medium on this workspace.

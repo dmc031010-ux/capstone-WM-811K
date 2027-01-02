@@ -1,0 +1,118 @@
+[task task-tqyr9q-da15] started at 2027-01-01T13:39:26.446Z on orca-colab-novel-rg-s0 (Tesla T4)
+$ python3 -u "research_notes/2027-01-01_신규_비라벨_3종/ssl_dierg.py" RG 0 --stage_dir "research_notes/2027-01-01_신규_비라벨_3종/colab_stage" --out /tmp/dierg_RG_wmr131k_rzp_e50.pt && echo "=== EVAL RG ===" && python3 -u "research_notes/2027-01-01_신규_비라벨_3종/eval_novel.py" 0 --stage_dir "research_notes/2027-01-01_신규_비라벨_3종/colab_stage" --out /tmp/eval_s0_rg.json RG=/tmp/dierg_RG_wmr131k_rzp_e50.pt && cat /tmp/eval_s0_rg.json
+[dierg_RG] seed=0 n_sub=100000 unique=100000 dev=cuda
+=== VICReg+Twin SSL [dierg_RG] wmr131k_rzp (params=130,628, dim=36, ep=50, B_pair=128, steps=390, dev=cuda, dtype=float16) ===
+[dierg_RG wmr131k_rzp] ep 01/50 loss=1.0873 (inv=0.0875 var=0.4928 twin=0.4259) ah=0.749 69.6s
+[dierg_RG wmr131k_rzp] ep 02/50 loss=0.8699 (inv=0.0695 var=0.3958 twin=0.2886) ah=0.818 57.7s
+[dierg_RG wmr131k_rzp] ep 03/50 loss=0.8084 (inv=0.0677 var=0.3639 twin=0.2511) ah=0.839 59.0s
+[dierg_RG wmr131k_rzp] ep 04/50 loss=0.7675 (inv=0.0758 var=0.3283 twin=0.2329) ah=0.850 59.8s
+[dierg_RG wmr131k_rzp] ep 05/50 loss=0.7380 (inv=0.0768 var=0.3034 twin=0.2204) ah=0.863 60.5s
+[dierg_RG wmr131k_rzp] ep 06/50 loss=0.7086 (inv=0.0754 var=0.2844 twin=0.2059) ah=0.870 60.8s
+[dierg_RG wmr131k_rzp] ep 07/50 loss=0.6813 (inv=0.0772 var=0.2662 twin=0.1917) ah=0.877 61.2s
+[dierg_RG wmr131k_rzp] ep 08/50 loss=0.6605 (inv=0.0782 var=0.2507 twin=0.1825) ah=0.883 61.1s
+[dierg_RG wmr131k_rzp] ep 09/50 loss=0.6441 (inv=0.0783 var=0.2386 twin=0.1756) ah=0.886 61.3s
+[dierg_RG wmr131k_rzp] ep 10/50 loss=0.6290 (inv=0.0782 var=0.2282 twin=0.1686) ah=0.890 61.2s
+[dierg_RG wmr131k_rzp] ep 11/50 loss=0.6213 (inv=0.0796 var=0.2210 twin=0.1656) ah=0.894 61.3s
+[dierg_RG wmr131k_rzp] ep 12/50 loss=0.6100 (inv=0.0801 var=0.2109 twin=0.1616) ah=0.896 61.4s
+[dierg_RG wmr131k_rzp] ep 13/50 loss=0.5999 (inv=0.0815 var=0.2040 twin=0.1555) ah=0.898 61.9s
+[dierg_RG wmr131k_rzp] ep 14/50 loss=0.5909 (inv=0.0815 var=0.1979 twin=0.1515) ah=0.900 61.2s
+[dierg_RG wmr131k_rzp] ep 15/50 loss=0.5868 (inv=0.0830 var=0.1916 twin=0.1515) ah=0.903 61.2s
+[dierg_RG wmr131k_rzp] ep 16/50 loss=0.5792 (inv=0.0833 var=0.1857 twin=0.1479) ah=0.904 61.0s
+[dierg_RG wmr131k_rzp] ep 17/50 loss=0.5665 (inv=0.0830 var=0.1810 twin=0.1394) ah=0.908 60.9s
+[dierg_RG wmr131k_rzp] ep 18/50 loss=0.5696 (inv=0.0841 var=0.1776 twin=0.1445) ah=0.907 61.0s
+[dierg_RG wmr131k_rzp] ep 19/50 loss=0.5578 (inv=0.0843 var=0.1736 twin=0.1358) ah=0.910 61.0s
+[dierg_RG wmr131k_rzp] ep 20/50 loss=0.5561 (inv=0.0866 var=0.1702 twin=0.1354) ah=0.911 61.0s
+[dierg_RG wmr131k_rzp] ep 21/50 loss=0.5506 (inv=0.0846 var=0.1627 twin=0.1365) ah=0.912 61.0s
+[dierg_RG wmr131k_rzp] ep 22/50 loss=0.5453 (inv=0.0857 var=0.1597 twin=0.1335) ah=0.916 60.9s
+[dierg_RG wmr131k_rzp] ep 23/50 loss=0.5373 (inv=0.0868 var=0.1534 twin=0.1294) ah=0.916 60.9s
+[dierg_RG wmr131k_rzp] ep 24/50 loss=0.5320 (inv=0.0852 var=0.1510 twin=0.1272) ah=0.916 60.8s
+[dierg_RG wmr131k_rzp] ep 25/50 loss=0.5259 (inv=0.0854 var=0.1470 twin=0.1238) ah=0.919 61.2s
+[dierg_RG wmr131k_rzp] ep 26/50 loss=0.5232 (inv=0.0837 var=0.1437 twin=0.1246) ah=0.919 61.1s
+[dierg_RG wmr131k_rzp] ep 27/50 loss=0.5228 (inv=0.0851 var=0.1432 twin=0.1242) ah=0.920 61.0s
+[dierg_RG wmr131k_rzp] ep 28/50 loss=0.5129 (inv=0.0829 var=0.1379 twin=0.1198) ah=0.922 60.9s
+[dierg_RG wmr131k_rzp] ep 29/50 loss=0.5137 (inv=0.0838 var=0.1340 twin=0.1227) ah=0.921 63.6s
+[dierg_RG wmr131k_rzp] ep 30/50 loss=0.5102 (inv=0.0833 var=0.1365 twin=0.1183) ah=0.922 64.1s
+[dierg_RG wmr131k_rzp] ep 31/50 loss=0.5083 (inv=0.0842 var=0.1329 twin=0.1185) ah=0.924 64.4s
+[dierg_RG wmr131k_rzp] ep 32/50 loss=0.5010 (inv=0.0829 var=0.1279 twin=0.1159) ah=0.925 64.2s
+[dierg_RG wmr131k_rzp] ep 33/50 loss=0.4984 (inv=0.0824 var=0.1271 twin=0.1148) ah=0.924 62.7s
+[dierg_RG wmr131k_rzp] ep 34/50 loss=0.4998 (inv=0.0826 var=0.1278 twin=0.1154) ah=0.928 62.0s
+[dierg_RG wmr131k_rzp] ep 35/50 loss=0.4926 (inv=0.0826 var=0.1234 twin=0.1115) ah=0.927 61.4s
+[dierg_RG wmr131k_rzp] ep 36/50 loss=0.4918 (inv=0.0818 var=0.1247 twin=0.1105) ah=0.928 61.7s
+[dierg_RG wmr131k_rzp] ep 37/50 loss=0.4905 (inv=0.0807 var=0.1209 twin=0.1128) ah=0.928 61.6s
+[dierg_RG wmr131k_rzp] ep 38/50 loss=0.4871 (inv=0.0811 var=0.1197 twin=0.1105) ah=0.927 61.3s
+[dierg_RG wmr131k_rzp] ep 39/50 loss=0.4851 (inv=0.0810 var=0.1194 twin=0.1088) ah=0.929 61.1s
+[dierg_RG wmr131k_rzp] ep 40/50 loss=0.4846 (inv=0.0809 var=0.1193 twin=0.1085) ah=0.929 61.1s
+[dierg_RG wmr131k_rzp] ep 41/50 loss=0.4816 (inv=0.0803 var=0.1185 twin=0.1067) ah=0.929 61.0s
+[dierg_RG wmr131k_rzp] ep 42/50 loss=0.4823 (inv=0.0813 var=0.1193 twin=0.1064) ah=0.931 61.0s
+[dierg_RG wmr131k_rzp] ep 43/50 loss=0.4784 (inv=0.0803 var=0.1169 twin=0.1050) ah=0.932 61.8s
+[dierg_RG wmr131k_rzp] ep 44/50 loss=0.4779 (inv=0.0806 var=0.1148 twin=0.1056) ah=0.931 61.1s
+[dierg_RG wmr131k_rzp] ep 45/50 loss=0.4741 (inv=0.0804 var=0.1137 twin=0.1030) ah=0.931 60.9s
+[dierg_RG wmr131k_rzp] ep 46/50 loss=0.4755 (inv=0.0805 var=0.1174 twin=0.1018) ah=0.933 60.9s
+[dierg_RG wmr131k_rzp] ep 47/50 loss=0.4743 (inv=0.0810 var=0.1133 twin=0.1035) ah=0.932 60.9s
+[dierg_RG wmr131k_rzp] ep 48/50 loss=0.4747 (inv=0.0788 var=0.1139 twin=0.1052) ah=0.931 60.9s
+[dierg_RG wmr131k_rzp] ep 49/50 loss=0.4774 (inv=0.0796 var=0.1161 twin=0.1048) ah=0.932 61.6s
+[dierg_RG wmr131k_rzp] ep 50/50 loss=0.4725 (inv=0.0790 var=0.1118 twin=0.1039) ah=0.931 61.1s
+--- Saved encoder -> /tmp/dierg_RG_wmr131k_rzp_e50.pt (76 tensors) ---
+peak RAM/commit GB 0.00 0.00
+=== EVAL RG ===
+  loaded dierg_RG_wmr131k_rzp_e50.pt: missing=[] unexpected=[]
+s0 RG   | ceiling 77.5 (Scr 31.4) | K=10: 36.1 (Scr 11.6) K=20: 54.4 (Scr 6.6) K=30: 57.8 (Scr 9.2) | peak=0.00GB
+       per-class: {'Center': 86.98, 'Donut': 72.96, 'Edge-Loc': 71.15, 'Edge-Ring': 96.43, 'Loc': 63.64, 'Random': 84.92, 'Scratch': 31.43, 'Near-full': 91.43, 'none': 98.41}
+Saved -> /tmp/eval_s0_rg.json
+{
+  "RG": {
+    "source": "/tmp/dierg_RG_wmr131k_rzp_e50.pt",
+    "ceiling": [
+      77.48063438137129,
+      31.42857142842177
+    ],
+    "ceiling_per_class": {
+      "Center": 86.98,
+      "Donut": 72.96,
+      "Edge-Loc": 71.15,
+      "Edge-Ring": 96.43,
+      "Loc": 63.64,
+      "Random": 84.92,
+      "Scratch": 31.43,
+      "Near-full": 91.43,
+      "none": 98.41
+    },
+    "10": {
+      "mean_macro": 36.09930248754879,
+      "mean_scr": 11.590820177442716,
+      "runs_macro": [
+        39.02,
+        32.8,
+        31.32,
+        37.01,
+        39.72,
+        36.72
+      ]
+    },
+    "20": {
+      "mean_macro": 54.4044196055976,
+      "mean_scr": 6.6443458427996624,
+      "runs_macro": [
+        53.54,
+        50.11,
+        53.37,
+        53.05,
+        58.17,
+        58.19
+      ]
+    },
+    "30": {
+      "mean_macro": 57.836347890504214,
+      "mean_scr": 9.192690318409637,
+      "runs_macro": [
+        61.77,
+        54.28,
+        61.41,
+        54.54,
+        58.05,
+        56.96
+      ]
+    }
+  }
+}
+[task task-tqyr9q-da15] succeeded at 2027-01-01T14:31:58.000Z (exit code 0)

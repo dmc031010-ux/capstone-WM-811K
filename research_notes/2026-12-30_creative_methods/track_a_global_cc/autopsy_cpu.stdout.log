@@ -1,0 +1,21 @@
+[autopsy-cpu] pool=32482 (defects=17482, none=15000)
+[autopsy-cpu] extracted 17 features in 64.6s
+[seed0] done (n_hard=1522)
+[seed1] done (n_hard=1532)
+[seed2] done (n_hard=1812)
+
+=== 5-AXIS BOUNDARY AUTOPSY (3-seed mean, elapsed=245.7s) ===
+Group                    | HardAUC | StandAUC | AnyFP95 dFP95   | ScFP   dScFP  
+BASE_CNN_ONLY            |     --- |      --- |   215.3     --- |   30.0     ---
+0a_fail_rate_only        |  0.5082 |   0.7467 |   213.0    -2.3 |   28.0    -2.0
+0b_max_comp_only         |  0.5838 |   0.9420 |   211.0    -4.3 |   31.0    +1.0
+0c_aspect_only           |  0.5032 |   0.6775 |   215.0    -0.3 |   28.7    -1.3
+0_ctrl_geom              |  0.6160 |   0.9644 |   204.7   -10.7 |   25.0    -5.0
+a_gap_bridge             |  0.6234 |   0.9654 |   196.7   -18.7 |   22.7    -7.3
+b_rim_suppress           |  0.6170 |   0.9636 |   203.3   -12.0 |   25.0    -5.0
+c_dom_spectrum           |  0.6319 |   0.9733 |   199.7   -15.7 |   22.7    -7.3
+d1_thinness_core         |  0.6338 |   0.9657 |   194.3   -21.0 |   25.3    -4.7
+d2_topospan_st_only      |  0.5681 |   0.9430 |   207.7    -7.7 |   28.7    -1.3
+d3_ctrl_plus_topospan    |  0.6157 |   0.9687 |   200.3   -15.0 |   26.0    -4.0
+e_ccdial_align           |  0.6225 |   0.9670 |   202.3   -13.0 |   25.7    -4.3
+f_ALL_5AXES_CEILING      |  0.6595 |   0.9789 |   192.7   -22.7 |   20.7    -9.3

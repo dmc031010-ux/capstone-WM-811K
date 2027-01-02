@@ -1,0 +1,73 @@
+== prep
+[prep s0] 1s
+[prep s0 rand 40] rare=   6 defects=  13 counts=[2, 3, 0, 0, 5, 1, 2, 0, 27] natural estimate=[129, 194, 0, 0, 322, 64, 129, 0, 1742]
+[prep s0 km   40] rare=   8 defects=  16 counts=[2, 2, 1, 4, 1, 3, 3, 0, 24] natural estimate=[178, 129, 14, 120, 163, 190, 97, 0, 1689]
+[prep s0 tab  40] rare=  20 defects=  38 counts=[7, 8, 1, 1, 9, 9, 2, 1, 2] natural estimate=[109, 186, 6, 64, 115, 159, 9, 4, 2076]
+[prep s0 ours 40] rare=  12 defects=  28 counts=[8, 6, 1, 3, 4, 2, 3, 1, 12] natural estimate=[274, 198, 19, 58, 73, 46, 122, 22, 2095]
+[prep s0 rand 120] rare=  19 defects=  38 counts=[6, 5, 1, 3, 9, 5, 8, 1, 82] natural estimate=[129, 108, 22, 64, 194, 108, 172, 22, 1763]
+[prep s0 km   120] rare=  26 defects=  43 counts=[7, 11, 1, 7, 2, 7, 7, 1, 77] natural estimate=[159, 192, 18, 137, 76, 137, 158, 14, 1689]
+[prep s0 tab  120] rare=  64 defects= 114 counts=[15, 13, 5, 5, 25, 18, 30, 3, 6] natural estimate=[126, 99, 30, 124, 151, 100, 232, 10, 2034]
+[prep s0 ours 120] rare=  37 defects=  87 counts=[14, 13, 5, 15, 16, 12, 11, 1, 33] natural estimate=[163, 126, 60, 104, 129, 89, 171, 12, 1987]
+== pilot
+[s0p rand1_40] val=0.2549@12 test=0.2607 last=0.2607 S=0.250/0.385 counts=[2, 2, 0, 0, 6, 2, 3, 0, 25] 1s
+[s0p rand2_120_t0.0] val=0.3841@12 test=0.3212 last=0.3212 S=0.143/0.091 counts=[7, 9, 1, 3, 12, 5, 5, 0, 78] 1s
+[s0p ours1_120_t0.0] val=0.4952@12 test=0.4892 last=0.4892 S=0.750/0.927 counts=[9, 13, 8, 21, 16, 18, 13, 1, 21] 1s
+[s0p rand2_120_t0.5] val=0.3736@12 test=0.3278 last=0.3278 S=0.143/0.091 counts=[7, 9, 1, 3, 12, 5, 5, 0, 78] 2s
+[s0p ours1_120_t0.5] val=0.4685@12 test=0.5057 last=0.5057 S=0.774/0.927 counts=[9, 13, 8, 21, 16, 18, 13, 1, 21] 1s
+[s0p rand2_120_t1.0] val=0.3812@12 test=0.2994 last=0.2994 S=0.143/0.091 counts=[7, 9, 1, 3, 12, 5, 5, 0, 78] 1s
+[s0p ours1_120_t1.0] val=0.4438@12 test=0.4762 last=0.4762 S=0.686/0.927 counts=[9, 13, 8, 21, 16, 18, 13, 1, 21] 1s
+tau 0.0 {0.0: 0.43967004199837284, 0.5: 0.4210236828183987, 1.0: 0.4124755495793395}
+== stage1
+[s0 rand1_40] val=0.2747@12 test=0.2812 last=0.2812 S=0.500/0.750 counts=[2, 3, 0, 0, 5, 1, 2, 0, 27] 1s
+[s0 rand1_120] val=0.3255@12 test=0.2698 last=0.2698 S=0.640/0.688 counts=[6, 5, 1, 3, 9, 5, 8, 1, 82] 1s
+[s0 rand2_120] val=0.2982@8 test=0.2862 last=0.3092 S=0.353/0.320 counts=[6, 11, 1, 7, 8, 3, 9, 0, 75] 1s
+[s0 km1_40] val=0.3935@8 test=0.2605 last=0.3002 S=0.500/0.500 counts=[2, 2, 1, 4, 1, 3, 3, 0, 24] 1s
+[s0 km1_120] val=0.2609@12 test=0.2757 last=0.2757 S=0.540/0.652 counts=[7, 11, 1, 7, 2, 7, 7, 1, 77] 1s
+[s0 km2_120] val=0.3877@12 test=0.3599 last=0.3599 S=0.444/0.250 counts=[8, 7, 2, 8, 6, 9, 8, 0, 72] 1s
+[s0 tab1_40] val=0.2606@12 test=0.2286 last=0.2286 S=0.000/0.000 counts=[7, 8, 1, 1, 9, 9, 2, 1, 2] 1s
+[s0 tab1_120] val=0.3788@12 test=0.3654 last=0.3654 S=0.667/0.952 counts=[15, 13, 5, 5, 25, 18, 30, 3, 6] 1s
+[s0 tab2_120] val=0.3454@12 test=0.3090 last=0.3090 S=0.143/0.000 counts=[10, 14, 1, 8, 16, 13, 9, 1, 48] 1s
+[s0 ours1_40] val=0.2627@4 test=0.2436 last=0.2535 S=0.615/0.625 counts=[8, 6, 1, 3, 4, 2, 3, 1, 12] 1s
+[s0 ours1_120] val=0.3417@12 test=0.4086 last=0.4086 S=0.500/0.414 counts=[14, 13, 5, 15, 16, 12, 11, 1, 33] 1s
+[s0 ours2_120] val=0.2614@4 test=0.2321 last=0.2911 S=0.471/0.444 counts=[11, 13, 2, 8, 10, 7, 7, 2, 60] 2s
+peak GPU GB 1.01
+== stage2
+[s0 rand1_300] val=0.3354@12 test=0.2973 last=0.2973 S=0.615/0.765 counts=[15, 15, 2, 4, 21, 14, 22, 2, 205] 1s
+[s0 rand2_300] val=0.3439@12 test=0.3804 last=0.3804 S=0.562/0.952 counts=[21, 22, 6, 13, 19, 14, 14, 2, 189] 1s
+[s0 km1_300] val=0.3480@12 test=0.2769 last=0.2769 S=0.571/0.789 counts=[13, 28, 4, 10, 15, 18, 17, 1, 194] 1s
+[s0 km2_300] val=0.3469@12 test=0.3508 last=0.3508 S=0.621/0.667 counts=[18, 23, 5, 18, 13, 18, 18, 2, 185] 1s
+[s0 tab1_300] val=0.3518@12 test=0.3016 last=0.3016 S=0.526/0.552 counts=[54, 49, 14, 10, 57, 47, 46, 9, 14] 1s
+[s0 tab2_300] val=0.2723@12 test=0.3147 last=0.3147 S=0.632/0.816 counts=[32, 30, 10, 14, 35, 26, 42, 6, 105] 1s
+[s0 ours1_300] val=0.4351@12 test=0.4278 last=0.4278 S=0.667/0.765 counts=[43, 33, 14, 42, 38, 37, 26, 3, 64] 1s
+[s0 ours2_300] val=0.4157@12 test=0.4021 last=0.4021 S=0.556/0.250 counts=[28, 30, 10, 22, 21, 24, 21, 1, 143] 1s
+peak GPU GB 1.01
+20 runs
+== bbq
+[s0 margin_120] val=0.4069@12 last=0.4069 S=0.593 counts=[11, 18, 14, 20, 10, 13, 5, 2, 27] 1s
+[s0 margin_300] val=0.4165@12 last=0.4165 S=0.645 counts=[64, 40, 22, 39, 42, 27, 35, 4, 27] 1s
+[s0 name_120] val=0.3665@12 last=0.3665 S=0.606 counts=[5, 9, 4, 5, 9, 6, 5, 0, 77] 1s
+[s0 name_300] val=0.4048@12 last=0.4048 S=0.545 counts=[25, 25, 8, 15, 18, 16, 17, 0, 176] 1s
+[s0 badge_120] val=0.3846@12 last=0.3846 S=0.581 counts=[17, 20, 7, 7, 15, 12, 13, 1, 28] 2s
+[s0 badge_300] val=0.3941@12 last=0.3941 S=0.621 counts=[45, 54, 22, 22, 46, 37, 38, 5, 31] 2s
+[s0 pair_120] val=0.3723@12 last=0.3723 S=0.250 counts=[6, 17, 2, 5, 7, 8, 5, 0, 70] 1s
+[s0 pair_300] val=0.3931@12 last=0.3931 S=0.250 counts=[16, 33, 9, 16, 20, 25, 21, 2, 158] 1s
+peak GPU GB 1.36
+peak GPU GB 1.36
+rerun skips finished work: 0.1 s
+ALL PASS, peak GB (1.8, 5.77)
+Traceback (most recent call last):
+  File "C:\Users\HoMe\AppData\Roaming\orca\chat-scratch\30a07d24ee773f7a5ddf61a471c43811\smoke_pick.py", line 33, in <module>
+    import time; t0 = time.time(); sys.argv = base[:1] + ["stage2"] + base[1:]; P.main(); print("rerun skips finished work:", round(time.time() - t0, 1), "s"); print("ALL PASS, peak GB", peak_gb()); shutil.rmtree(t)
+                                                                                                                                                                                                       ^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\shutil.py", line 787, in rmtree
+    return _rmtree_unsafe(path, onerror)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\shutil.py", line 629, in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+  File "C:\Users\HoMe\miniconda3\Lib\shutil.py", line 629, in _rmtree_unsafe
+    _rmtree_unsafe(fullname, onerror)
+  File "C:\Users\HoMe\miniconda3\Lib\shutil.py", line 634, in _rmtree_unsafe
+    onerror(os.unlink, fullname, sys.exc_info())
+  File "C:\Users\HoMe\miniconda3\Lib\shutil.py", line 632, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 다른 프로세스가 파일을 사용 중이기 때문에 프로세스가 액세스 할 수 없습니다: 'C:\\Users\\HoMe\\AppData\\Local\\Temp\\tmpsewz033j\\out\\s0\\ours1_40.npz'

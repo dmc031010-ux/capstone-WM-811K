@@ -1,0 +1,20 @@
+You write a small simulator. A disc-shaped object is divided into a grid of R rows and C columns of cells. Each cell is tested and either passes or fails. The disc touches the four sides of the grid, so when C differs from R the cells are not square but the disc is still a true circle. Cells outside the disc do not exist. Healthy discs already contain some scattered failing cells; your simulator only adds the pattern.
+
+An engineer describes six failure patterns in words. No example images are available.
+
+P1: Failing cells form a thin, long line or curve, like a mark left by something dragged across the surface. The line may have gaps.
+P2: A compact cluster of failing cells at one spot that is neither the middle of the disc nor its rim.
+P3: A cluster of failing cells at the rim that covers only part of the circumference.
+P4: A dense cluster of failing cells at or near the middle of the disc.
+P5: A ring-shaped band of failing cells around the middle, with a mostly passing hole inside it and mostly passing cells outside it.
+P6: Failing cells along the rim that run around all or most of the circumference.
+
+Write one Python module using only numpy. It must define
+
+    def draw(kind, R, C, rng):
+
+kind is an integer 1 to 6, R and C are between 15 and 96, rng is a numpy.random.Generator. It returns a float array of shape (R, C) with values in [0, 1]: the probability that the pattern makes each cell fail. The caller samples the cells independently from it and ignores cells outside the disc.
+
+The simulated patterns will be the only training examples for an image classifier that must then recognise these six patterns on real discs. So every call must return a new random variation, and the variations should cover what such patterns could plausibly look like in reality: position, size, shape, orientation, irregular outlines, uneven density, faint and strong cases. Every variation must still fit its description. The function must work well for small and large grids and take about a millisecond.
+
+Reply with the complete module in a single Python code block and nothing else.

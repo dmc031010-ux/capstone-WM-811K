@@ -1,0 +1,23 @@
+05:53:13 시작 (앞줄 1개, 여유 6.5GB)
+시작 직후 python 작업: 1 4.8
+sup 0 숨긴 0.8622 Val 0.8653 | Scr 0.742/0.739 S>n 73 n>S 236 | 123s [[2.101, 0.0], [0.2, 0.0], [0.069, 0.0], [0.088, 0.0], [0.057, 0.0], [0.046, 0.0], [0.067, 0.0], [0.018, 0.0], [0.028, 0.0]]
+forget 0 숨긴 0.8509 Val 0.8511 | Scr 0.699/0.687 S>n 59 n>S 349 | 347s [[2.097, 3.675], [0.285, 4.289], [0.198, 4.189], [0.149, 4.24], [0.071, 4.364], [0.058, 4.425], [0.104, 4.632], [0.045, 4.536], [0.047, 4.518]]
+talk 0 숨긴 0.8415 Val 0.8445 | Scr 0.685/0.662 S>n 41 n>S 452 | 347s [[2.094, 2.097], [0.223, 0.284], [0.104, 0.163], [0.15, 0.177], [0.075, 0.078], [0.044, 0.054], [0.065, 0.07], [0.022, 0.028], [0.053, 0.051]]
+Traceback (most recent call last):
+  File "F:\umm_export\capstone-WM-811K\research_notes\2027-01-02_비라벨_새_사용법\m.py", line 74, in <module>
+    m, lg = train(a)
+            ^^^^^^^^
+  File "F:\umm_export\capstone-WM-811K\research_notes\2027-01-02_비라벨_새_사용법\m.py", line 54, in train
+    if kind in ("veto", "worst"): return train2(m, g, gu, p, kind, zero, o, sch, sc)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\umm_export\capstone-WM-811K\research_notes\2027-01-02_비라벨_새_사용법\m.py", line 34, in train2
+    gu_ = torch.autograd.grad(sc.scale(lu), W); hush(False); k = sc.get_scale(); gu_ = [z / k for z in gu_]; ok = all(torch.isfinite(z).all() for z in gu_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\torch\autograd\__init__.py", line 496, in grad
+    result = _engine_run_backward(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HoMe\miniconda3\Lib\site-packages\torch\autograd\graph.py", line 825, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: One of the differentiated Tensors appears to not have been used in the graph. Set allow_unused=True if this is the desired behavior.
+06:06:59 끝 exit=1

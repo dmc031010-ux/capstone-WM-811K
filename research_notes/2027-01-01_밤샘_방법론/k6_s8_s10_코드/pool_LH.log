@@ -1,0 +1,69 @@
+09:12:11 start, free RAM 7315 MB: pools L H
+<All keys matched successfully>
+[teacher_cache] 6919 lab + 6919 unlab (tta=True) in 7.7s | unlab pred=[178, 22, 231, 381, 187, 36, 54, 6, 5824]
+ready in 8s, peak RAM 1.46 GB (commit 3.30)
+
+=== [tu_soft_kd] seed=0 frac=0.05 n_lab=6919 n_unlab=6919 params=130961 steps/ep=56 ===
+  ep=15/60 sup=0.0840 kd=0.0975 val_macro=0.8417 best=0.8714 S_F1=0.6909 S->n=13 n->S=50
+  ep=30/60 sup=0.0581 kd=0.0605 val_macro=0.8578 best=0.8722 S_F1=0.6667 S->n=17 n->S=56
+  ep=45/60 sup=0.0482 kd=0.0467 val_macro=0.8624 best=0.8722 S_F1=0.7000 S->n=16 n->S=40
+  ep=60/60 sup=0.0466 kd=0.0417 val_macro=0.8655 best=0.8722 S_F1=0.6975 S->n=13 n->S=50
+[DONE tu_soft_kd s0] 532.1s | Val=0.8722 S=0.7111 (Sm=0.6250 Lg=0.8095 S->n=18 n->S=40) | Test=0.8722 S=0.7111 (S->n=18 n->S=40)
+pool L seed 0: Val 0.8722 (best epoch 23), last 0.8655; peak RAM 1.76 GB (commit 5.25); GPU peak 1.98 GB
+<All keys matched successfully>
+[teacher_cache] 6919 lab + 6919 unlab (tta=True) in 7.1s | unlab pred=[170, 22, 243, 379, 146, 36, 56, 6, 5861]
+ready in 7s, peak RAM 1.91 GB (commit 5.26)
+
+=== [tu_soft_kd] seed=1 frac=0.05 n_lab=6919 n_unlab=6919 params=130961 steps/ep=56 ===
+  ep=15/60 sup=0.0788 kd=0.1041 val_macro=0.8461 best=0.8461 S_F1=0.6667 S->n=15 n->S=60
+  ep=30/60 sup=0.0518 kd=0.0585 val_macro=0.8448 best=0.8581 S_F1=0.6923 S->n=17 n->S=46
+  ep=45/60 sup=0.0434 kd=0.0450 val_macro=0.8522 best=0.8581 S_F1=0.7127 S->n=17 n->S=37
+  ep=60/60 sup=0.0392 kd=0.0400 val_macro=0.8545 best=0.8594 S_F1=0.6779 S->n=16 n->S=51
+[DONE tu_soft_kd s1] 536.1s | Val=0.8594 S=0.7088 (Sm=0.6242 Lg=0.8125 S->n=16 n->S=43) | Test=0.8594 S=0.7088 (S->n=16 n->S=43)
+pool L seed 1: Val 0.8594 (best epoch 57), last 0.8545; peak RAM 1.91 GB (commit 5.26); GPU peak 1.98 GB
+<All keys matched successfully>
+[teacher_cache] 6919 lab + 6919 unlab (tta=True) in 7.1s | unlab pred=[182, 22, 230, 386, 146, 36, 51, 6, 5860]
+ready in 7s, peak RAM 1.91 GB (commit 5.27)
+
+=== [tu_soft_kd] seed=2 frac=0.05 n_lab=6919 n_unlab=6919 params=130961 steps/ep=56 ===
+  ep=15/60 sup=0.0674 kd=0.0875 val_macro=0.8425 best=0.8559 S_F1=0.6731 S->n=8 n->S=67
+  ep=30/60 sup=0.0441 kd=0.0607 val_macro=0.8623 best=0.8623 S_F1=0.7280 S->n=18 n->S=30
+  ep=45/60 sup=0.0342 kd=0.0439 val_macro=0.8695 best=0.8695 S_F1=0.7353 S->n=14 n->S=34
+  ep=60/60 sup=0.0317 kd=0.0378 val_macro=0.8611 best=0.8712 S_F1=0.7399 S->n=13 n->S=34
+[DONE tu_soft_kd s2] 531.9s | Val=0.8712 S=0.7454 (Sm=0.7101 Lg=0.7820 S->n=13 n->S=33) | Test=0.8712 S=0.7454 (S->n=13 n->S=33)
+pool L seed 2: Val 0.8712 (best epoch 58), last 0.8611; peak RAM 1.91 GB (commit 5.27); GPU peak 1.98 GB
+09:39:23 pool L exit 0
+<All keys matched successfully>
+[teacher_cache] 6919 lab + 100000 unlab (tta=True) in 55.1s | unlab pred=[2312, 260, 3260, 5627, 2452, 494, 818, 75, 84702]
+ready in 56s, peak RAM 1.71 GB (commit 3.54)
+
+=== [tu_soft_kd] seed=0 frac=0.05 n_lab=6919 n_unlab=100000 params=130961 steps/ep=56 ===
+  ep=15/60 sup=0.0904 kd=0.1043 val_macro=0.8479 best=0.8614 S_F1=0.6645 S->n=12 n->S=61
+  ep=30/60 sup=0.0629 kd=0.0768 val_macro=0.8696 best=0.8711 S_F1=0.6829 S->n=17 n->S=47
+  ep=45/60 sup=0.0494 kd=0.0624 val_macro=0.8637 best=0.8730 S_F1=0.7216 S->n=16 n->S=34
+  ep=60/60 sup=0.0462 kd=0.0604 val_macro=0.8704 best=0.8738 S_F1=0.7041 S->n=18 n->S=41
+[DONE tu_soft_kd s0] 524.6s | Val=0.8738 S=0.7287 (Sm=0.6667 Lg=0.7967 S->n=17 n->S=34) | Test=0.8738 S=0.7287 (S->n=17 n->S=34)
+pool H seed 0: Val 0.8738 (best epoch 56), last 0.8704; peak RAM 2.01 GB (commit 5.50); GPU peak 1.99 GB
+<All keys matched successfully>
+[teacher_cache] 6919 lab + 100000 unlab (tta=True) in 54.7s | unlab pred=[2189, 355, 3192, 5477, 1788, 439, 838, 90, 85632]
+ready in 55s, peak RAM 2.43 GB (commit 5.52)
+
+=== [tu_soft_kd] seed=1 frac=0.05 n_lab=6919 n_unlab=100000 params=130961 steps/ep=56 ===
+  ep=15/60 sup=0.0845 kd=0.1114 val_macro=0.8250 best=0.8480 S_F1=0.6177 S->n=14 n->S=77
+  ep=30/60 sup=0.0560 kd=0.0782 val_macro=0.8472 best=0.8491 S_F1=0.6623 S->n=16 n->S=61
+  ep=45/60 sup=0.0464 kd=0.0638 val_macro=0.8503 best=0.8551 S_F1=0.6986 S->n=14 n->S=47
+  ep=60/60 sup=0.0397 kd=0.0566 val_macro=0.8477 best=0.8551 S_F1=0.6777 S->n=13 n->S=54
+[DONE tu_soft_kd s1] 526.3s | Val=0.8551 S=0.7333 (Sm=0.6351 Lg=0.8525 S->n=17 n->S=30) | Test=0.8551 S=0.7333 (S->n=17 n->S=30)
+pool H seed 1: Val 0.8551 (best epoch 37), last 0.8477; peak RAM 2.43 GB (commit 5.52); GPU peak 1.99 GB
+<All keys matched successfully>
+[teacher_cache] 6919 lab + 100000 unlab (tta=True) in 54.7s | unlab pred=[2390, 362, 3230, 5605, 1833, 504, 806, 72, 85198]
+ready in 55s, peak RAM 2.43 GB (commit 5.52)
+
+=== [tu_soft_kd] seed=2 frac=0.05 n_lab=6919 n_unlab=100000 params=130961 steps/ep=56 ===
+  ep=15/60 sup=0.0844 kd=0.1231 val_macro=0.8333 best=0.8686 S_F1=0.6393 S->n=4 n->S=92
+  ep=30/60 sup=0.0472 kd=0.0784 val_macro=0.8636 best=0.8686 S_F1=0.6990 S->n=13 n->S=46
+  ep=45/60 sup=0.0392 kd=0.0672 val_macro=0.8638 best=0.8701 S_F1=0.6915 S->n=13 n->S=54
+  ep=60/60 sup=0.0347 kd=0.0582 val_macro=0.8694 best=0.8727 S_F1=0.7214 S->n=14 n->S=43
+[DONE tu_soft_kd s2] 524.6s | Val=0.8727 S=0.7273 (Sm=0.6901 Lg=0.7669 S->n=15 n->S=37) | Test=0.8727 S=0.7273 (S->n=15 n->S=37)
+pool H seed 2: Val 0.8727 (best epoch 48), last 0.8694; peak RAM 2.43 GB (commit 5.52); GPU peak 1.99 GB
+10:08:33 pool H exit 0

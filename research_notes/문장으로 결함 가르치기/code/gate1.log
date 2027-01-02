@@ -1,0 +1,45 @@
+real         s0 mean7 71.1 defects6 66.4 [99.8, 54.5, 34.5, 57.2, 75.2, 94.8, 81.9] loss 0.001 89s
+real_cp      s0 mean7 75.6 defects6 71.7 [98.8, 63.0, 50.1, 62.4, 75.9, 90.1, 89.0] loss 0.038 170s
+real_syn     s0 mean7 85.1 defects6 83.6 [94.2, 83.0, 50.6, 88.4, 93.8, 97.4, 88.6] loss 0.245 249s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_real_hi  s0 mean7 74.1 defects6 69.8 [99.8, 68.4, 34.0, 66.0, 71.4, 94.3, 84.8] loss 0.001 328s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_real_lo  s0 mean7 74.7 defects6 70.6 [99.5, 71.4, 30.1, 69.1, 73.2, 93.5, 86.2] loss 0.005 408s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_cp_hi    s0 mean7 76.3 defects6 72.5 [98.7, 69.0, 48.1, 63.7, 71.1, 93.2, 90.0] loss 0.033 503s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_cp_lo    s0 mean7 77.8 defects6 74.4 [98.4, 73.4, 47.6, 69.8, 72.5, 91.6, 91.5] loss 0.053 596s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_syn_hi   s0 mean7 85.5 defects6 83.9 [94.6, 85.5, 48.5, 89.2, 93.1, 97.7, 89.6] loss 0.254 675s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_syn_lo   s0 mean7 85.7 defects6 84.4 [93.7, 86.0, 50.1, 87.6, 92.8, 97.7, 92.0] loss 0.265 756s
+real         s1 mean7 72.6 defects6 68.1 [99.4, 51.4, 44.5, 56.1, 83.4, 92.4, 81.0] loss 0.001 846s
+real_cp      s1 mean7 76.7 defects6 73.0 [99.0, 58.4, 51.4, 60.2, 86.8, 92.2, 88.9] loss 0.054 930s
+real_syn     s1 mean7 83.7 defects6 82.2 [93.0, 78.8, 53.1, 81.1, 94.9, 95.3, 89.9] loss 0.396 1009s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_real_hi  s1 mean7 72.8 defects6 68.4 [99.5, 55.1, 36.2, 64.2, 82.2, 92.2, 80.4] loss 0.001 1088s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_real_lo  s1 mean7 73.9 defects6 69.7 [99.3, 58.8, 29.0, 71.6, 84.4, 93.5, 81.0] loss 0.005 1167s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_cp_hi    s1 mean7 74.8 defects6 70.7 [99.3, 62.1, 39.5, 56.2, 83.8, 93.5, 89.0] loss 0.016 1248s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_cp_lo    s1 mean7 76.8 defects6 73.1 [99.2, 65.6, 41.6, 60.4, 87.8, 92.4, 90.6] loss 0.045 1334s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_syn_hi   s1 mean7 83.3 defects6 81.6 [93.6, 81.0, 51.1, 78.1, 94.5, 95.6, 89.5] loss 0.338 1414s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_syn_lo   s1 mean7 83.6 defects6 82.0 [93.0, 81.4, 50.5, 79.4, 94.6, 95.3, 91.0] loss 0.399 1494s
+real         s2 mean7 72.8 defects6 68.3 [99.7, 67.6, 37.4, 54.4, 71.0, 93.0, 86.5] loss 0.001 1584s
+real_cp      s2 mean7 75.5 defects6 71.6 [99.4, 71.4, 46.2, 51.1, 75.8, 93.5, 91.5] loss 0.022 1666s
+real_syn     s2 mean7 85.3 defects6 83.7 [94.5, 87.1, 57.1, 75.5, 93.4, 97.7, 91.5] loss 0.191 1746s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_real_hi  s2 mean7 74.0 defects6 69.8 [99.6, 72.8, 37.2, 58.6, 70.2, 93.7, 86.0] loss 0.001 1824s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_real_lo  s2 mean7 75.0 defects6 70.9 [99.6, 78.9, 38.6, 56.6, 72.9, 92.2, 86.4] loss 0.004 1906s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_cp_hi    s2 mean7 74.3 defects6 70.1 [99.5, 72.0, 41.0, 49.2, 75.6, 91.4, 91.1] loss 0.020 1992s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_cp_lo    s2 mean7 76.5 defects6 72.6 [99.4, 77.5, 44.2, 52.5, 76.2, 94.3, 91.1] loss 0.031 2077s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_syn_hi   s2 mean7 85.3 defects6 83.8 [94.8, 86.2, 56.4, 80.2, 92.8, 96.6, 90.4] loss 0.180 2155s
+  missing ['fc.weight', 'fc.bias'] unexpected []
+ssl_syn_lo   s2 mean7 84.8 defects6 83.3 [94.2, 86.0, 55.0, 80.6, 92.6, 95.3, 90.1] loss 0.185 2233s

@@ -1,0 +1,121 @@
+{
+  "empty_n": 5000,
+  "empty_total": 58328,
+  "models": {
+    "nossl": {
+      "seed0": {
+        "b0_pct": 0.0,
+        "pred_counts": {
+          "none": 5000
+        }
+      },
+      "seed1": {
+        "b0_pct": 0.0,
+        "pred_counts": {
+          "none": 5000
+        }
+      },
+      "seed2": {
+        "b0_pct": 3.08,
+        "pred_counts": {
+          "Scratch": 154,
+          "none": 4846
+        }
+      },
+      "mean_b0_pct": 1.027
+    },
+    "simclr": {
+      "seed0": {
+        "b0_pct": 20.32,
+        "pred_counts": {
+          "Scratch": 1016,
+          "none": 3984
+        }
+      },
+      "seed1": {
+        "b0_pct": 22.18,
+        "pred_counts": {
+          "Scratch": 1109,
+          "none": 3891
+        }
+      },
+      "seed2": {
+        "b0_pct": 6.02,
+        "pred_counts": {
+          "Scratch": 301,
+          "none": 4699
+        }
+      },
+      "mean_b0_pct": 16.173
+    },
+    "symtwin": {
+      "seed0": {
+        "b0_pct": 0.0,
+        "pred_counts": {
+          "none": 5000
+        }
+      },
+      "seed1": {
+        "b0_pct": 20.54,
+        "pred_counts": {
+          "Scratch": 1027,
+          "none": 3973
+        }
+      },
+      "seed2": {
+        "b0_pct": 0.0,
+        "pred_counts": {
+          "none": 5000
+        }
+      },
+      "mean_b0_pct": 6.847
+    },
+    "imagenet": {
+      "seed0": {
+        "b0_pct": 5.64,
+        "pred_counts": {
+          "Scratch": 282,
+          "none": 4718
+        }
+      },
+      "seed1": {
+        "b0_pct": 100.0,
+        "pred_counts": {
+          "Edge-Loc": 4509,
+          "Scratch": 491
+        }
+      },
+      "seed2": {
+        "b0_pct": 10.02,
+        "pred_counts": {
+          "Edge-Ring": 18,
+          "Scratch": 483,
+          "none": 4499
+        }
+      },
+      "mean_b0_pct": 38.553
+    },
+    "k4": {
+      "seed0": {
+        "b0_pct": 0.0,
+        "pred_counts": {
+          "none": 5000
+        }
+      },
+      "seed1": {
+        "b0_pct": 31.5,
+        "pred_counts": {
+          "Scratch": 1575,
+          "none": 3425
+        }
+      },
+      "seed2": {
+        "b0_pct": 0.0,
+        "pred_counts": {
+          "none": 5000
+        }
+      },
+      "mean_b0_pct": 10.5
+    }
+  }
+}

@@ -1,0 +1,7 @@
+import numpy as np
+Z=[np.load(f"k6f_{i}.npz") for i in (0,1)]; R=np.concatenate([z["R"] for z in Z]); Q=np.concatenate([z["Q"] for z in Z]); rng=np.random.default_rng(0); pr=Q[:,1:4]; Q=Q[:,4:]
+def est(Q): c=Q.sum(0); L=[np.log((c[i]/c[i+1])/(c[i+2]/c[i+3])) for i in (0,4,8,12)]; f=L[3]/L[2]; return *np.exp(L),f,L[1]/(f*L[0])
+print("fresh lots tested %d, split %.1f%% (p<=.01); scored %d lots, %d products; new failures at signature dies %.0f"%(len(R),100*(R[:,3]<=.01).mean(),len(Q),len(np.unique(pr,axis=0)),Q[:,4].sum()+Q[:,6].sum())); e=est(Q); bs=np.array([est(Q[rng.integers(0,len(Q),len(Q))]) for _ in range(4000)]); ci=np.nanquantile(bs,[.025,.975],0)
+for i,n in enumerate(("R1 first step, bad side / good side","R2 new failures among living dies, bad / good","C1 always-weak dies / rest, first step","C2 always-weak dies / rest, new failures","f","q")): print("   %-46s %.3f   (95%% %.3f to %.3f)"%(n,e[i],*ci[:,i]))
+u,g=np.unique(pr,axis=0,return_inverse=True); g=g.reshape(-1); [print("     product %s: %d lots, R1 %.2f R2 %.2f, new failures at signature %d"%(u[k].astype(int).tolist(),(g==k).sum(),*est(Q[g==k])[:2],Q[g==k][:,4].sum()+Q[g==k][:,6].sum())) for k in np.argsort(-np.bincount(g))[:12]]
+bp=np.array([est(np.concatenate([Q[g==k] for k in rng.integers(0,len(u),len(u))]))[5] for _ in range(2000)]); print("   q when whole products are redrawn: %.2f to %.2f"%tuple(np.nanquantile(bp,[.025,.975]))); print("VERDICT","CONFIRMED (not in the wafer)" if ci[1,5]<.5 else "REVERSED (in the wafer)" if ci[0,5]>0 and e[5]>=.5 else "not confirmed")

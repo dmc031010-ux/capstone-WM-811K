@@ -1,0 +1,9 @@
+train lots 900 products 70 | test lots 250 products 32 [1s]
+fold step 1 loss 0.961 [4s]
+fold step 21 loss 0.878 [16s]
+fold step 175 loss 0.356 [122s]
+fold step 350 loss 0.257 [260s]
+fold step 525 loss 0.229 [390s]
+fold step 700 loss 0.240 [500s]
+RESULT fold seed 0 fold 0 steps 700 params 52442 found% 27.9 56.6 70.8 88.2 97.8 mean 68.3 [579s]
+peak 1.70 GB

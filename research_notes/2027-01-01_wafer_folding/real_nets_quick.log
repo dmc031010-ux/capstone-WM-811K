@@ -1,0 +1,10 @@
+F:\umm_export\capstone-WM-811K\research_notes\2027-01-01_wafer_folding\real_nets.py:34: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  nets[a, s].load_state_dict(torch.load(f, map_location=DEV))
+fold 0: products 2, wafers + 241 / - 800
+RESULT fail rate            AUC inside product 0.937   found at 1% false alarms 2.9%
+RESULT autocorrelation      AUC inside product 0.928   found at 1% false alarms 40.7%
+RESULT Fourier              AUC inside product 0.924   found at 1% false alarms 39.4%
+RESULT epoch folding chi2   AUC inside product 0.945   found at 1% false alarms 40.7%
+RESULT fold, whole wafer    AUC inside product 0.926   found at 1% false alarms 63.1%
+RESULT net gap s0           AUC inside product 0.942   found at 1% false alarms 29.9%
+RESULT net fold s0          AUC inside product 0.935   found at 1% false alarms 52.7%

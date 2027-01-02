@@ -1,0 +1,19 @@
+start 09:37:14 free 5439 MB
+weak lots 50, repeat-free lots of the same products 153
+wafers + 398 / - 1157 [14s]
+B2  lattice named from one wafer, confirmed by the other half of the lot (%)      direction 0   direction 1
+  fold, whole wafer            81.9     94.2
+  fold, four quadrants         73.3     88.7
+  random cell                   0.0      1.0
+  cell s99                     81.0     90.1
+B3  weak repeats found at 1 % false alarms (%), and AUC against wafers of the same product with a similar fail rate
+  autocorrelation              42.9     72.0     AUC 0.675 0.804
+  Fourier                      41.9     82.3     AUC 0.787 0.841
+  epoch folding chi2           57.1     91.1     AUC 0.942 0.837
+  fold, whole wafer            61.9     90.4     AUC 0.888 0.872
+  fail rate                    10.5     19.8     AUC 0.737 0.751
+  known tools + trees s99      59.0     91.1     AUC 0.892 0.853
+  gap s99                      20.0      6.8     AUC 0.764 0.563
+  cell s99                     62.9     87.0     AUC 0.892 0.754
+done [14s]
+exit 0 09:37:35

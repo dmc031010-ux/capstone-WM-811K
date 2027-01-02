@@ -1,0 +1,50 @@
+{
+  "mode": "b0_base",
+  "seed": 2,
+  "frac": 0.05,
+  "epochs": 60,
+  "params": 130961,
+  "elapsed_sec": 125.71499633789062,
+  "best_ep": 59,
+  "best_gamma": 0.0,
+  "best_val": {
+    "val_macro_f1": 0.863957358026841,
+    "val_scratch_f1": 0.7101449275362319,
+    "val_s_to_none": 15,
+    "val_none_to_s": 40,
+    "val_any_fp": 191,
+    "val_any_fn": 146,
+    "empty_b0_fp_rate": 0.9950000047683716,
+    "per_class_f1": {
+      "Center": 0.905829596412556,
+      "Donut": 0.8305084745762712,
+      "Edge-Loc": 0.828169014084507,
+      "Edge-Ring": 0.9802083333333333,
+      "Loc": 0.7633136094674556,
+      "Random": 0.88,
+      "Scratch": 0.7101449275362319,
+      "Near-full": 0.8888888888888888,
+      "none": 0.9885533779423253
+    }
+  },
+  "final_val": {
+    "val_macro_f1": 0.8515330974557233,
+    "val_scratch_f1": 0.6642857142857143,
+    "val_s_to_none": 14,
+    "val_none_to_s": 49,
+    "val_any_fp": 272,
+    "val_any_fn": 109,
+    "empty_b0_fp_rate": 0.9950000047683716,
+    "per_class_f1": {
+      "Center": 0.895947426067908,
+      "Donut": 0.8,
+      "Edge-Loc": 0.8107109879963066,
+      "Edge-Ring": 0.9808190772420944,
+      "Loc": 0.7675675675675676,
+      "Random": 0.8685714285714285,
+      "Scratch": 0.6642857142857143,
+      "Near-full": 0.8888888888888888,
+      "none": 0.9870067864816015
+    }
+  }
+}

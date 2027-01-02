@@ -1,0 +1,27 @@
+[    1s 0.60GB] maps loaded, commit 0.86 GB
+[    7s 1.12GB] features 0 / 48410 commit 1.43 GB
+[   35s 1.13GB] features 5000 / 48410 commit 1.44 GB
+[   63s 1.13GB] features 10000 / 48410 commit 1.44 GB
+[   89s 1.13GB] features 15000 / 48410 commit 1.44 GB
+[  114s 1.13GB] features 20000 / 48410 commit 1.44 GB
+[  140s 1.13GB] features 25000 / 48410 commit 1.44 GB
+[  166s 1.13GB] features 30000 / 48410 commit 1.44 GB
+[  194s 1.13GB] features 35000 / 48410 commit 1.44 GB
+[  220s 1.13GB] features 40000 / 48410 commit 1.44 GB
+[  246s 1.13GB] features 45000 / 48410 commit 1.44 GB
+[  258s 1.13GB] saved, commit 1.44 GB
+[    1s 0.60GB] feature sizes {'objects': 34, 'paths': 8, 'angles': 176, 'radius': 12, 'texture3x3': 102, 'L0': 9, 'F0': 724, 'L1': 9, 'F1': 724} | wafers 48410 | per class [3099, 401, 3744, 6987, 2590, 624, 858, 107, 30000] | none weight 3.55
+                        Macro  vs P      Center     Donut  Edge-Loc Edge-Ring       Loc    Random   Scratch Near-full      none
+network itself          87.00              93.0      85.2      82.0      97.2      76.0      85.8      76.3      88.6      98.9   [1s]
+L                       84.01              90.7      80.3      81.0      96.4      74.5      78.1      72.5      83.8      98.9   [12s]
+P                       89.10  +0.00       93.4      86.3      83.0      97.9      78.1      90.2      78.7      95.4      98.9   [40s]
+P+N (second network)    89.65  +0.55       94.1      87.3      84.2      98.0      77.6      90.9      80.0      95.9      99.0   [82s]
+P+objects               89.03  -0.08       93.9      86.3      83.7      98.0      78.3      89.4      79.3      93.3      99.0   [109s]
+P+paths                 89.30  +0.19       93.6      86.8      83.3      97.9      77.1      90.9      79.8      95.4      98.9   [131s]
+P+angles                89.47  +0.36       93.6      87.8      83.3      97.9      78.4      90.8      79.1      95.4      98.9   [157s]
+P+radius                89.28  +0.18       93.9      86.6      83.2      97.7      78.1      90.1      79.7      95.4      98.9   [388s]
+P+texture3x3            89.57  +0.47       93.8      86.8      84.2      97.9      78.8      90.1      80.5      94.9      99.0   [413s]
+P+all five              90.10  +0.99       94.4      88.3      84.9      98.0      79.7      90.1      81.9      94.5      99.0   [442s]
+all five, no network    86.88  -2.23       92.4      83.0      82.9      97.6      76.2      85.6      73.5      91.8      98.9   [457s]
+[  457s 1.14GB] done, commit 1.44 GB
+exit 0

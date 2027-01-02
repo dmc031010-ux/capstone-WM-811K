@@ -1,0 +1,14 @@
+hidden [4000  800  800  800  800  383  800]
+seed 0 fields 13s {'dropped_pct': [17.95, 23.27, 13.28, 4.78, 0.02, 0.0], 'median_scale': [0.92, 0.77, 0.61, 0.46, 0.31, 0.27], 'median_full_nats': [18.87, 21.51, 37.89, 68.57, 141.93, 184.44]}
+hand   s0 mean7 80.9 defects6 79.1 {'none': 91.6, 'Scratch': 90.9, 'Loc': 49.9, 'Edge-Loc': 76.1, 'Center': 84.4, 'Donut': 93.5, 'Edge-Ring': 79.8} loss 0.341 96s
+llm    s0 mean7 83.1 defects6 81.9 {'none': 90.9, 'Scratch': 85.1, 'Loc': 51.1, 'Edge-Loc': 85.8, 'Center': 94.6, 'Donut': 91.4, 'Edge-Ring': 83.1} loss 0.350 173s
+limit  s0 mean7 79.8 defects6 79.5 {'none': 81.8, 'Scratch': 77.6, 'Loc': 53.8, 'Edge-Loc': 77.9, 'Center': 93.2, 'Donut': 89.8, 'Edge-Ring': 84.8} loss 0.562 251s
+seed 1 fields 262s {'dropped_pct': [20.2, 30.48, 21.2, 5.67, 0.5, 0.13], 'median_scale': [0.92, 0.83, 0.69, 0.47, 0.35, 0.36], 'median_full_nats': [18.44, 17.37, 26.08, 65.38, 121.34, 115.55]}
+hand   s1 mean7 79.5 defects6 77.7 {'none': 90.6, 'Scratch': 90.4, 'Loc': 49.0, 'Edge-Loc': 75.4, 'Center': 82.4, 'Donut': 85.4, 'Edge-Ring': 83.5} loss 0.349 345s
+llm    s1 mean7 82.7 defects6 81.5 {'none': 90.0, 'Scratch': 83.8, 'Loc': 49.1, 'Edge-Loc': 78.8, 'Center': 93.4, 'Donut': 95.8, 'Edge-Ring': 88.0} loss 0.364 422s
+limit  s1 mean7 80.3 defects6 80.2 {'none': 80.8, 'Scratch': 81.1, 'Loc': 56.8, 'Edge-Loc': 73.4, 'Center': 93.5, 'Donut': 90.6, 'Edge-Ring': 86.1} loss 0.683 499s
+seed 2 fields 511s {'dropped_pct': [22.87, 19.52, 12.48, 2.93, 0.03, 0.0], 'median_scale': [0.95, 0.77, 0.57, 0.42, 0.31, 0.29], 'median_full_nats': [17.23, 23.39, 42.38, 83.57, 145.32, 165.54]}
+hand   s2 mean7 80.9 defects6 79.1 {'none': 91.9, 'Scratch': 90.4, 'Loc': 50.0, 'Edge-Loc': 80.8, 'Center': 84.0, 'Donut': 89.0, 'Edge-Ring': 80.5} loss 0.286 594s
+llm    s2 mean7 83.4 defects6 82.3 {'none': 90.0, 'Scratch': 85.8, 'Loc': 46.4, 'Edge-Loc': 85.9, 'Center': 93.8, 'Donut': 94.0, 'Edge-Ring': 88.2} loss 0.346 671s
+limit  s2 mean7 82.2 defects6 82.5 {'none': 80.4, 'Scratch': 83.2, 'Loc': 53.2, 'Edge-Loc': 86.0, 'Center': 91.6, 'Donut': 95.0, 'Edge-Ring': 86.0} loss 0.655 748s
+peak GPU GB 2.027053056

@@ -1,0 +1,9 @@
+train lots 900 products 70 | test lots 250 products 32 [1s]
+gap step 1 loss 0.750 [3s]
+gap step 21 loss 0.729 [9s]
+gap step 175 loss 0.590 [54s]
+gap step 350 loss 0.459 [104s]
+gap step 525 loss 0.365 [160s]
+gap step 700 loss 0.353 [225s]
+RESULT gap seed 0 fold 0 steps 700 params 51553 found% 14.8 37.9 51.9 74.0 85.4 mean 52.8 [246s]
+peak 1.54 GB

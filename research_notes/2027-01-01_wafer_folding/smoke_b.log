@@ -1,0 +1,19 @@
+s99_f0_60: train lots 400 products 29 | test lots 60 products 13 [0s]
+step 7 cell 0.654 [3s]
+step 14 cell 0.609 [4s]
+step 21 cell 0.570 [5s]
+step 28 cell 0.586 [6s]
+step 35 cell 0.572 [7s]
+step 42 cell 0.535 [8s]
+step 49 cell 0.527 [9s]
+step 56 cell 0.548 [10s]
+trees fitted on 6400 maps [30s]
+planted repeats, 480 wafers, found % at 1 % false alarms, by kill probability
+RESULT autocorrelation          1.7    7.3   21.2   44.6   65.6  mean 28.1
+RESULT Fourier                  2.7   12.7   28.5   49.8   68.8  mean 32.5
+RESULT epoch folding chi2       9.4   33.5   49.2   69.6   86.5  mean 49.6
+RESULT fold, whole wafer        9.2   29.6   40.8   62.5   80.6  mean 44.5
+RESULT fail rate                0.0    0.6    0.4    0.6    3.3  mean 1.0
+RESULT known tools + trees     14.6   36.7   51.2   73.3   87.5  mean 52.7
+RESULT cell                     5.8   25.8   38.8   62.5   80.0  mean 42.6
+done s99_f0_60 [44s] params {'cell': 50331} peak commit 1.63 GB

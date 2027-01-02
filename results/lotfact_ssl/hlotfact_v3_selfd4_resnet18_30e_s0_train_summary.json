@@ -1,0 +1,48 @@
+{
+  "tag": "hlotfact_v3_selfd4_resnet18_30e_s0",
+  "arch": "resnet18",
+  "seed": 0,
+  "prefix": "hlotfact_v3_200k_s0",
+  "N": 200000,
+  "epochs": 30,
+  "batch_size": 256,
+  "w_self": 0.25,
+  "amp_dtype": "bf16",
+  "channels_last": true,
+  "save_epochs": [
+    10,
+    20,
+    30
+  ],
+  "ckpt_path": "F:\\umm_export\\umm_models\\wafer_cache\\lotfact_ssl\\hlotfact_v3_selfd4_resnet18_30e_s0_e30.pt",
+  "elapsed_sec": 2330.1,
+  "peak_ram_gb": 2.707,
+  "final_ep": {
+    "ep": 30,
+    "sec": 76.9,
+    "lr": 5e-05,
+    "loss": 2.3292,
+    "l_plot": 0.2651,
+    "l_dlot": 0.1455,
+    "l_spor_lot": 0.1831,
+    "l_exc_prod": 0.1022,
+    "l_glob": 0.621,
+    "l_self": 1.1241,
+    "cos_pos_self": 0.9867,
+    "z_std": 1.0978
+  },
+  "ep2": {
+    "ep": 2,
+    "sec": 77.0,
+    "lr": 0.0007,
+    "loss": 3.3217,
+    "l_plot": 0.2773,
+    "l_dlot": 0.1554,
+    "l_spor_lot": 0.3809,
+    "l_exc_prod": 0.2728,
+    "l_glob": 0.8468,
+    "l_self": 1.3767,
+    "cos_pos_self": 0.9682,
+    "z_std": 0.6432
+  }
+}

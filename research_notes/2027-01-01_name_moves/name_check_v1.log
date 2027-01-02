@@ -1,0 +1,20 @@
+loaded 3s
+share of wafers given each name, mean of 3 seeds (%)
+                   Center     Donut  Edge-Loc Edge-Ring       Loc    Random   Scratch Near-full      none
+     Donut real       1.3      82.8       0.7       0.5       9.2       1.7       2.4       0.0       1.4
+     Donut copy       3.1      66.2       0.9       0.1      25.2       2.5       0.6       0.1       1.3
+     Donut move       7.2      70.4       0.0       0.0      10.1       0.4       7.6       0.0       4.4
+           move/real = 0.85 pass  per seed 0.68 0.75 0.68
+    Random real       1.3       1.2       5.4       0.9       4.3      83.9       0.2       0.8       2.1
+    Random copy       0.7       0.0       0.5       0.0       0.0      98.4       0.0       0.1       0.2
+    Random move       1.3       0.0       4.4       4.2       0.4      81.1       0.0       0.1       8.6
+           move/real = 0.97 pass  per seed 0.79 0.80 0.84
+   Scratch real       0.1       0.1       1.5       0.6       3.0       0.1      83.0       0.0      11.6
+   Scratch copy       0.6       1.0       4.5       0.1      14.4       0.2      34.5       0.0      44.8
+   Scratch move       0.6       0.0       0.1       0.1       6.3       0.2      55.0       0.0      37.8
+           move/real = 0.66 FAIL  per seed 0.54 0.57 0.54
+ Near-full real       0.9       0.0       4.4       0.0       0.6       9.4       0.0      84.7       0.0
+ Near-full copy       0.0       0.0       0.0       0.1       0.0       0.0       0.0      99.9       0.0
+ Near-full move       0.0       0.0       0.2       0.6       0.0      17.5       0.0      81.6       0.0
+           move/real = 0.96 pass  per seed 0.71 0.85 0.89
+GATE FAIL | 16s, peak working set 2.02 GB, peak commit 9.78 GB

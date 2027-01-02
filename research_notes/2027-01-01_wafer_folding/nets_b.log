@@ -1,0 +1,122 @@
+s0_f0_4000: train lots 1500 products 127 | test lots 400 products 58 [2s]
+step 500 gap 0.490 cell 0.322 [33s]
+step 1000 gap 0.437 cell 0.323 [62s]
+step 1500 gap 0.407 cell 0.309 [90s]
+step 2000 gap 0.386 cell 0.303 [118s]
+step 2500 gap 0.333 cell 0.249 [147s]
+step 3000 gap 0.342 cell 0.264 [176s]
+step 3500 gap 0.366 cell 0.282 [205s]
+step 4000 gap 0.349 cell 0.267 [233s]
+trees fitted on 12248 maps [249s]
+planted repeats, 3200 wafers, found % at 1 % false alarms, by kill probability
+RESULT autocorrelation          3.7   22.3   39.8   64.5   83.5  mean 42.8
+RESULT Fourier                 10.3   32.7   46.1   64.4   79.9  mean 46.7
+RESULT epoch folding chi2      25.3   55.0   69.3   83.8   93.2  mean 65.3
+RESULT fold, whole wafer       20.2   47.0   62.8   79.2   91.2  mean 60.1
+RESULT fail rate                0.2    0.2    0.3    0.5    3.8  mean 1.0
+RESULT known tools + trees     29.8   59.2   73.3   86.1   94.5  mean 68.6
+RESULT gap                     18.8   43.9   59.1   76.5   90.2  mean 57.7
+RESULT cell                    33.7   63.3   75.8   88.4   95.5  mean 71.3
+done s0_f0_4000 [296s] params {'gap': 51553, 'cell': 50331} peak commit 5.89 GB, GPU 1.11 GB
+s0_f1_4000: train lots 1500 products 114 | test lots 400 products 77 [1s]
+step 500 gap 0.537 cell 0.237 [37s]
+step 1000 gap 0.360 cell 0.229 [69s]
+step 1500 gap 0.305 cell 0.202 [103s]
+step 2000 gap 0.321 cell 0.201 [137s]
+step 2500 gap 0.311 cell 0.216 [170s]
+step 3000 gap 0.304 cell 0.219 [204s]
+step 3500 gap 0.284 cell 0.195 [238s]
+step 4000 gap 0.285 cell 0.187 [271s]
+trees fitted on 12304 maps [289s]
+planted repeats, 3200 wafers, found % at 1 % false alarms, by kill probability
+RESULT autocorrelation          3.2   16.6   34.1   57.2   76.8  mean 37.6
+RESULT Fourier                  7.6   25.3   39.6   59.8   73.3  mean 41.1
+RESULT epoch folding chi2      19.8   45.4   62.4   79.9   89.7  mean 59.5
+RESULT fold, whole wafer       15.4   36.7   53.6   73.0   85.3  mean 52.8
+RESULT fail rate                0.1    0.1    0.3    0.8    3.7  mean 1.0
+RESULT known tools + trees     23.8   48.9   65.4   81.5   91.0  mean 62.1
+RESULT gap                     14.1   36.3   51.4   70.7   84.9  mean 51.5
+RESULT cell                    26.0   50.9   67.6   83.3   92.4  mean 64.0
+done s0_f1_4000 [331s] params {'gap': 51553, 'cell': 50331} peak commit 5.30 GB, GPU 1.11 GB
+SEED0_DONE 10:31:53
+s1_f0_4000: train lots 1500 products 128 | test lots 400 products 58 [2s]
+step 500 gap 0.547 cell 0.264 [32s]
+step 1000 gap 0.526 cell 0.342 [62s]
+step 1500 gap 0.405 cell 0.319 [90s]
+step 2000 gap 0.379 cell 0.277 [119s]
+step 2500 gap 0.368 cell 0.276 [148s]
+step 3000 gap 0.362 cell 0.283 [177s]
+step 3500 gap 0.346 cell 0.269 [206s]
+step 4000 gap 0.377 cell 0.296 [235s]
+trees fitted on 12272 maps [251s]
+planted repeats, 3200 wafers, found % at 1 % false alarms, by kill probability
+RESULT autocorrelation          3.7   22.3   39.8   64.5   83.5  mean 42.8
+RESULT Fourier                 10.3   32.7   46.1   64.4   79.9  mean 46.7
+RESULT epoch folding chi2      25.3   55.0   69.3   83.8   93.2  mean 65.3
+RESULT fold, whole wafer       20.2   47.0   62.8   79.2   91.2  mean 60.1
+RESULT fail rate                0.2    0.2    0.3    0.5    3.8  mean 1.0
+RESULT known tools + trees     29.5   59.2   72.9   85.9   94.6  mean 68.4
+RESULT gap                     17.6   42.9   58.7   75.8   89.8  mean 57.0
+RESULT cell                    33.7   63.3   75.2   88.2   95.3  mean 71.1
+done s1_f0_4000 [298s] params {'gap': 51553, 'cell': 50331} peak commit 5.50 GB, GPU 1.11 GB
+s1_f1_4000: train lots 1500 products 114 | test lots 400 products 77 [1s]
+step 500 gap 0.453 cell 0.222 [36s]
+step 1000 gap 0.334 cell 0.224 [69s]
+step 1500 gap 0.383 cell 0.250 [102s]
+step 2000 gap 0.344 cell 0.186 [135s]
+step 2500 gap 0.285 cell 0.203 [168s]
+step 3000 gap 0.295 cell 0.212 [201s]
+step 3500 gap 0.314 cell 0.247 [234s]
+step 4000 gap 0.311 cell 0.218 [266s]
+trees fitted on 12240 maps [284s]
+planted repeats, 3200 wafers, found % at 1 % false alarms, by kill probability
+RESULT autocorrelation          3.2   16.6   34.1   57.2   76.8  mean 37.6
+RESULT Fourier                  7.6   25.3   39.6   59.8   73.3  mean 41.1
+RESULT epoch folding chi2      19.8   45.4   62.4   79.9   89.7  mean 59.5
+RESULT fold, whole wafer       15.4   36.7   53.6   73.0   85.3  mean 52.8
+RESULT fail rate                0.1    0.1    0.3    0.8    3.7  mean 1.0
+RESULT known tools + trees     23.7   49.1   65.4   82.0   91.2  mean 62.3
+RESULT gap                     13.3   35.3   51.9   71.0   85.0  mean 51.3
+RESULT cell                    25.5   51.4   67.5   83.9   92.6  mean 64.2
+done s1_f1_4000 [327s] params {'gap': 51553, 'cell': 50331} peak commit 5.75 GB, GPU 1.11 GB
+s2_f0_4000: train lots 1500 products 130 | test lots 400 products 58 [2s]
+step 500 gap 0.585 cell 0.292 [32s]
+step 1000 gap 0.435 cell 0.293 [60s]
+step 1500 gap 0.355 cell 0.275 [89s]
+step 2000 gap 0.392 cell 0.300 [116s]
+step 2500 gap 0.354 cell 0.250 [145s]
+step 3000 gap 0.348 cell 0.255 [173s]
+step 3500 gap 0.377 cell 0.283 [201s]
+step 4000 gap 0.369 cell 0.267 [229s]
+trees fitted on 12256 maps [244s]
+planted repeats, 3200 wafers, found % at 1 % false alarms, by kill probability
+RESULT autocorrelation          3.7   22.3   39.8   64.5   83.5  mean 42.8
+RESULT Fourier                 10.3   32.7   46.1   64.4   79.9  mean 46.7
+RESULT epoch folding chi2      25.3   55.0   69.3   83.8   93.2  mean 65.3
+RESULT fold, whole wafer       20.2   47.0   62.8   79.2   91.2  mean 60.1
+RESULT fail rate                0.2    0.2    0.3    0.5    3.8  mean 1.0
+RESULT known tools + trees     30.3   59.7   73.0   86.2   94.7  mean 68.8
+RESULT gap                     17.3   42.3   58.4   76.1   90.2  mean 56.9
+RESULT cell                    33.8   63.1   75.5   88.3   95.5  mean 71.2
+done s2_f0_4000 [309s] params {'gap': 51553, 'cell': 50331} peak commit 6.27 GB, GPU 1.11 GB
+s2_f1_4000: train lots 1500 products 114 | test lots 400 products 77 [1s]
+step 500 gap 0.564 cell 0.281 [37s]
+step 1000 gap 0.402 cell 0.228 [74s]
+step 1500 gap 0.371 cell 0.256 [108s]
+step 2000 gap 0.387 cell 0.257 [141s]
+step 2500 gap 0.307 cell 0.204 [174s]
+step 3000 gap 0.341 cell 0.233 [207s]
+step 3500 gap 0.318 cell 0.223 [241s]
+step 4000 gap 0.297 cell 0.207 [275s]
+trees fitted on 12328 maps [293s]
+planted repeats, 3200 wafers, found % at 1 % false alarms, by kill probability
+RESULT autocorrelation          3.2   16.6   34.1   57.2   76.8  mean 37.6
+RESULT Fourier                  7.6   25.3   39.6   59.8   73.3  mean 41.1
+RESULT epoch folding chi2      19.8   45.4   62.4   79.9   89.7  mean 59.5
+RESULT fold, whole wafer       15.4   36.7   53.6   73.0   85.3  mean 52.8
+RESULT fail rate                0.1    0.1    0.3    0.8    3.7  mean 1.0
+RESULT known tools + trees     23.2   48.4   65.3   82.3   91.2  mean 62.1
+RESULT gap                     13.3   34.5   50.7   70.5   85.1  mean 50.8
+RESULT cell                    26.2   52.1   68.5   84.1   92.5  mean 64.7
+done s2_f1_4000 [336s] params {'gap': 51553, 'cell': 50331} peak commit 7.41 GB, GPU 1.11 GB
+TRAINING_DONE 10:53:54

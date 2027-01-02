@@ -1,0 +1,53 @@
+{
+  "tag": "lotfact_v2_LF0_resnet18_30e_s0",
+  "arch": "resnet18",
+  "seed": 0,
+  "prefix": "lotfact_v2_LF0_100k_s0",
+  "epochs": 30,
+  "batch_size": 256,
+  "amp_dtype": "bf16",
+  "channels_last": true,
+  "save_epochs": [
+    20,
+    30
+  ],
+  "ckpt_path": "F:\\umm_export\\umm_models\\wafer_cache\\lotfact_ssl\\lotfact_v2_LF0_resnet18_30e_s0_e30.pt",
+  "elapsed_sec": 1732.3,
+  "peak_ram_gb": 2.51,
+  "final_ep": {
+    "ep": 30,
+    "sec": 56.6,
+    "lr": 5e-05,
+    "loss": 2.6995,
+    "l_twin": 1.6521,
+    "l_self": 1.1248,
+    "l_sib_pos": 1.0544,
+    "l_div": 0.0,
+    "l_var": 0.0002,
+    "l_sys": 0.3402,
+    "l_spor": 0.0148,
+    "l_glob": 0.3446,
+    "cos_pos_self": 0.9995,
+    "cos_pos_sib": 0.987,
+    "cos_div_neg": -0.0359,
+    "z_std": 1.1116
+  },
+  "ep2": {
+    "ep": 2,
+    "sec": 57.0,
+    "lr": 0.0007,
+    "loss": 3.7267,
+    "l_twin": 2.3323,
+    "l_self": 1.4518,
+    "l_sib_pos": 1.6528,
+    "l_div": 0.0028,
+    "l_var": 0.4845,
+    "l_sys": 0.3638,
+    "l_spor": 0.1971,
+    "l_glob": 0.3712,
+    "cos_pos_self": 0.9629,
+    "cos_pos_sib": 0.9206,
+    "cos_div_neg": -0.0638,
+    "z_std": 0.5108
+  }
+}

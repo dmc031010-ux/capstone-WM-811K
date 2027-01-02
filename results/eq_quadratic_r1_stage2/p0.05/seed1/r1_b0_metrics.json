@@ -1,0 +1,55 @@
+{
+  "mode": "r1_b0",
+  "seed": 1,
+  "frac": 0.05,
+  "epochs": 60,
+  "params": 130961,
+  "enc_ckpt": "F:\\umm_export\\umm_models\\wafer_cache\\ver3\\runs\\wmr131k_rzp\\p0.05\\seed1\\diegrid_similar_die_wmr131k_rzp_e50.pt",
+  "elapsed_sec": 180.8,
+  "best_ep": 43,
+  "best_gamma": 0.0,
+  "last_gamma": 0.0,
+  "n_empty_eval": 1000,
+  "best_val": {
+    "macro_f1": 0.8612723760933432,
+    "macro_f1_8cls": 0.8640927134275916,
+    "scratch_f1": 0.7025089605734767,
+    "s_to_none": 16,
+    "none_to_s": 40,
+    "any_fp": 183,
+    "any_fn": 151,
+    "per_class_f1": {
+      "Center": 0.9097222222222222,
+      "Donut": 0.8620689655172413,
+      "Edge-Loc": 0.8086785009861933,
+      "Edge-Ring": 0.9711392405063292,
+      "Loc": 0.7587209302325582,
+      "Random": 0.9112426035502958,
+      "Scratch": 0.7025089605734767,
+      "Near-full": 0.8387096774193549,
+      "none": 0.9886602838324167
+    },
+    "empty_b0_fp_rate": 0.0
+  },
+  "last_val": {
+    "macro_f1": 0.855778258755156,
+    "macro_f1_8cls": 0.8579118314221311,
+    "scratch_f1": 0.7112676056338029,
+    "s_to_none": 14,
+    "none_to_s": 42,
+    "any_fp": 211,
+    "any_fn": 136,
+    "per_class_f1": {
+      "Center": 0.9049255441008018,
+      "Donut": 0.8455284552845529,
+      "Edge-Loc": 0.797373358348968,
+      "Edge-Ring": 0.969913309535951,
+      "Loc": 0.7359050445103857,
+      "Random": 0.9101796407185628,
+      "Scratch": 0.7112676056338029,
+      "Near-full": 0.8387096774193549,
+      "none": 0.9882016932440243
+    },
+    "empty_b0_fp_rate": 0.035
+  }
+}

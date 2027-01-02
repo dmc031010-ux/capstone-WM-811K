@@ -1,0 +1,88 @@
+s0_f0_4000: train lots 1500 products 127 | test lots 400 products 58 [3s]
+step 500 gap 0.483 lag 0.396 fold 0.285 [53s]
+step 1000 gap 0.420 lag 0.343 fold 0.244 [96s]
+step 1500 gap 0.349 lag 0.317 fold 0.247 [139s]
+step 2000 gap 0.363 lag 0.307 fold 0.247 [183s]
+step 2500 gap 0.271 lag 0.246 fold 0.184 [226s]
+step 3000 gap 0.291 lag 0.287 fold 0.216 [269s]
+step 3500 gap 0.272 lag 0.258 fold 0.200 [316s]
+step 4000 gap 0.288 lag 0.260 fold 0.196 [356s]
+planted repeats, 3200 wafers, found % at 1 % false alarms
+RESULT autocorrelation          2.8   20.7   42.8   74.6   93.2  mean 46.8
+RESULT Fourier                  8.7   26.6   40.0   62.9   83.6  mean 44.4
+RESULT epoch folding chi2      24.1   56.1   74.2   91.7   97.9  mean 68.8
+RESULT fold, whole wafer       28.0   65.0   82.6   95.0   99.3  mean 74.0
+RESULT fold, four quadrants    17.9   46.4   65.9   85.2   97.1  mean 62.5
+RESULT fail rate                0.3    0.3    0.3    0.7    3.4  mean 1.0
+RESULT gap                     22.4   49.8   69.2   87.3   95.6  mean 64.8
+RESULT lag                     27.0   54.5   72.5   89.6   96.5  mean 68.0
+RESULT fold                    38.3   70.4   85.6   96.4   99.6  mean 78.1
+REAL autocorrelation        AUC inside product 0.861  found at 1 % false alarms 40.9%
+REAL Fourier                AUC inside product 0.888  found at 1 % false alarms 40.9%
+REAL epoch folding chi2     AUC inside product 0.932  found at 1 % false alarms 47.3%
+REAL fold, whole wafer      AUC inside product 0.901  found at 1 % false alarms 64.9%
+REAL fold, four quadrants   AUC inside product 0.912  found at 1 % false alarms 60.6%
+REAL fail rate              AUC inside product 0.935  found at 1 % false alarms 20.4%
+REAL gap                    AUC inside product 0.907  found at 1 % false alarms 47.3%
+REAL lag                    AUC inside product 0.917  found at 1 % false alarms 53.0%
+REAL fold                   AUC inside product 0.933  found at 1 % false alarms 79.2%
+done s0_f0_4000 [433s] peak commit 5.78 GB, GPU 1.19 GB
+s0_f1_4000: train lots 1500 products 114 | test lots 400 products 77 [2s]
+step 500 gap 0.466 lag 0.356 fold 0.194 [49s]
+step 1000 gap 0.366 lag 0.302 fold 0.211 [91s]
+step 1500 gap 0.287 lag 0.233 fold 0.164 [136s]
+step 2000 gap 0.309 lag 0.267 fold 0.181 [183s]
+step 2500 gap 0.245 lag 0.224 fold 0.160 [227s]
+step 3000 gap 0.204 lag 0.161 fold 0.115 [273s]
+step 3500 gap 0.243 lag 0.222 fold 0.151 [319s]
+step 4000 gap 0.210 lag 0.184 fold 0.140 [363s]
+planted repeats, 3200 wafers, found % at 1 % false alarms
+RESULT autocorrelation          3.0   16.8   36.8   66.7   88.3  mean 42.3
+RESULT Fourier                  7.7   22.0   35.8   56.1   76.5  mean 39.6
+RESULT epoch folding chi2      20.6   48.6   66.2   85.9   96.3  mean 63.5
+RESULT fold, whole wafer       20.3   54.1   71.2   89.2   97.9  mean 66.5
+RESULT fold, four quadrants    12.3   38.2   55.1   78.4   94.5  mean 55.7
+RESULT fail rate                0.4    0.5    0.6    0.9    2.6  mean 1.0
+RESULT gap                     15.2   41.8   59.6   80.5   92.3  mean 57.9
+RESULT lag                     18.8   45.2   63.0   81.2   93.1  mean 60.3
+RESULT fold                    27.3   59.4   74.8   91.3   98.3  mean 70.2
+REAL autocorrelation        AUC inside product 0.919  found at 1 % false alarms 64.5%
+REAL Fourier                AUC inside product 0.941  found at 1 % false alarms 75.1%
+REAL epoch folding chi2     AUC inside product 0.942  found at 1 % false alarms 87.5%
+REAL fold, whole wafer      AUC inside product 0.926  found at 1 % false alarms 87.5%
+REAL fold, four quadrants   AUC inside product 0.927  found at 1 % false alarms 83.4%
+REAL fail rate              AUC inside product 0.972  found at 1 % false alarms 25.5%
+REAL gap                    AUC inside product 0.916  found at 1 % false alarms 73.9%
+REAL lag                    AUC inside product 0.915  found at 1 % false alarms 78.2%
+REAL fold                   AUC inside product 0.919  found at 1 % false alarms 89.6%
+done s0_f1_4000 [414s] peak commit 5.02 GB, GPU 1.19 GB
+s1_f0_4000: train lots 1500 products 128 | test lots 400 products 58 [2s]
+step 500 gap 0.478 lag 0.351 fold 0.435 [47s]
+step 1000 gap 0.414 lag 0.380 fold 0.407 [91s]
+step 1500 gap 0.314 lag 0.272 fold 0.305 [132s]
+step 2000 gap 0.334 lag 0.289 fold 0.312 [173s]
+step 2500 gap 0.294 lag 0.271 fold 0.286 [214s]
+step 3000 gap 0.329 lag 0.289 fold 0.314 [257s]
+step 3500 gap 0.287 lag 0.257 fold 0.281 [297s]
+step 4000 gap 0.287 lag 0.263 fold 0.270 [336s]
+planted repeats, 3200 wafers, found % at 1 % false alarms
+RESULT autocorrelation          2.8   20.7   42.8   74.6   93.2  mean 46.8
+RESULT Fourier                  8.7   26.6   40.0   62.9   83.6  mean 44.4
+RESULT epoch folding chi2      24.1   56.1   74.2   91.7   97.9  mean 68.8
+RESULT fold, whole wafer       28.0   65.0   82.6   95.0   99.3  mean 74.0
+RESULT fold, four quadrants    17.9   46.4   65.9   85.2   97.1  mean 62.5
+RESULT fail rate                0.3    0.3    0.3    0.7    3.4  mean 1.0
+RESULT gap                     20.7   48.8   67.3   86.4   95.1  mean 63.7
+RESULT lag                     27.0   54.5   72.0   88.8   96.4  mean 67.7
+RESULT fold                    23.0   50.7   69.0   87.3   95.8  mean 65.2
+REAL autocorrelation        AUC inside product 0.861  found at 1 % false alarms 40.9%
+REAL Fourier                AUC inside product 0.888  found at 1 % false alarms 40.9%
+REAL epoch folding chi2     AUC inside product 0.932  found at 1 % false alarms 47.3%
+REAL fold, whole wafer      AUC inside product 0.901  found at 1 % false alarms 64.9%
+REAL fold, four quadrants   AUC inside product 0.912  found at 1 % false alarms 60.6%
+REAL fail rate              AUC inside product 0.935  found at 1 % false alarms 20.4%
+REAL gap                    AUC inside product 0.899  found at 1 % false alarms 43.0%
+REAL lag                    AUC inside product 0.914  found at 1 % false alarms 47.3%
+REAL fold                   AUC inside product 0.907  found at 1 % false alarms 43.4%
+done s1_f0_4000 [402s] peak commit 4.95 GB, GPU 1.19 GB
+s1_f1_4000: train lots 1500 products 114 | test lots 400 products 77 [2s]
